@@ -1095,7 +1095,15 @@ uiObjectiveCompleted: OBJECTIVE COMPLETED
 uiObjectiveFailed: OBJECTIVE FAILED
 uiObjectiveHidden: You shouldn't be able to see this!
 uiObjectiveNew: NEW OBJECTIVE
+uiObjectiveUpdated: OBJECTIVE UPDATED
 uiSkillAutocasting: Autocasting
+uiOwnerNeutral: "{0} (neutral)"
+uiOwnerAlly: "{0} (ally)"
+uiStatMaxLevel: highest level
+uiStatLevelCap: highest level in this mission
+uiEndTurn: End turn
+uiSkillAutocastHint: "Click the A (or middle-click, or press Shift and the skill's number) to cast it every turn by itself."
+uiSkillAutocastHintMac: "Click the A (or press Shift and the skill's number) to cast it every turn by itself."
 uiSkillInsufficientFundsNeeds: Insufficient funds, needs {0}
 uiTerrainInfluencedBy: Influenced by {0}
 uiTerrainNoInfluence: No influence

@@ -152,3 +152,30 @@
       mp: 3
     - terrain: '*'
       mp: 1000 # impassable
+- id: yonStride # Shaping of Yon: the legs Kagaalu gives him
+  title: yonStrideTitle
+  costs:
+    - terrain: grass
+      mp: 2
+    - terrain: road
+      mp: 2
+    - terrain: beach
+      mp: 2
+    - terrain: hills
+      mp: 2
+    - terrain: forest
+      mp: 2
+    - terrain: jungle
+      mp: 2
+    - terrain: swamp
+      mp: 2
+    - terrain: river
+      mp: 2
+    - terrain: desert
+      mp: 2
+    - terrain: ocean
+      mp: 1000 # impassable
+    - terrain: sea
+      mp: 1000 # impassable
+    - terrain: plateau
+      mp: 1000 # impassable: only fliers reach the top

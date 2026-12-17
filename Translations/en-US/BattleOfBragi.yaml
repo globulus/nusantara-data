@@ -11,6 +11,7 @@ bragiShipEmperorsFistTitle: Requisition the Emperor's Fist
 # Speakers
 bragiSpeakerCaptain: Captain Varrenne
 bragiSpeakerRider: Rider from Eastford
+bragiSpeakerWarband: Kagaalu's warband
 
 # Places
 bragiOutpost0: Eastford
@@ -26,24 +27,33 @@ bragiFistDescription: "Gather {0} Favor and requisition the Imperial Juggernaut 
 bragiFistDone: The Emperor's Fist is on its way. Play the shipment on your territory once it's ready.
 bragiSettlersTitle: Evacuate the outposts
 bragiSettlersDescription: "(Optional) Get the outposts' settlers away before Yon arrives. A fallen outpost buries everyone next to it, and Yon eats what he catches. Settlers alive: {0} of {1}."
+bragiCampTitle: Kagaalu's camp
+bragiCampDescription: "(Optional) Burn Kagaalu's war camp on the north bank, over the old ferry crossing from Lower Ferry. While it stands, his warriors cross the Dair every few turns to raid the colony, more of them once an outpost has fallen."
 
 # Opening
 bragiIntroKagaalu: Go, Yon. Walk through their villages, one by one, all the way to the sea.
+bragiIntroWarband: The cyclops breaks their walls. We take what is behind them.
 bragiIntro1: A cyclops? Here? Captain, I was promised a pacified delta.
 bragiIntro2: You were promised a delta, Viceroy. It came with neighbours.
 bragiIntro3: It came over the ford at dawn. We shot at it. It didn't even look at us. It just keeps walking.
 bragiIntro4: Eastford first, then the mill, then the ferry. Then us.
 bragiIntro5: Then I shall write to the Emperor. His Fist will settle this. It will cost us, of course. His Majesty's Favor is not cheap.
 bragiIntro6: Then we earn it. Monuments, land, whatever pleases the court. And we get the settlers out of the outposts.
-bragiYonFed: "Kagaalu poured {0} Blood into the Well beyond its need, and Yon is gorged on it."
-bragiYonFedUnknown: Nobody knows how much Blood went into him. Too much, by the look of him.
+bragiIntro7: And keep a few rifles at home. Kagaalu has a war camp across the river from Lower Ferry, and his people know the river better than we do.
+bragiYonArms: Arms like ship's masts. Whatever he throws, stand further back than you think you need to.
+bragiYonHide: We shot at it all morning, and the holes closed while we reloaded. Somebody sewed that hide to last.
+bragiYonLegs: It walks through swamp as if it were a parade ground. It will be here sooner than any of us would like.
+bragiYonEven: Whoever made it left nothing out.
+bragiYonUnknown: Nobody knows how much Blood went into him. Too much, by the look of him.
 bragiYonStrength: "{0} Yon hits for {1} and closes {2} wounds a turn. His stitched hide halves every blow but the Imperial Juggernaut's, and in a round he fights the Juggernaut his wounds don't close."
 
 # Hints
 bragiHintMonuments: "Select a Colonial Hall and use <b>Build Monument</b>. Every monument earns Favor each turn, and each Hall can raise one of each kind next to it. The colony's territory earns Favor too, every third turn."
+bragiHintTreasury: "The outposts send their taxes to Bragi: the colony's treasury takes in {0} gold a turn, and {1} more for every outpost still standing. Every outpost lost leaves less for monuments and rifles."
 bragiHintFist: "Once you have {0} Favor, select the Magistrates Court and use <b>Requisition the Emperor's Fist</b>. Two turns later, play the shipment on your territory."
 bragiHintSettlers: "Move the outposts' settlers out before Yon gets there: when an outpost falls, it buries everyone next to it, buildings and all. A settler can mine gold, or found a new colony out of his way."
-bragiHintBait: "Yon fights whatever living thing stands next to him before he walks on. A soldier in his way buys the colony time, at a price. He hurls rocks at whatever is a little further off."
+bragiHintBait: "Yon fights whatever living thing stands next to him before he walks on, and he turns on whoever shot him from two cells off: he steps up and strikes. A soldier in his way buys the colony time, at a price. He hurls rocks at whatever is a little further off."
+bragiHintCamp: "Kagaalu's warband raids from its camp on the north bank: every few turns a party wades the river and goes for whatever is nearest, outposts, monuments and Bragi itself. Burn the camp and the raids stop. Leave it, and keep soldiers at home."
 bragiHintBlaze: "When the Juggernaut is down to a fifth of its health, its <b>Blaze of Glory</b> next to Yon tears his stitches open: after that every rifle hurts him, and his wounds stop closing. Another Fist can be requisitioned, but each one costs more."
 
 # During the fight
@@ -51,6 +61,10 @@ bragiOutpostHit: "Yon is tearing at the walls of {0}!"
 bragiOutpostFell: "{0} is gone. Everything near it, too."
 bragiOutpostFellViceroy: Eastford! I had the plans for a customs house drawn up for Eastford.
 bragiYonRests: Yon squats in the ruins and feeds. It won't last long.
+bragiFirstWarband: Warriors in the river, coming over from Kagaalu's camp. Rifles to the bank!
+bragiWarband: Kagaalu's warriors are wading the Dair!
+bragiOutpostTaken: "{0} has fallen to Kagaalu's warriors. The cyclops won't even have to stop there."
+bragiCampFell: Kagaalu's camp is burning. That's one thing less coming over the river.
 bragiSettlerLost: One of the outposts' settlers is dead.
 bragiRockLog: "Yon hurls a rock at {0} for {1} damage."
 bragiAtTheGates1: He is at the Hall! Captain, do something!

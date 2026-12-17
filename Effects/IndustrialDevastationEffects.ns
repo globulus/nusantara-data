@@ -1,0 +1,109 @@
+import "../Bots/CustomGameBots"
+
+# On the Banks of Dair, mission 4 (Industrial Devastation): Alrood's Crimson Horde.
+#
+# The bot is the stock fighting brain (NormalAi on normal, HardAi on hard: attacks weighed by what they gain and cost,
+# focus fire on hard, badly wounded riders pulled out of reach) without its march. The corrals are not buildings the
+# stock bot knows how to use, so the mission script moves the Horde: the raids, the corral guards and Alrood. This bot
+# only fights with them. It never concedes, never wanders off to explore, and it defends its corrals: hitting an
+# outsider who stands near a standing corral is worth more than the plain trade says. Riders out on a raid (and Alrood
+# leading one, or with no corral left) don't weigh the trade at all: they came to hurt the colony, and hit whatever they
+# can hurt on the way, except tanks still in good shape, unless the blow would kill them (the script rides them past
+# the tanks, and sends them home to be mended once they're badly hurt).
+INDEV_DEFEND_RANGE = 3
+INDEV_DEFEND_BONUS = 80 # merit: a guard trades its hide for the corral
+INDEV_SOFT_BONUS = 40 # settlers and MEVs: what the raids are out for (the stock bot already prizes heroes)
+INDEV_RAID_TARGETS = [settler: 20, mev: 20, colonialHall: 30, factory: 25, autoturret: 10]
+
+ai IndevHordeAi is MeleeAi {
+  init {
+    @maxMoves = 50
+  }
+
+  awake {
+    super.awake()
+    @maxMoves = if @indevIsHard() 80 else 50 # HardAi : NormalAi
+    @indevCorralCells = Game.currentPlayer.ownedUnits.where(=> $0.type.id == "crimsonCorral" && $0.coordinates != null) \
+      .map(=> Game.grid.elementAt($0.coordinates))
+    @indevRaiders = Game.currentScenario?.getExtraValue("raiders") ?? ""
+    @indevAlrood = Game.currentScenario?.getExtraValue("alrood") ?? ""
+    @indevAlroodRaiding = (Game.currentScenario?.getExtraValue("alroodMode") ?? "") in ["raid", "berserk"]
+  }
+
+  # a rider out on a raid (the script's "raiders" set, less the ones gone home to guard a corral), or Alrood leading one
+  indevIsRaider(unit) {
+    if unit.id == @indevAlrood {
+      return @indevAlroodRaiding
+    }
+    return ("," + unit.id + ",") in @indevRaiders && Game.currentScenario.getExtraValue("retired:" + unit.id) != "yes"
+  }
+
+  indevIsHard => Game.currentScenario?.difficulty == "hard"
+
+  plansAttacks => @indevIsHard()
+  advanceRatio => if @indevIsHard() 1.15 else 1.3
+
+  # The script decides where the Horde rides.
+  advance(player, soldiers, objective, home, ready) => REJECTED_ACTION
+  approachCreeps(hero, soldiers, creeps) => REJECTED_ACTION
+  explore(player) => REJECTED_ACTION
+  interact(player) => REJECTED_ACTION
+  concede(player, playableCards, miners, hero, heroProducer, unitProducers, soldiers) => REJECTED_ACTION
+
+  # (A loop, not a lambda: lambdas that capture locals fail here with "Unable to read upvalue from stack".)
+  attackValue(option, options) {
+    victim = option.target
+    if @indevIsRaider(option.soldier) {
+      preview = option.preview
+      if preview.dies || preview.damage <= 0 || (victim.type.id == "devilhornTank" && victim.hp * 2 >= victim.health) {
+        return 0 # (a sound tank isn't what a raid rides for: the script takes it past them)
+      }
+      return 10 + preview.damage + preview.killChance * 50 + (INDEV_RAID_TARGETS.(victim.type.id) ?? 0)
+    }
+    value = super.attackValue(option, options)
+    at = victim.coordinates
+    if !option.preview.dies && at != null {
+      for corralCell in @indevCorralCells {
+        if corralCell.distance(at) <= INDEV_DEFEND_RANGE {
+          value += INDEV_DEFEND_BONUS
+          break
+        }
+      }
+      if victim.type.id in ["settler", "mev"] {
+        value += INDEV_SOFT_BONUS
+      }
+    }
+    return value
+  }
+}
+
+# The Horde knows its jungle: its riders see a cell further than outsiders do.
+INDEV_HORDE_SIGHT = 1
+
+effect IndevHordeSensesModifier is AuraModifier {
+  run(caster, target) => [
+    sight: ["+", INDEV_HORDE_SIGHT]
+  ]
+
+  sprite => "warchief"
+
+  title => "indevHordeSensesTitle"
+}
+
+effect IndevHordeSenses is Aura {
+  stacks = false
+  modifierId = "IndevHordeSensesModifier"
+
+  range(caster) => Game.grid.size
+
+  # a player effect: the caster is the player, and only its own units benefit
+  isValidTarget(caster, target) => target.owner.id == caster.id
+
+  modifier(caster, target) => IndevHordeSensesModifier()
+
+  sprite => "warchief"
+
+  title => "indevHordeSensesTitle"
+
+  description(caster) => Game.localizedStr("indevHordeSensesDescription")
+}

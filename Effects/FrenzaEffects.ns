@@ -403,10 +403,14 @@ effect PlagueSeedsModifier {
   trigger => Triggers.startOfTurn
 
   run(caster, target) {
+    if target?.coordinates == null { # gone before the plague ticked
+      return
+    }
     damagePercentage = if target.owner.hasUpgrade("superspread") DAMAGE_PERCENTAGE_WITH_IMUNITY else DAMAGE_PERCENTAGE
     damageTaken = target.hp * damagePercentage // 100
+    targetTitle = Game.localizedStr(target.type.title)
     target.takeDamage(damageTaken, caster)
-    Game.logEvent(Game.localizedStr(target.type.title) + " takes $damageTaken damage from Plague!", LogLevels.info, target.coordinates)
+    Game.logEvent(targetTitle + " takes $damageTaken damage from Plague!", LogLevels.info, target.coordinates)
     location = target.coordinates
     if location != null { # didn't die yet, infect others
       units = Game.unitsInRange(location, 1).where(=> isOrganic($0) && !$0.hasTempEffect("PlagueSeedsModifier"))

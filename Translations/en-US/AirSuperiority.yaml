@@ -1,7 +1,7 @@
 # Mission 8: Air Superiority
 airSuperiorityTitle: Air Superiority
-airSuperiorityDescription: Bloodbats roost on the jungle plateaus upriver, where no road climbs. The Viceroy sends Skyfleet.
-airSuperiorityLoadingText: "Only fliers reach the plateaus. Cargo dirigibles can set riflemen down on top: shots from the jungle below barely scratch a nest."
+airSuperiorityDescription: Dirigibles fly upriver over the plateaus, and they don't come back. The Viceroy sends Skyfleet to find out why.
+airSuperiorityLoadingText: The last dirigible drifted home on the evening wind with every lamp lit and nobody aboard. Since then the crews don't sing when they fly over the plateaus. They listen.
 
 # The new terrain (a core terrain: this key belongs with the other terrain titles in test.yaml)
 plateauTitle: Plateau
@@ -10,34 +10,57 @@ plateauTitle: Plateau
 airOutOfReachTitle: Out of reach
 airTreetopTerrorTitle: Treetop Terror
 airTradeWindsTitle: Trade winds
+alooqScreechTitle: Screech
+alooqFeastTitle: Blood feast
+alooqMoonTitle: Blood moon
+
+# Alooq's upgrades
+alooqScreechL1Title: Screech L1
+alooqScreechL1Description: A scream that puts out lamps and nerves. Every enemy within 2 cells has one action less next turn.
+alooqScreechL2Title: Screech L2
+alooqScreechL2Description: Every enemy within 2 cells has two actions less next turn.
+alooqScreechFlavor: The crews plug their ears with wax. It doesn't help.
+alooqFeastL1Title: Blood feast L1
+alooqFeastL1Description: Every kill gives back a quarter of his health.
+alooqFeastL2Title: Blood feast L2
+alooqFeastL2Description: Every kill gives back half of his health.
+alooqFeastFlavor: He leaves the hull. He takes the rest.
+alooqMoonDescription: Calls two blood bats out of the canopy for 10 Blood.
+alooqMoonFlavor: When he calls, the trees get up and fly.
 
 # Speakers
-airSpeakerCaptain: Captain Denburhin
+airSpeakerCaptain: Captain of the Denburhin
 airSpeakerViceroy: The Viceroy
 airSpeakerLookout: Lookout
+airSpeakerUnknown: "???"
 
 # Objectives
 airNestsTitle: Burn the roosts
-airNestsDescription: "Destroy the bloodbat nests on the plateaus before the new moon. Denburhin must survive. Nests left: {0}. Days until the new moon: {1}."
+airNestsDescription: "Destroy the bloodbat nests on the plateaus before the new moon. The Denburhin must survive. Nests left: {0}. Days until the new moon: {1}."
 airAlooqTitle: The Treetop Terror
 airAlooqDescription: (Optional) Kill Alooq before the last nest burns.
 
 # Opening
-airIntro1: Captain Denburhin. Something in the jungle upriver has taken three of my supply dirigibles this month.
+airIntro1: Captain. Something in the jungle upriver has taken three of my supply dirigibles this month.
 airIntro2: Bloodbats, Excellency. As big as oxen. They roost on the plateaus above the river.
-airIntro3: Then burn the roosts. No road climbs those cliffs, so the army is no use to me. Skyfleet is.
+airIntro3: Then burn the roosts. No road climbs those cliffs, so the army is no use to me. The Denburhin is.
 airIntro4: The natives say the brood takes wing at the new moon.
 airIntro5: "Then you have until the new moon. {0} days, Captain. I will not be chased out of my own colony by bats."
 airIntroBragi: Bragi's settlers sent gold upriver for you. They remember who got them out.
-airIntro6: Something bigger roosts with them. The crews call it Alooq, the Treetop Terror.
+airIntro6: Down there, Captain, in the trees. That's the last one we sent. Something opened its hull like a tin.
+airIntro7: Bats don't do that.
+airIntro8: ...Eyes on the roosts. We came for those.
 
 # Hints
 airDropHint: "Riflemen can't climb the cliffs. Select a Cargo Dirigible next to a Rifleman and use <b>Load</b>. Fly it next to a plateau, then use <b>Unload</b> on an empty plateau cell."
-airAirshipHint: "Only fliers, and troops standing on a plateau, can harm a nest. Skyfleet sends another Assault Airship every few days."
+airAirshipHint: "Only fliers, and troops standing on a plateau, can harm a nest. Skyfleet sends another Assault Airship every few days. Airships that set down beside the <b>Airfield</b> are patched up by the ground crews, unless bats are at them."
 
 # During the fight
 airOutOfReach: We're firing straight up a cliff, sir. We barely scratch it from down here.
 airHatched: Fresh bats hatch at the nests.
+airRaid1: Bats off the roosts, Captain! A flight of them, heading west. For the airfield.
+airRaid2: Then the airfield needs guns. Keep a few riflemen at home, and the dirigibles on the ground under them.
+airRaid: Another flight of bats leaves the roosts for the airfield.
 airReinforcements: Skyfleet sends another Assault Airship to the airfield.
 airNestFell: "That roost is burning. {0} to go."
 airNestFellLast: One roost left.
@@ -46,9 +69,13 @@ airLastDay: The new moon rises tomorrow night. This is our last chance.
 airBailOut: The riflemen aboard the downed dirigible jump clear.
 
 # Alooq
-airAlooqFirst1: Captain! Something came up out of the trees, right under us!
-airAlooqFirst2: Alooq. Keep the airships together, and keep your eyes on the canopy.
-airAlooqHint: Alooq hides in the jungle and shows himself only to strike, or to feed at his nests when he's hurt.
+airAlooqStruck1: Something's on the hull! It came straight up out of the trees, and it's tearing us open!
+airAlooqFound1: Captain, that shadow in the canopy. It just opened its eyes.
+airAlooqScream: The lamps go out. Something screams, and the whole jungle falls silent.
+airAlooqFirst1: That's no bat. That's what took the Viceroy's dirigibles.
+airAlooqFirst2: The natives have a name for it, Captain. They only say it in daylight. Alooq. The Treetop Terror.
+airAlooqFirst3: Then we're hunting two things up here. Or one of them is hunting us. Close up, all of you. Nobody flies alone!
+airAlooqHint: Alooq hides in the jungle and shows himself only to strike, or to feed at his nests when he's hurt. He keeps clear of the airfield's guns.
 airAlooqStrikes: Alooq strikes from the canopy!
 airAlooqFlees: He's hurt, and he's going to feed. Follow him, or burn his nest out from under him.
 airAlooqFeeds: Alooq flees to a nest to feed.
@@ -64,4 +91,4 @@ airVictory5: The sarcomancer's tribes. They're gathering on the far bank of the 
 
 # Defeat
 airNewMoon: The new moon rises. The brood takes wing, and the sky over the Dair goes dark.
-airFlagshipDown: Denburhin's flagship is down. Skyfleet turns for home.
+airFlagshipDown: The Denburhin is down. Skyfleet turns for home.

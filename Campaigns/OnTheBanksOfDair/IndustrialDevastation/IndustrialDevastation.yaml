@@ -4,7 +4,7 @@ description: industrialDevastationDescription
 ruleset:
   id: IndustrialDevastationRuleset
   inherits: DefaultCampaign
-  timeoutLength: 60 # building takes longer than marching; cutscenes pause it (see the script)
+  timeoutLength: 90 # building takes longer than marching; cutscenes pause it (see the script)
   factionData:
     frenza:
       startingData:
@@ -33,6 +33,7 @@ ruleset:
       upgradeTree:
         nodes:
           - type: tasteOfManflesh # hard: the script slots it, and the Horde's riders drain their prey
+  # The Horde fights with its corrals' riders (the script shapes and sends them); no camps, shrines or heroes here.
   bans:
     skills:
       - buildAirfield
@@ -52,8 +53,9 @@ players:
     color: blue
     team: 1
     faction: frenza
+    heroLevelCap: 5 # Vitarron can't outgrow the campaign
   - name: Crimson Horde
     color: red
     team: 2
     faction: sanghoy
-    ai: TerritorialAi
+    ai: IndevHordeAi # the stock fighting brain (Normal on normal, Hard on hard); the script moves it (see the .ns)

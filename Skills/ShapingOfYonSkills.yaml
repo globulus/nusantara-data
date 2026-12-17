@@ -1,9 +1,27 @@
 # Mission 5 of On the Banks of Dair: Shaping of Yon
-- id: yonOfferBlood # added to the Sacrificial Well by the mission script
+# The Well's skills are added to the Sacrificial Well by the mission script: the three offerings and Wake Yon until he
+# rises, then Feed Yon.
+- id: yonOfferArms
+  title: yonOfferArmsTitle
+  image: ../Factions/Sanghoy/Images/groundSlam
+  effect: YonOfferArms
+- id: yonOfferHide
+  title: yonOfferHideTitle
+  image: ../Factions/Sanghoy/Images/horribleMisshaping
+  effect: YonOfferHide
+- id: yonOfferLegs
+  title: yonOfferLegsTitle
+  image: ../Factions/Sanghoy/Images/leapAttack
+  effect: YonOfferLegs
+- id: yonWake
+  title: yonWakeTitle
+  image: ../Factions/Sanghoy/Images/onTheProwl
+  effect: YonWake
+- id: yonOfferBlood
   title: yonOfferBloodTitle
   image: ../Factions/Sanghoy/Images/bloodToRogash
   effect: YonOfferBlood
-- id: yonRockLob # Yon's rock lob (the campaign's RockLob has no cost, so it could be cast without limit)
+- id: yonRockLob # Yon's rock lob (the campaign's RockLob could be cast more than once a turn)
   title: rockLobTitle
   image: OnTheBanksOfDair/rockLob
   effect: YonRockLob

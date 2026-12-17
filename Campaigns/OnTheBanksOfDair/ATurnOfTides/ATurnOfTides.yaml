@@ -4,12 +4,12 @@ description: aTurnOfTidesDescription
 ruleset:
   id: ATurnOfTidesRuleset
   inherits: DefaultCampaign
-  timeoutLength: 40 # a small band to move; cutscenes pause it (see the script)
+  timeoutLength: 110 # a camp to run and bands to move across a big delta; cutscenes pause it (see the script)
   factionData:
     sanghoy:
       startingData:
         resources:
-          g: 0
+          g: 12 # both sides have a camp; Pyracmon's war camp is paid tribute on top (see payTribute)
           u: 6 # enough Blood for Kagaalu's Sarcomancy from the start
         cards: { }
         units: [ ] # the script summons both sides, and gives each side its player effects
@@ -17,15 +17,16 @@ ruleset:
         nodes: [ ]
   bans:
     skills:
-      - sanghoyCampGenerateGold
-      - trainThrall
-      - trainWarrior
+      # One camp each, and the clans' hearths to win. No upgrade tree, no second Runestone and no new heroes.
       - addMajorUpgrade
       - addMinorUpgrade
       - buildSanghoyCamp
-      - buildWarCouncil
-      - buildTotem
-      - buildRunestoneOfRogash
+      - buildRunestoneOfRogash # Kagaalu can't be raised here: if he falls, the mission is lost
+      - trainKagaalu
+      - trainPyracmon
+      - trainMaim
+      - reviveHero # (the script raises Pyracmon)
+      - addReviveHeroToHand
       - buildSacrificialWell
       - pillage
       - riseToWarchief
@@ -34,8 +35,9 @@ players:
     color: red
     team: 1
     faction: sanghoy
+    heroLevelCap: 6 # Kagaalu can't outgrow the campaign
   - name: Pyracmon's tribes
     color: purple
     team: 2
     faction: sanghoy
-    ai: TerritorialAi
+    ai: TidesHordeAi # HardAi's tactics with the mission's orders (Effects/ATurnOfTidesEffects.ns)

@@ -6,15 +6,23 @@
 # is scripted: ironclads patrol the river and fire on anything of the player's on the water (as in chapter 1), and
 # the flagship Resolute, at anchor off the beach, shells the player's units that come near it.
 #
+# The Resolute's boats also put landing parties ashore on the north bank, below the tribes' camp: a few times early in
+# the war (three on normal, five on hard), while the tribes are still building. The marines belong to the navy and are
+# driven by the script: a smash-and-grab on the tribes' camp. They march on its thralls and buildings rather than on
+# the warriors, and shoot on the way (a thrall or a building first, else the weakest tribesman in reach).
+#
+# Landfall's money comes from its plantations (three on normal, four on hard): the script pays the colony for every
+# one still standing (their own gold skill is banned), so every plantation burned makes its army smaller.
+#
 # Objectives: burn the Colonial Hall (wins); cross the Dair with Kagaalu to the ashes of Pyracmon's war camp, where
-# the south-bank clans raise a camp for him (a base on the far bank). Sinking an ironclad gets a line of dialog (it's
-# hard: they sail mid-river and mend), and the count is saved.
+# the south-bank clans raise a camp for him (a base on the far bank); burn the plantations (bonus). Sinking an
+# ironclad gets a line of dialog (it's hard: they sail mid-river and mend), and the count is saved.
 # Defeat: every camp of the player's burns, or Kagaalu falls with no Runestone of Rogash to raise him.
 #
-# Map markers (cell comments): camp, muster, canoes, hall, airfield, colonyEdge, anchorage, riverMouth (3),
-# riverMid, riverEast, beachLanding, warCamp, ford. Everything that must survive a save is kept in objectives or
-# scenario extras. Dialogs only reach the human on their own turn, so anything that happens off-turn is queued
-# (see onStateChange).
+# Map markers (cell comments): camp, muster, canoes, creekMouth, hall, airfield, colonyEdge, plantation (3),
+# farPlantation (hard), anchorage, riverMouth (3), riverMid, riverEast, beachLanding, raidLanding (2), warCamp, ford.
+# Everything that must survive a save is kept in objectives or scenario extras. Dialogs only reach the human on their
+# own turn, so anything that happens off-turn is queued (see onStateChange).
 scenario TheDairRunsRed {
   WATER = ["river", "sea"]
   ARRIVE_DISTANCE = 2 # Kagaalu this close to the ashes of the war camp (a canoe landing below it will do)
@@ -24,8 +32,21 @@ scenario TheDairRunsRed {
   # What each clan turned in A Turn of Tides brings, in order.
   TRIBE_BANDS = [["warrior", "raider"], ["warrior", "shadespear"], ["warchief", "warrior"], ["kavouros", "warrior"], ["raider", "shadespear"]]
   BASE_ARMY = ["warrior", "warrior", "warrior", "shadespear"]
-  SOUTH_CLANS_NORMAL = ["warrior", "warrior", "raider"]
-  SOUTH_CLANS_HARD = ["warrior", "warrior"]
+  SOUTH_CLANS_NORMAL = ["warrior", "warrior"]
+  SOUTH_CLANS_HARD = ["warrior"]
+  PLANTATION_GOLD_NORMAL = 2 # what each plantation still standing pays the colony, every turn
+  PLANTATION_GOLD_HARD = 3
+  # The Resolute's landing parties on the north bank: when the first comes, how often, how many, and who.
+  FIRST_RAID_NORMAL = 10
+  FIRST_RAID_HARD = 8
+  RAID_EVERY_NORMAL = 8
+  RAID_EVERY_HARD = 6
+  RAIDS_NORMAL = 3
+  RAIDS_HARD = 5
+  RAID_PARTY_NORMAL = ["rifleman", "rifleman", "rifleman"]
+  RAID_PARTY_HARD = ["rifleman", "rifleman", "rifleman", "dragoon"]
+  MARINE_RANGE = 2 # riflemen and dragoons shoot this far
+  MARINE_STEPS = 2 # cells a marine marches in a turn
   HARD_GARRISON = ["rifleman", "rifleman", "devilhornTank"]
   MARINES_NORMAL = ["rifleman", "rifleman"]
   MARINES_HARD = ["rifleman", "rifleman", "rifleman", "dragoon"]
@@ -34,6 +55,7 @@ scenario TheDairRunsRed {
 
   OBJ_BURN = "burn"
   OBJ_CROSS = "cross"
+  OBJ_PLANTATIONS = "plantations"
 
   # Scenario extras
   KEY_PATROL = "patrol" # the ironclads on the river, as ",id,id,"
@@ -43,10 +65,15 @@ scenario TheDairRunsRed {
   KEY_HALL = "hall"
   KEY_TRIBES = "tribes"
   KEY_WAR_CAMP = "warCamp" # the camp the clans raised at the ashes
+  KEY_PLANTATIONS = "plantations" # the colony's plantations, as ",id,id,"
+  KEY_PLANTATION_COUNT = "plantationCount" # how many there were at the start
+  KEY_MARINES = "marines" # the landing parties' marines, as ",id,id,"
+  KEY_RAIDS = "raids" # landing parties sent so far
+  KEY_NEXT_RAID = "nextRaid"
   KEY_PENDING = "pending" # events waiting for the human's turn, as ",event,event,"
   KEY_SEEN = "seen" # one-time events already told, as ",event,"
   # Queued events, in the order they're told to the human.
-  EVENTS = ["firstShot", "canoeSunk", "canoeSunkSwim", "ironcladSunk", "raid", "warCampFell", "kagaaluFell", "kagaaluRaised", "vitarronFell", "marines", "hallFell"]
+  EVENTS = ["firstShot", "canoeSunk", "canoeSunkSwim", "ironcladSunk", "landingParty", "raid", "plantationBurned", "warCampFell", "kagaaluFell", "kagaaluRaised", "vitarronFell", "marines", "hallFell"]
 
   # ------------------------------------------------------------------ setup
 
@@ -65,18 +92,27 @@ scenario TheDairRunsRed {
     home = Game.grid.elementAt(Game.grid.startingLocations.0)
     for unit in Game.grid.allUnits.where(=> $0.owner.id == natureId && $0.coordinates != null) {
       typeId = unit.type.id
-      if typeId in ["sanghoyCamp", "runestoneOfRogash", "thrall", "canoe"] && home.distance(unit.coordinates) <= 6 {
+      if typeId == "canoe" || typeId in ["sanghoyCamp", "runestoneOfRogash", "thrall"] && home.distance(unit.coordinates) <= 6 {
         unit.setOwner(player)
       } else if typeId == "ironclad" {
         unit.setOwner(imperialNavy)
         @remember(KEY_FLAGSHIP, unit.id)
-      } else if typeId in ["colonialHall", "barracks", "factory", "magistratesCourt", "settler", "rifleman", "steamGolem", "vitarron"] {
+      } else if typeId in ["colonialHall", "barracks", "factory", "magistratesCourt", "settler", "rifleman", "steamGolem", "vitarron", "plantation"] {
         unit.setOwner(landfall)
         if typeId == "colonialHall" {
           @remember(KEY_HALL, unit.id)
+        } else if typeId == "plantation" {
+          @addToSet(KEY_PLANTATIONS, unit.id)
         }
       }
     }
+    if @isHard() {
+      far = @marker("farPlantation")
+      if far != null && far.content == null {
+        @addToSet(KEY_PLANTATIONS, far.summon("plantation", landfall).id)
+      }
+    }
+    @remember(KEY_PLANTATION_COUNT, @plantationsLeft())
     @raiseArmy(player)
     @garrisonColony(landfall)
     @summonPatrol(imperialNavy)
@@ -88,8 +124,16 @@ scenario TheDairRunsRed {
       Game.currentScenario.addRevealedCell(nearHall.coordinates)
     }
     Game.currentScenario.addRevealedCell(@markerAt("warCamp"))
+    for nearAshes in Game.grid.ringAround(@markerAt("warCamp"), 1) {
+      Game.currentScenario.addRevealedCell(nearAshes.coordinates)
+    }
     Game.currentScenario.addRevealedCell(@markerAt("ford"))
+    for plantation in @unitsIn(KEY_PLANTATIONS) {
+      Game.currentScenario.addRevealedCell(plantation.coordinates)
+    }
     @remember(KEY_SUNK, 0)
+    @remember(KEY_RAIDS, 0)
+    @remember(KEY_NEXT_RAID, if @isHard() FIRST_RAID_HARD else FIRST_RAID_NORMAL)
     Game.refreshState()
   }
 
@@ -188,7 +232,16 @@ scenario TheDairRunsRed {
     Game.positionCamera(kagaalu.coordinates)
     @kagaaluSays("dairIntro6")
     @startObjective(OBJ_BURN, "dairBurn", "colonialHall", null)
+    Game.positionCamera(@markerAt("warCamp"))
+    Game.wait(0.5)
+    @warchiefSays("dairIntroAshes1")
+    @kagaaluSays("dairIntroAshes2")
     @startObjective(OBJ_CROSS, "dairCross", "sanghoyCamp", null)
+    Game.positionCamera(@markerAt("plantation"))
+    @warchiefSays("dairPlantations1")
+    @kagaaluSays("dairPlantations2")
+    @startObjective(OBJ_PLANTATIONS, "dairPlantations", "plantation", @plantationsDescription())
+    Game.positionCamera(kagaalu.coordinates)
     @say("canoe", null, "canoeTitle", "dairCanoeHint", null)
     @say("thrall", player, "dairSpeakerThrall", "dairBuildHint", null)
     @resumeTimer()
@@ -237,6 +290,8 @@ scenario TheDairRunsRed {
       }
     } else if unit.id == @recall(KEY_HALL) {
       @queue("hallFell")
+    } else if @inSet(KEY_PLANTATIONS, unit.id) {
+      @queue("plantationBurned")
     } else if @inSet(KEY_PATROL, unit.id) {
       @remember(KEY_SUNK, @recallNumber(KEY_SUNK, 0) + 1)
       @queue("ironcladSunk")
@@ -269,10 +324,13 @@ scenario TheDairRunsRed {
   }
 
   onTurnStart {
+    @colonyEarns()
     for boat in @unitsIn(KEY_PATROL) {
       @patrol(boat)
     }
     @flagshipFires()
+    @marinesFight()
+    @sendLandingParty()
     @watchTheBanks()
     @watchKagaalu()
   }
@@ -292,6 +350,15 @@ scenario TheDairRunsRed {
       @ironcladSunk()
     } else if event == "raid" {
       @warchiefSays("dairRaid")
+    } else if event == "landingParty" {
+      if @recallNumber(KEY_RAIDS, 0) <= 1 {
+        @navySays("dairLandingParty1")
+        @warchiefSays("dairLandingParty2")
+      } else {
+        Game.showMessage(@t("dairLandingPartyAgain"))
+      }
+    } else if event == "plantationBurned" {
+      @plantationBurned()
     } else if event == "warCampFell" {
       @say("warrior", @human(), "dairSpeakerElder", "dairWarCampFell", null)
     } else if event == "kagaaluFell" {
@@ -378,6 +445,9 @@ scenario TheDairRunsRed {
     if @isActive(OBJ_CROSS) {
       @fail(OBJ_CROSS)
     }
+    if @isActive(OBJ_PLANTATIONS) {
+      @fail(OBJ_PLANTATIONS)
+    }
     hallAt = @markerAt("hall")
     Game.positionCamera(hallAt)
     Game.zoomCamera(7)
@@ -403,6 +473,7 @@ scenario TheDairRunsRed {
         progress.addOrUpdateExtra("kagaaluLevel", "kagaaluLevel", "", @human().hero?.level ?? 1)
         progress.addOrUpdateExtra("turns", "turns", "", Game.turn)
         progress.addOrUpdateExtra("ironcladsSunk", "ironcladsSunk", "", @recallNumber(KEY_SUNK, 0))
+        progress.addOrUpdateExtra("plantationsBurned", "plantationsBurned", "", @plantationsBurned())
       }
       campaign.unlock("TheUsurper") # chapter 10
       campaign.save()
@@ -410,7 +481,7 @@ scenario TheDairRunsRed {
   }
 
   defeat(lineKey) {
-    for objectiveId in [OBJ_BURN, OBJ_CROSS].where(=> @isActive($0)) {
+    for objectiveId in [OBJ_BURN, OBJ_CROSS, OBJ_PLANTATIONS].where(=> @isActive($0)) {
       @fail(objectiveId)
     }
     Game.showMessageToAll(@t(lineKey))
@@ -419,6 +490,33 @@ scenario TheDairRunsRed {
   }
 
   # ------------------------------------------------------------------ the colony's defence
+
+  # The plantations feed the colony's war: gold for every one still standing, which the colony's own turn spends on
+  # soldiers. (The plantations' own gold skill is banned in this mission.)
+  colonyEarns {
+    left = @plantationsLeft()
+    if left > 0 && @isActive(OBJ_BURN) {
+      @colony().addResources([g: left * (if @isHard() PLANTATION_GOLD_HARD else PLANTATION_GOLD_NORMAL)])
+    }
+  }
+
+  plantationBurned {
+    left = @plantationsLeft()
+    if @isActive(OBJ_PLANTATIONS) {
+      Game.currentScenario.updateObjective(OBJ_PLANTATIONS, [description: @plantationsDescription()])
+      Game.refreshState()
+      if left == 0 {
+        @complete(OBJ_PLANTATIONS)
+        @kagaaluSays("dairPlantationsBurned")
+        return
+      }
+    }
+    Game.showMessage(@t("dairPlantationBurned").format([left]))
+  }
+
+  plantationsLeft => @unitsIn(KEY_PLANTATIONS).count(=> true)
+  plantationsBurned => Math.max(0, @recallNumber(KEY_PLANTATION_COUNT, 0) - @plantationsLeft())
+  plantationsDescription => @t("dairPlantationsDescription").format([@plantationsBurned(), @recallNumber(KEY_PLANTATION_COUNT, 0)])
 
   # When the Hall is down to half its health, the Resolute's boats land marines on the beach (once).
   checkMarines {
@@ -440,6 +538,117 @@ scenario TheDairRunsRed {
     }
     Game.refreshState()
     @queue("marines")
+  }
+
+  # A few times early in the war the Resolute's boats come up the river and put marines ashore below the tribes'
+  # camp (the landing places take turns). They stop once the Hall is under siege: the boats are needed at the beach.
+  sendLandingParty {
+    nextRaid = @recallNumber(KEY_NEXT_RAID, 99)
+    raids = @recallNumber(KEY_RAIDS, 0)
+    if Game.turn < nextRaid || raids >= (if @isHard() RAIDS_HARD else RAIDS_NORMAL) || !@isActive(OBJ_BURN) || @wasSeen("marines") {
+      return
+    }
+    raids += 1
+    @remember(KEY_RAIDS, raids)
+    @remember(KEY_NEXT_RAID, Game.turn + (if @isHard() RAID_EVERY_HARD else RAID_EVERY_NORMAL))
+    landings = @markers("raidLanding")
+    landing = landings.(raids % landings.size).coordinates
+    party = []
+    party.addAll(if @isHard() RAID_PARTY_HARD else RAID_PARTY_NORMAL)
+    if raids >= 3 {
+      party.add("rifleman") # the later parties are bigger
+    }
+    sent = false
+    for typeId in party {
+      spot = @freeCellNear(landing)
+      if spot != null {
+        @addToSet(KEY_MARINES, spot.summon(typeId, @navy()).id)
+        sent = true
+      }
+    }
+    if sent {
+      Game.refreshState()
+      @queue("landingParty")
+    }
+  }
+
+  # The landing parties fight by the script, a smash-and-grab on the camp: a marine with a thrall or a building in
+  # reach shoots it; otherwise it marches on the nearest one (whoever stands in the way) and shoots the best target
+  # in reach when it gets there: a thrall or a building first, else the weakest tribesman.
+  marinesFight {
+    for marine in @unitsIn(KEY_MARINES) {
+      if !@marineShoots(marine, true) {
+        goal = @nearestPlayerUnit(marine.coordinates, 99, true)?.coordinates
+        if goal != null {
+          @trek(marine, goal, MARINE_STEPS)
+        }
+        @marineShoots(marine, false)
+      }
+    }
+  }
+
+  marineShoots(marine, harmlessOnly) {
+    at = marine.coordinates
+    if at == null {
+      return false
+    }
+    here = Game.grid.elementAt(at)
+    playerId = @human().id
+    inReach = Game.grid.allUnits.where(=> $0.owner.id == playerId && $0.coordinates != null && here.distance($0.coordinates) <= MARINE_RANGE \
+      && !(Game.grid.elementAt($0.coordinates).terrain in WATER))
+    harmless = inReach.where(=> $0.isBuilding || ($0.type.a ?? 0) == 0)
+    if harmlessOnly && harmless.isEmpty || inReach.isEmpty {
+      return false
+    }
+    target = if harmless.isEmpty inReach.minBy(=> $0.hp) else harmless.minBy(=> $0.hp)
+    marine.setActions(1)
+    Game.combat(marine, target)
+    return true
+  }
+
+  # The tribesman nearest to origin within maxRange; with harmlessOnly, only thralls, buildings and the like.
+  nearestPlayerUnit(origin, maxRange, harmlessOnly) {
+    playerId = @human().id
+    here = Game.grid.elementAt(origin)
+    best = null
+    bestDistance = maxRange + 1
+    for candidate in Game.grid.allUnits.where(=> $0.owner.id == playerId && $0.coordinates != null && (!harmlessOnly || $0.isBuilding || ($0.type.a ?? 0) == 0)) {
+      if !(Game.grid.elementAt(candidate.coordinates).terrain in WATER) {
+        candidateDistance = here.distance(candidate.coordinates)
+        if candidateDistance < bestDistance {
+          best = candidate
+          bestDistance = candidateDistance
+        }
+      }
+    }
+    return best
+  }
+
+  # Up to steps cells over land, each one closer to goal (Landfall's warbands' march).
+  trek(walker, goal, steps) {
+    origin = walker.coordinates
+    if origin == null || goal == null {
+      return false
+    }
+    at = Game.grid.elementAt(origin)
+    for i in 0..steps {
+      nextCell = null
+      nextDistance = at.distance(goal)
+      for land in Game.grid.ringAround(at.coordinates, 1) {
+        if land.content == null && !(land.terrain in WATER) && land.distance(goal) < nextDistance {
+          nextCell = land
+          nextDistance = land.distance(goal)
+        }
+      }
+      if nextCell != null {
+        at = nextCell
+      }
+    }
+    if at.distance(origin) == 0 {
+      return false
+    }
+    Server.move(origin, at.coordinates, 0)
+    return true
   }
 
   # The first time the outsiders come over to the north bank.
@@ -616,7 +825,7 @@ scenario TheDairRunsRed {
     if target.type.id == "canoe" && target.hp <= maxDamage {
       canoeAt = target.coordinates
       for passenger in target.loadedUnits {
-        spot = Game.grid.ringAround(canoeAt, 1).first(=> $0.content == null && $0.terrain != "sea")
+        spot = @swimTo(canoeAt)
         if spot != null {
           target.unload(spot.coordinates)
           @remember("abandoned:" + target.id, "yes")
@@ -644,12 +853,18 @@ scenario TheDairRunsRed {
     }
     canoeAt = [Math.round(x), @recallNumber("canoeY:" + canoe.id, 0), @recallNumber("canoeZ:" + canoe.id, 0)]
     for passenger in canoe.loadedUnits {
-      spot = Game.grid.ringAround(canoeAt, 1).first(=> $0.content == null && $0.terrain != "sea")
+      spot = @swimTo(canoeAt)
       if spot != null {
         canoe.unload(spot.coordinates)
       }
     }
     Game.refreshState()
+  }
+
+  # Where someone aboard a sinking canoe swims to: a free bank next to it if there is one, else free water (not out to sea).
+  swimTo(canoeAt) {
+    around = Game.grid.ringAround(canoeAt, 1)
+    return around.first(=> $0.content == null && !($0.terrain in WATER)) ?? around.first(=> $0.content == null && $0.terrain != "sea")
   }
 
   # ------------------------------------------------------------------ carry-over
@@ -695,7 +910,8 @@ scenario TheDairRunsRed {
       title: @t(keyBase + "Title"),
       description: descriptionText ?? @t(keyBase + "Description"),
       image: image,
-      state: ObjectiveStates.active
+      state: ObjectiveStates.active,
+      position: if objectiveId == OBJ_CROSS @markerAt("warCamp") else null # a red cross on the map
     ]
     Game.currentScenario.addObjective(objective)
     Game.refreshState()

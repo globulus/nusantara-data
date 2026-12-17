@@ -4,7 +4,7 @@ description: calamityOnTheHorizonDescription
 ruleset:
   id: CalamityOnTheHorizonRuleset
   inherits: DefaultCampaign
-  timeoutLength: 30 # cutscenes pause it (see the script)
+  timeoutLength: 45 # cutscenes pause it (see the script)
   factionData:
     sanghoy:
       startingData:
@@ -45,6 +45,7 @@ players:
     color: red
     team: 1
     faction: sanghoy
+    heroLevelCap: 3 # Kagaalu can't outgrow the campaign
   - name: Kagaalu's followers
     color: orange
     team: 1

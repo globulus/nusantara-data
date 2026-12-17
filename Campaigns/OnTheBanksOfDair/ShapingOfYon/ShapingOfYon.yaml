@@ -4,7 +4,7 @@ description: shapingOfYonDescription
 ruleset:
   id: ShapingOfYonRuleset
   inherits: DefaultCampaign
-  timeoutLength: 60 # a camp to run and a fight every turn; cutscenes pause it (see the script)
+  timeoutLength: 100 # a camp to run and a fight every turn; cutscenes pause it (see the script)
   factionData:
     sanghoy:
       startingData:
@@ -26,7 +26,8 @@ ruleset:
         nodes: [ ]
   bans:
     skills:
-      - addMajorUpgrade
+      - addMajorUpgrade # there is no upgrade tree here
+      - addMinorUpgrade
       - buildSanghoyCamp
       - buildRunestoneOfRogash # Kagaalu can't be revived here: if he falls, the mission is lost
       - buildSacrificialWell # there is one Well, and it's the one that matters
@@ -38,6 +39,7 @@ ruleset:
       - trainAutoturret
       - trainRifleman
       - trainAssassin
+      - mountToDragoon # the ridge riflemen come on foot
       - retrofitToVoltWalker
       - retrofitToVoltTank
       - buildRoadDevilhornTank
@@ -46,8 +48,9 @@ players:
     color: red
     team: 1
     faction: sanghoy
+    heroLevelCap: 5 # Kagaalu can't outgrow the campaign
   - name: Outsiders
     color: blue
     team: 2
     faction: frenza
-    ai: TerritorialAi
+    ai: YonOutsidersAi # the waves are the script's; this bot fights them (Effects/ShapingOfYonEffects.ns)

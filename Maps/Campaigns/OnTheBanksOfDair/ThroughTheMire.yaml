@@ -1,73 +1,220 @@
 id: ThroughTheMire
 title: Through the Mire
 description: Campaign03
-size: 10
+size: 12
 kind: Hexagonal
 maxPlayers: 4
 defaultTerrain: grass
 hexes:
 - c:
-  - -9
+  - -11
   - 0
+  - 11
+  t: jungle
+- c:
+  - -11
+  - 1
+  - 10
+  t: forest
+- c:
+  - -11
+  - 2
   - 9
   t: jungle
 - c:
-  - -9
-  - 1
+  - -11
+  - 3
   - 8
   t: forest
 - c:
-  - -9
-  - 2
-  - 7
-  t: jungle
-- c:
-  - -9
-  - 3
-  - 6
-  t: jungle
-- c:
-  - -9
+  - -11
   - 4
+  - 7
+  t: forest
+- c:
+  - -11
+  - 5
+  - 6
+  t: sea
+- c:
+  - -11
+  - 6
   - 5
   t: sea
 - c:
-  - -9
-  - 5
+  - -11
+  - 7
   - 4
   t: sea
 - c:
-  - -9
-  - 6
-  - 3
-  t: jungle
-- c:
-  - -9
-  - 7
-  - 2
-  t: jungle
-- c:
-  - -9
+  - -11
   - 8
+  - 3
+  t: jungle
+- c:
+  - -11
+  - 9
+  - 2
+  t: jungle
+- c:
+  - -11
+  - 10
   - 1
   t: jungle
+  startingLocation: 3
 - c:
-  - -9
-  - 9
+  - -11
+  - 11
   - 0
   t: jungle
 - c:
-  - -8
+  - -10
   - -1
+  - 11
+  t: jungle
+- c:
+  - -10
+  - 0
+  - 10
+  t: forest
+- c:
+  - -10
+  - 1
   - 9
   t: forest
 - c:
-  - -8
-  - 0
+  - -10
+  - 2
   - 8
-  t: forest
+  t: jungle
   comment: ridgeAmbush
 - c:
+  - -10
+  - 3
+  - 7
+  t: jungle
+  comment: ridgeAmbush
+- c:
+  - -10
+  - 4
+  - 6
+  t: sea
+- c:
+  - -10
+  - 5
+  - 5
+  t: sea
+- c:
+  - -10
+  - 6
+  - 4
+  t: sea
+- c:
+  - -10
+  - 7
+  - 3
+  t: swamp
+- c:
+  - -10
+  - 8
+  - 2
+  t: forest
+- c:
+  - -10
+  - 9
+  - 1
+  t: jungle
+- c:
+  - -10
+  - 10
+  - 0
+  t: jungle
+- c:
+  - -10
+  - 11
+  - -1
+  t: forest
+- c:
+  - -9
+  - -2
+  - 11
+  t: jungle
+- c:
+  - -9
+  - -1
+  - 10
+  t: jungle
+- c:
+  - -9
+  - 0
+  - 9
+  t: forest
+- c:
+  - -9
+  - 1
+  - 8
+  t: jungle
+- c:
+  - -9
+  - 2
+  - 7
+  t: jungle
+- c:
+  - -9
+  - 3
+  - 6
+  t: sea
+- c:
+  - -9
+  - 4
+  - 5
+  t: sea
+- c:
+  - -9
+  - 5
+  - 4
+  t: sea
+- c:
+  - -9
+  - 6
+  - 3
+  t: swamp
+- c:
+  - -9
+  - 9
+  - 0
+  t: jungle
+- c:
+  - -9
+  - 10
+  - -1
+  t: forest
+- c:
+  - -9
+  - 11
+  - -2
+  t: forest
+- c:
+  - -8
+  - -3
+  - 11
+  t: forest
+- c:
+  - -8
+  - -2
+  - 10
+  t: jungle
+- c:
+  - -8
+  - -1
+  - 9
+  t: jungle
+- c:
+  - -8
+  - 0
+  - 8
+  t: jungle
+- c:
   - -8
   - 1
   - 7
@@ -76,7 +223,7 @@ hexes:
   - -8
   - 2
   - 6
-  t: jungle
+  t: sea
 - c:
   - -8
   - 3
@@ -91,26 +238,41 @@ hexes:
   - -8
   - 5
   - 3
-  t: jungle
-- c:
-  - -8
-  - 6
-  - 2
-  t: jungle
+  t: swamp
 - c:
   - -8
   - 7
   - 1
-  t: jungle
+  t: swamp
 - c:
   - -8
   - 8
   - 0
-  t: jungle
+  comment: lairGuard
 - c:
   - -8
   - 9
   - -1
+  content: amalgam
+- c:
+  - -8
+  - 10
+  - -2
+  t: forest
+- c:
+  - -8
+  - 11
+  - -3
+  t: forest
+- c:
+  - -7
+  - -4
+  - 11
+  t: jungle
+- c:
+  - -7
+  - -3
+  - 10
   t: jungle
 - c:
   - -7
@@ -124,25 +286,14 @@ hexes:
   t: jungle
 - c:
   - -7
-  - 0
-  - 7
-  t: jungle
-  comment: ridgeAmbush
-- c:
-  - -7
   - 1
   - 6
-  t: jungle
-- c:
-  - -7
-  - 2
-  - 5
-  t: sea
+  comment: ridge
 - c:
   - -7
   - 3
   - 4
-  t: sea
+  t: forest
 - c:
   - -7
   - 4
@@ -150,110 +301,121 @@ hexes:
   t: swamp
 - c:
   - -7
-  - 5
-  - 2
-  t: jungle
-- c:
-  - -7
   - 6
   - 1
-  t: forest
+  t: swamp
 - c:
   - -7
   - 7
   - 0
-  t: forest
+  t: swamp
 - c:
   - -7
   - 8
   - -1
-  t: jungle
+  t: swamp
 - c:
   - -7
   - 9
   - -2
+  content: sarcomancer
+  comment: lair
+- c:
+  - -7
+  - 10
+  - -3
+  t: forest
+- c:
+  - -7
+  - 11
+  - -4
   t: jungle
 - c:
   - -6
-  - -2
-  - 8
+  - -3
+  - 9
   content: totem
 - c:
   - -6
   - -1
   - 7
-  t: jungle
-- c:
-  - -6
-  - 0
-  - 6
-  t: jungle
-  comment: ridgeAmbush
-- c:
-  - -6
-  - 1
-  - 5
-  t: sea
-- c:
-  - -6
-  - 2
-  - 4
-  t: sea
-- c:
-  - -6
-  - 3
-  - 3
-  t: swamp
-- c:
-  - -6
-  - 4
-  - 2
-  t: jungle
-- c:
-  - -6
-  - 5
-  - 1
-  t: swamp
-- c:
-  - -6
-  - 6
-  - 0
-  t: jungle
-- c:
-  - -6
-  - 7
-  - -1
   t: forest
 - c:
   - -6
+  - 0
+  - 6
+  t: forest
+- c:
+  - -6
+  - 1
+  - 5
+  t: forest
+- c:
+  - -6
+  - 4
+  - 2
+  content: chironite
+- c:
+  - -6
+  - 5
+  - 1
+  t: swamp
+- c:
+  - -6
+  - 6
+  - 0
+  t: swamp
+- c:
+  - -6
+  - 7
+  - -1
+  t: swamp
+- c:
+  - -6
   - 8
   - -2
-  t: jungle
+  t: swamp
 - c:
   - -6
   - 9
   - -3
-  t: jungle
+  content: amalgam
+- c:
+  - -6
+  - 10
+  - -4
+  t: swamp
+- c:
+  - -6
+  - 11
+  - -5
+  t: swamp
+- c:
+  - -5
+  - -4
+  - 9
+  comment: roost
 - c:
   - -5
   - -3
   - 8
-  comment: roost
+  comment: ridgeAmbush
 - c:
   - -5
   - -2
   - 7
   t: jungle
+  comment: ridgeAmbush
 - c:
   - -5
   - -1
   - 6
-  t: jungle
+  t: sea
 - c:
   - -5
   - 0
   - 5
-  t: jungle
+  t: sea
 - c:
   - -5
   - 1
@@ -261,83 +423,86 @@ hexes:
   t: sea
 - c:
   - -5
-  - 2
   - 3
-  t: swamp
+  - 2
+  content: shaper
+  comment: corral
 - c:
   - -5
-  - 5
-  - 0
-  content: sarcomancer
-  startingLocation: 3
-  comment: lair
+  - 4
+  - 1
+  content: kavouros
 - c:
   - -5
   - 6
   - -1
-  content: amalgam
+  t: swamp
 - c:
   - -5
   - 7
   - -2
-  t: jungle
+  t: swamp
 - c:
   - -5
   - 8
   - -3
-  t: jungle
+  t: swamp
 - c:
   - -5
-  - 9
-  - -4
+  - 10
+  - -5
+  t: swamp
+- c:
+  - -5
+  - 11
+  - -6
   t: jungle
 - c:
   - -4
-  - -4
-  - 8
+  - -5
+  - 9
   content: sacrificialWell
   comment: well
 - c:
   - -4
-  - -3
-  - 7
+  - -4
+  - 8
   content: goreilla
 - c:
   - -4
   - -2
   - 6
-  t: jungle
+  t: sea
 - c:
   - -4
   - -1
   - 5
-  t: jungle
-  comment: ridge
+  t: sea
 - c:
   - -4
   - 0
   - 4
-  comment: corralGuard
+  t: sea
 - c:
   - -4
-  - 1
-  - 3
+  - 2
+  - 2
   content: chironite
 - c:
   - -4
   - 3
   - 1
-  t: forest
-- c:
-  - -4
-  - 4
-  - 0
-  t: swamp
+  content: kavouros
 - c:
   - -4
   - 5
   - -1
-  content: amalgam
+  t: swamp
+- c:
+  - -4
+  - 6
+  - -2
+  t: swamp
 - c:
   - -4
   - 7
@@ -347,68 +512,82 @@ hexes:
   - -4
   - 8
   - -4
-  t: jungle
+  t: swamp
 - c:
   - -4
-  - 9
-  - -5
+  - 10
+  - -6
+  t: forest
+- c:
+  - -4
+  - 11
+  - -7
+  t: forest
+- c:
+  - -3
+  - -8
+  - 11
   t: jungle
+- c:
+  - -3
+  - -6
+  - 9
+  content: ironBoar
 - c:
   - -3
   - -5
   - 8
-  content: ironBoar
-- c:
-  - -3
-  - -4
-  - 7
   content: kingPython
 - c:
   - -3
   - -3
   - 6
-  t: forest
+  t: sea
 - c:
   - -3
   - -2
   - 5
-  t: forest
+  t: sea
 - c:
   - -3
-  - 0
-  - 3
-  content: shaper
-  comment: corral
+  - -1
+  - 4
+  t: sea
 - c:
   - -3
   - 1
   - 2
-  content: kavouros
-- c:
-  - -3
-  - 2
-  - 1
   t: swamp
 - c:
   - -3
+  - 2
+  - 1
+  t: jungle
+- c:
+  - -3
   - 3
   - 0
-  t: jungle
+  content: kingPython
 - c:
   - -3
   - 4
   - -1
-  t: forest
+  t: swamp
 - c:
   - -3
   - 5
   - -2
+  t: swamp
+- c:
+  - -3
+  - 6
+  - -3
   t: swamp
 - c:
   - -3
   - 7
   - -4
-  t: swamp
+  t: jungle
 - c:
   - -3
   - 8
@@ -416,125 +595,150 @@ hexes:
   t: swamp
 - c:
   - -3
-  - 9
-  - -6
+  - 10
+  - -7
+  t: swamp
+- c:
+  - -3
+  - 11
+  - -8
+  t: jungle
+- c:
+  - -2
+  - -9
+  - 11
+  t: jungle
+- c:
+  - -2
+  - -8
+  - 10
   t: jungle
 - c:
   - -2
   - -7
   - 9
-  t: jungle
-- c:
-  - -2
-  - -6
-  - 8
   content: totem
 - c:
   - -2
-  - -3
-  - 5
-  t: sea
-- c:
-  - -2
-  - -2
-  - 4
-  t: sea
-- c:
-  - -2
-  - -1
-  - 3
-  content: chironite
-- c:
-  - -2
-  - 0
-  - 2
-  content: kavouros
-- c:
-  - -2
-  - 1
-  - 1
-  t: swamp
-- c:
-  - -2
-  - 2
-  - 0
-  t: swamp
-- c:
-  - -2
-  - 3
-  - -1
-  t: swamp
-- c:
-  - -2
-  - 4
-  - -2
-  t: swamp
-- c:
-  - -2
-  - 5
-  - -3
-  t: swamp
-- c:
-  - -2
-  - 7
-  - -5
-  t: swamp
-- c:
-  - -2
-  - 8
-  - -6
-  t: swamp
-- c:
-  - -2
-  - 9
-  - -7
-  t: river
-- c:
-  - -1
-  - -8
-  - 9
-  t: jungle
-- c:
-  - -1
-  - -7
-  - 8
-  t: jungle
-- c:
-  - -1
-  - -6
-  - 7
-  t: jungle
-- c:
-  - -1
-  - -5
-  - 6
-  t: jungle
-- c:
-  - -1
   - -4
+  - 6
+  t: sea
+- c:
+  - -2
+  - -3
   - 5
   t: sea
 - c:
-  - -1
-  - -3
+  - -2
+  - -2
   - 4
   t: sea
 - c:
+  - -2
   - -1
-  - -1
-  - 2
-  content: goreilla
+  - 3
+  t: swamp
 - c:
-  - -1
-  - 0
+  - -2
+  - 1
   - 1
   t: swamp
 - c:
-  - -1
-  - 1
+  - -2
+  - 2
   - 0
+  t: swamp
+- c:
+  - -2
+  - 3
+  - -1
   content: fangedAmalgam
 - c:
+  - -2
+  - 4
+  - -2
+  t: swamp
+- c:
+  - -2
+  - 5
+  - -3
+  t: swamp
+- c:
+  - -2
+  - 6
+  - -4
+  t: swamp
+- c:
+  - -2
+  - 7
+  - -5
+  t: swamp
+- c:
+  - -2
+  - 9
+  - -7
+  t: swamp
+- c:
+  - -2
+  - 10
+  - -8
+  t: swamp
+- c:
+  - -2
+  - 11
+  - -9
+  t: river
+- c:
+  - -1
+  - -10
+  - 11
+  t: forest
+- c:
+  - -1
+  - -9
+  - 10
+  t: jungle
+- c:
+  - -1
+  - -8
+  - 9
+  t: jungle
+- c:
+  - -1
+  - -7
+  - 8
+  t: forest
+- c:
+  - -1
+  - -6
+  - 7
+  t: forest
+- c:
+  - -1
+  - -5
+  - 6
+  t: sea
+- c:
+  - -1
+  - -4
+  - 5
+  t: sea
+- c:
+  - -1
+  - -3
+  - 4
+  t: sea
+- c:
+  - -1
+  - -2
+  - 3
+  t: jungle
+- c:
+  - -1
+  - 0
+  - 1
+  t: swamp
+- c:
   - -1
   - 2
   - -1
@@ -556,19 +760,39 @@ hexes:
   t: swamp
 - c:
   - -1
+  - 6
+  - -5
+  t: swamp
+- c:
+  - -1
   - 7
   - -6
   t: swamp
 - c:
   - -1
-  - 8
-  - -7
+  - 9
+  - -8
   t: swamp
 - c:
   - -1
-  - 9
-  - -8
+  - 10
+  - -9
   t: river
+- c:
+  - -1
+  - 11
+  - -10
+  t: river
+- c:
+  - 0
+  - -11
+  - 11
+  t: jungle
+- c:
+  - 0
+  - -10
+  - 10
+  t: jungle
 - c:
   - 0
   - -9
@@ -588,7 +812,7 @@ hexes:
   - 0
   - -6
   - 6
-  t: jungle
+  t: sea
 - c:
   - 0
   - -5
@@ -601,96 +825,116 @@ hexes:
   t: sea
 - c:
   - 0
-  - -2
-  - 2
-  t: swamp
-- c:
-  - 0
-  - -1
-  - 1
-  t: swamp
-- c:
-  - 0
-  - 0
-  - 0
-  t: swamp
-- c:
-  - 0
-  - 1
-  - -1
-  content: kingPython
-- c:
-  - 0
-  - 2
-  - -2
-  t: swamp
-- c:
-  - 0
-  - 3
   - -3
+  - 3
   t: swamp
 - c:
   - 0
-  - 4
-  - -4
+  - -1
+  - 1
   t: swamp
 - c:
   - 0
-  - 5
-  - -5
-  t: swamp
+  - 0
+  - 0
+  t: jungle
 - c:
   - 0
-  - 7
-  - -7
-  t: river
-- c:
-  - 0
-  - 8
-  - -8
-  t: river
-- c:
-  - 0
-  - 9
-  - -9
-  t: river
-- c:
-  - 1
-  - -9
-  - 8
-  t: jungle
-- c:
-  - 1
-  - -8
-  - 7
-  t: jungle
-- c:
-  - 1
-  - -7
-  - 6
-  t: jungle
-- c:
-  - 1
-  - -6
-  - 5
-  t: sea
-- c:
-  - 1
-  - -5
-  - 4
-  t: sea
-- c:
-  - 1
-  - -2
-  - 1
-  t: jungle
-- c:
   - 1
   - -1
+  content: goreilla
+- c:
   - 0
+  - 2
+  - -2
   t: swamp
   comment: bogBeast
 - c:
+  - 0
+  - 3
+  - -3
+  content: ironBoar
+- c:
+  - 0
+  - 4
+  - -4
+  t: swamp
+- c:
+  - 0
+  - 5
+  - -5
+  t: swamp
+- c:
+  - 0
+  - 6
+  - -6
+  t: jungle
+- c:
+  - 0
+  - 7
+  - -7
+  t: swamp
+- c:
+  - 0
+  - 10
+  - -10
+  t: river
+- c:
+  - 0
+  - 11
+  - -11
+  t: river
+- c:
+  - 1
+  - -11
+  - 10
+  t: jungle
+- c:
+  - 1
+  - -10
+  - 9
+  t: forest
+- c:
+  - 1
+  - -9
+  - 8
+  t: forest
+- c:
+  - 1
+  - -8
+  - 7
+  t: jungle
+- c:
+  - 1
+  - -7
+  - 6
+  t: sea
+- c:
+  - 1
+  - -6
+  - 5
+  t: sea
+- c:
+  - 1
+  - -5
+  - 4
+  t: sea
+- c:
+  - 1
+  - -4
+  - 3
+  t: jungle
+- c:
+  - 1
+  - -2
+  - 1
+  t: swamp
+- c:
+  - 1
+  - -1
+  - 0
+  t: swamp
+- c:
   - 1
   - 0
   - -1
@@ -714,22 +958,42 @@ hexes:
   - 1
   - 4
   - -5
+  t: jungle
+- c:
+  - 1
+  - 5
+  - -6
   t: swamp
 - c:
   - 1
   - 6
   - -7
-  t: river
-- c:
-  - 1
-  - 7
-  - -8
-  t: river
+  t: swamp
 - c:
   - 1
   - 8
   - -9
+  t: jungle
+- c:
+  - 1
+  - 9
+  - -10
   t: river
+- c:
+  - 1
+  - 10
+  - -11
+  t: river
+- c:
+  - 2
+  - -11
+  - 9
+  t: jungle
+- c:
+  - 2
+  - -10
+  - 8
+  t: jungle
 - c:
   - 2
   - -9
@@ -739,7 +1003,7 @@ hexes:
   - 2
   - -8
   - 6
-  t: forest
+  t: sea
 - c:
   - 2
   - -7
@@ -752,100 +1016,145 @@ hexes:
   t: sea
 - c:
   - 2
-  - -4
-  - 2
-  t: swamp
-- c:
-  - 2
-  - -3
-  - 1
-  t: swamp
-- c:
-  - 2
   - -2
   - 0
   t: swamp
 - c:
   - 2
-  - -1
-  - -1
-  content: ironBoar
-- c:
-  - 2
   - 0
   - -2
-  t: swamp
+  t: jungle
 - c:
   - 2
   - 1
   - -3
-  content: goreilla
+  content: kingPython
 - c:
   - 2
   - 2
   - -4
   t: swamp
-  comment: fork
 - c:
   - 2
   - 3
   - -5
+  content: goreilla
+- c:
+  - 2
+  - 4
+  - -6
   t: swamp
 - c:
   - 2
   - 5
   - -7
   t: jungle
-- c:
-  - 2
-  - 6
-  - -8
-  t: river
 - c:
   - 2
   - 7
   - -9
+  t: swamp
+- c:
+  - 2
+  - 8
+  - -10
   t: river
+- c:
+  - 2
+  - 9
+  - -11
+  t: river
+- c:
+  - 3
+  - -11
+  - 8
+  t: forest
+- c:
+  - 3
+  - -10
+  - 7
+  t: forest
 - c:
   - 3
   - -9
   - 6
+  t: sea
+- c:
+  - 3
+  - -8
+  - 5
+  t: sea
+- c:
+  - 3
+  - -7
+  - 4
+  t: sea
+- c:
+  - 3
+  - -6
+  - 3
+  t: swamp
+- c:
+  - 3
+  - -3
+  - 0
+  t: swamp
+- c:
+  - 3
+  - -2
+  - -1
+  t: swamp
+- c:
+  - 3
+  - -1
+  - -2
+  t: swamp
+- c:
+  - 3
+  - 0
+  - -3
+  t: swamp
+- c:
+  - 3
+  - 1
+  - -4
+  t: swamp
+- c:
+  - 3
+  - 2
+  - -5
+  t: swamp
+  comment: fork
+- c:
+  - 3
+  - 3
+  - -6
+  t: swamp
+- c:
+  - 3
+  - 6
+  - -9
+  t: river
+- c:
+  - 3
+  - 7
+  - -10
+  t: river
+- c:
+  - 3
+  - 8
+  - -11
+  t: river
+- c:
+  - 4
+  - -11
+  - 7
   t: jungle
 - c:
-  - 3
-  - -8
-  - 5
-  t: sea
-- c:
-  - 3
-  - -7
   - 4
-  t: sea
-- c:
-  - 3
-  - -2
-  - -1
-  t: swamp
-- c:
-  - 3
-  - -1
-  - -2
-  t: swamp
-- c:
-  - 3
-  - 4
-  - -7
-  t: swamp
-- c:
-  - 3
-  - 5
-  - -8
-  t: river
-- c:
-  - 3
+  - -10
   - 6
-  - -9
-  t: river
+  t: sea
 - c:
   - 4
   - -9
@@ -860,274 +1169,484 @@ hexes:
   - 4
   - -7
   - 3
-  t: swamp
+  t: jungle
 - c:
   - 4
   - -6
   - 2
+  t: swamp
+- c:
+  - 4
+  - -3
+  - -1
+  t: swamp
+- c:
+  - 4
+  - -1
+  - -3
+  t: swamp
+- c:
+  - 4
+  - 0
+  - -4
+  t: swamp
+- c:
+  - 4
+  - 1
+  - -5
+  t: jungle
+- c:
+  - 4
+  - 2
+  - -6
+  t: swamp
+- c:
+  - 4
+  - 5
+  - -9
+  t: swamp
+- c:
+  - 4
+  - 6
+  - -10
+  t: river
+- c:
+  - 4
+  - 7
+  - -11
+  t: river
+- c:
+  - 5
+  - -11
+  - 6
+  t: sea
+- c:
+  - 5
+  - -10
+  - 5
+  t: sea
+- c:
+  - 5
+  - -9
+  - 4
+  t: sea
+- c:
+  - 5
+  - -8
+  - 3
+  t: swamp
+- c:
+  - 5
+  - -7
+  - 2
+  t: jungle
+- c:
+  - 5
+  - -5
+  - 0
+  t: jungle
+- c:
+  - 5
+  - -4
+  - -1
+  t: swamp
+- c:
+  - 5
+  - -3
+  - -2
+  t: swamp
+- c:
+  - 5
+  - -2
+  - -3
+  t: swamp
+- c:
+  - 5
+  - -1
+  - -4
+  t: swamp
+- c:
+  - 5
+  - 0
+  - -5
+  t: swamp
+- c:
+  - 5
+  - 3
+  - -8
+  startingLocation: 1
+  comment: refuge
+- c:
+  - 5
+  - 5
+  - -10
+  t: river
+- c:
+  - 5
+  - 6
+  - -11
+  t: river
+- c:
+  - 6
+  - -11
+  - 5
+  t: sea
+- c:
+  - 6
+  - -10
+  - 4
+  t: sea
+- c:
+  - 6
+  - -9
+  - 3
+  t: swamp
+- c:
+  - 6
+  - -8
+  - 2
+  t: swamp
+- c:
+  - 6
+  - -7
+  - 1
+  t: swamp
+- c:
+  - 6
+  - -5
+  - -1
+  t: hills
+- c:
+  - 6
+  - -2
+  - -4
+  t: swamp
+- c:
+  - 6
+  - -1
+  - -5
+  t: swamp
+- c:
+  - 6
+  - 0
+  - -6
+  t: swamp
+- c:
+  - 6
+  - 1
+  - -7
+  t: swamp
+- c:
+  - 6
+  - 4
+  - -10
+  t: river
+- c:
+  - 6
+  - 5
+  - -11
+  t: river
+- c:
+  - 7
+  - -11
+  - 4
+  t: sea
+- c:
+  - 7
+  - -10
+  - 3
+  t: jungle
+- c:
+  - 7
+  - -9
+  - 2
+  t: swamp
+- c:
+  - 7
+  - -8
+  - 1
+  t: swamp
+- c:
+  - 7
+  - -7
+  - 0
   content: warrior
   startingLocation: 4
   comment: captive
 - c:
-  - 4
-  - -5
-  - 1
+  - 7
+  - -6
+  - -1
   content: thrall
   comment: captive
 - c:
-  - 4
+  - 7
+  - -5
+  - -2
+  comment: warband
+- c:
+  - 7
   - -4
-  - 0
+  - -3
   comment: postGuard
 - c:
-  - 4
+  - 7
+  - -3
+  - -4
+  t: hills
+- c:
+  - 7
   - -2
-  - -2
+  - -5
   t: swamp
 - c:
+  - 7
+  - -1
+  - -6
+  t: swamp
+- c:
+  - 7
+  - 2
+  - -9
+  t: swamp
+- c:
+  - 7
+  - 3
+  - -10
+  t: river
+- c:
+  - 7
   - 4
-  - 0
-  - -4
+  - -11
+  t: river
+- c:
+  - 8
+  - -11
+  - 3
   t: jungle
 - c:
-  - 4
+  - 8
+  - -10
   - 2
-  - -6
-  startingLocation: 1
-  comment: refuge
+  t: hills
 - c:
-  - 4
-  - 4
+  - 8
+  - -9
+  - 1
+  t: hills
+- c:
+  - 8
   - -8
-  t: river
-- c:
-  - 4
-  - 5
-  - -9
-  t: river
-- c:
-  - 5
-  - -9
-  - 4
-  t: sea
-- c:
-  - 5
-  - -7
-  - 2
+  - 0
   content: warrior
   comment: captive
 - c:
-  - 5
-  - -6
-  - 1
+  - 8
+  - -7
+  - -1
   content: thrall
   comment: captive
 - c:
-  - 5
+  - 8
+  - -6
+  - -2
+  content: warrior
+- c:
+  - 8
   - -5
-  - 0
-  content: warchief
+  - -3
+  content: sanghoyCamp
   startingLocation: 2
   comment: slavePost
 - c:
-  - 5
+  - 8
   - -4
-  - -1
+  - -4
   content: warrior
 - c:
-  - 5
+  - 8
+  - 1
+  - -9
+  t: swamp
+- c:
+  - 8
+  - 2
+  - -10
+  t: river
+- c:
+  - 8
+  - 3
+  - -11
+  t: river
+- c:
+  - 9
+  - -11
+  - 2
+  t: hills
+- c:
+  - 9
+  - -10
+  - 1
+  t: hills
+- c:
+  - 9
+  - -9
+  - 0
+  t: hills
+- c:
+  - 9
+  - -8
   - -1
-  - -4
   t: jungle
 - c:
-  - 5
-  - 0
-  - -5
-  t: swamp
-- c:
-  - 5
-  - 3
-  - -8
-  t: river
-- c:
-  - 5
-  - 4
-  - -9
-  t: river
-- c:
-  - 6
-  - -8
-  - 2
-  t: swamp
-- c:
-  - 6
-  - -5
-  - -1
-  content: warrior
-- c:
-  - 6
-  - -3
-  - -3
-  t: swamp
-- c:
-  - 6
-  - -2
-  - -4
-  t: swamp
-- c:
-  - 6
-  - -1
-  - -5
-  t: swamp
-- c:
-  - 6
-  - 0
-  - -6
-  t: swamp
-- c:
-  - 6
-  - 2
-  - -8
-  t: river
-- c:
-  - 6
-  - 3
-  - -9
-  t: river
-- c:
-  - 7
-  - -4
-  - -3
-  t: jungle
-- c:
-  - 7
-  - -3
-  - -4
-  t: swamp
-- c:
-  - 7
-  - -2
-  - -5
-  t: swamp
-- c:
-  - 7
-  - -1
-  - -6
-  t: swamp
-- c:
-  - 7
-  - 1
-  - -8
-  t: river
-- c:
-  - 7
-  - 2
-  - -9
-  t: river
-- c:
-  - 8
-  - -9
-  - 1
-  t: swamp
-- c:
-  - 8
-  - -8
-  - 0
-  t: swamp
-- c:
-  - 8
+  - 9
   - -7
-  - -1
+  - -2
+  t: hills
+- c:
+  - 9
+  - -6
+  - -3
+  content: warchief
+- c:
+  - 9
+  - -4
+  - -5
+  t: hills
+- c:
+  - 9
+  - -3
+  - -6
   t: swamp
+- c:
+  - 9
+  - -1
+  - -8
+  t: swamp
+- c:
+  - 9
+  - 0
+  - -9
+  t: river
+- c:
+  - 9
+  - 1
+  - -10
+  t: river
+- c:
+  - 9
+  - 2
+  - -11
+  t: river
+- c:
+  - 10
+  - -11
+  - 1
+  t: jungle
+- c:
+  - 10
+  - -10
+  - 0
+  t: jungle
+- c:
+  - 10
+  - -9
+  - -1
+  t: hills
+- c:
+  - 10
+  - -8
+  - -2
+  t: hills
+- c:
+  - 10
+  - -6
+  - -4
+  t: hills
+- c:
+  - 10
+  - -4
+  - -6
+  t: jungle
+- c:
+  - 10
+  - -3
+  - -7
+  t: swamp
+- c:
+  - 10
+  - -2
+  - -8
+  t: swamp
+- c:
+  - 10
+  - -1
+  - -9
+  t: river
+- c:
+  - 10
+  - 0
+  - -10
+  t: river
+- c:
+  - 10
+  - 1
+  - -11
+  t: river
+- c:
+  - 11
+  - -11
+  - 0
+  t: hills
+- c:
+  - 11
+  - -10
+  - -1
+  t: hills
+- c:
+  - 11
+  - -9
+  - -2
+  t: jungle
+- c:
+  - 11
+  - -8
+  - -3
+  t: hills
   comment: pursuit
 - c:
-  - 8
-  - -6
-  - -2
-  t: jungle
-- c:
-  - 8
-  - -5
-  - -3
-  t: swamp
-- c:
-  - 8
-  - -4
-  - -4
-  t: swamp
-- c:
-  - 8
-  - -3
-  - -5
-  t: swamp
-- c:
-  - 8
-  - -2
-  - -6
-  t: swamp
-- c:
-  - 8
-  - -1
+  - 11
   - -7
+  - -4
   t: jungle
 - c:
-  - 8
-  - 0
-  - -8
-  t: river
+  - 11
+  - -6
+  - -5
+  t: hills
 - c:
-  - 8
-  - 1
+  - 11
+  - -5
+  - -6
+  t: swamp
+- c:
+  - 11
+  - -3
+  - -8
+  t: swamp
+- c:
+  - 11
+  - -2
   - -9
   t: river
 - c:
-  - 9
-  - -9
-  - 0
-  t: swamp
-- c:
-  - 9
-  - -8
+  - 11
   - -1
-  t: swamp
-- c:
-  - 9
-  - -7
-  - -2
-  t: swamp
-- c:
-  - 9
-  - -6
-  - -3
-  t: jungle
-- c:
-  - 9
-  - -5
-  - -4
-  t: swamp
-- c:
-  - 9
-  - -4
-  - -5
-  t: swamp
-- c:
-  - 9
-  - -3
-  - -6
-  t: swamp
-- c:
-  - 9
-  - -2
-  - -7
-  t: swamp
-- c:
-  - 9
-  - -1
-  - -8
+  - -10
   t: river
   comment: southBank
 - c:
-  - 9
+  - 11
   - 0
-  - -9
+  - -11
   t: river

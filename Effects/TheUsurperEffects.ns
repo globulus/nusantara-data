@@ -1,4 +1,5 @@
 import "CommonEffects"
+import "../Bots/CustomGameBots"
 
 # Mission effects for On the Banks of Dair, mission 10: The Usurper.
 
@@ -17,4 +18,164 @@ effect UsurpUndermannedModifier is AuraModifier {
   sprite => "reinforcedHull"
 
   title => "usurpUndermannedTitle"
+}
+
+# What the beachhead trains: soldiers and steam golems (the base bot's merit would put repair vehicles first).
+FIGHTER_SKILLS = ["trainRifleman", "trainAssassin", "trainSteamGolem"]
+
+# The punitive fleet's army at the beachhead: a Hard bot (fighting like the Normal one on normal) that came for the
+# Usurper. It knows where the Emperor's colonies are (no scouting), marches on the Usurper's nearest building in
+# force (it gathers until the army is big enough, then keeps going until it's worn down, instead of turning back
+# whenever it sees the defenders), turns on anyone who comes near the beachhead, and never gives up: the mission
+# decides when the fleet is beaten.
+ai UsurpImperialAi is HardAi {
+  # a class without its own init gets an empty one, not its parent's
+  init {
+    @maxMoves = 80
+  }
+
+  isHardMission => Game.currentScenario.difficulty == "hard"
+  # On normal it fights like the Normal bot: no coordinated focus fire.
+  plansAttacks => isHardMission()
+  advanceRatio => if isHardMission() 1.15 else 1.3
+  strikeAt => if isHardMission() 6 else 7 # soldiers before the army marches on the colonies
+  regroupBelow => 3 # soldiers left when it gives up the march and gathers again
+
+  objectiveFor(player, home, enemies) {
+    if home == null {
+      return null
+    }
+    near = enemies.where(=> $0.distance(home) <= HOME_RADIUS + 3)
+    if !near.isEmpty {
+      return near.minBy(=> $0.distance(home)).coordinates
+    }
+    homeCell = Game.grid.elementAt(home)
+    usurperId = Game.players.0.id
+    owned = Game.grid.allUnits.where(=> $0.owner.id == usurperId && $0.coordinates != null)
+    buildings = owned.where(=> $0.isBuilding)
+    targets = if buildings.isEmpty owned else buildings
+    if targets.isEmpty {
+      return null
+    }
+    return targets.minBy(=> homeCell.distance($0.coordinates)).coordinates
+  }
+
+  # Whether the army is on the march is kept with the mission (so it survives a save).
+  isStriking => Game.currentScenario.getExtraValue("usurpStriking") == "yes"
+  setStriking(value) {
+    Game.currentScenario.addOrUpdateExtra("usurpStriking", "usurpStriking", "", if value "yes" else "no")
+  }
+
+  armyIsReady(army, objective, home, enemies) {
+    if objective == null || home == null {
+      return false
+    }
+    if Game.grid.elementAt(home).distance(objective) <= HOME_RADIUS + 3 {
+      return true # defend the beachhead
+    }
+    if isStriking() {
+      if army.size < regroupBelow() {
+        setStriking(false)
+      }
+    } else if army.size >= strikeAt() {
+      setStriking(true)
+    }
+    return isStriking()
+  }
+
+  # Bots find their paths only through the cells they can see, but the Emperor's army knows the way to his colonies:
+  # on the march, when no path shows, a soldier steps to the cell in its reach that is nearest the objective as the
+  # crow flies. The ones furthest behind go first, and nobody gets more than a few cells ahead of the rearguard.
+  # (Defending the beachhead, or once in sight of the colonies, the base bot's own path-finding does the moving.)
+  advance(player, soldiers, objective, home, ready) {
+    planned = super.advance(player, soldiers, objective, home, ready)
+    if !ready || objective == null || planned::run != null || soldiers.isEmpty {
+      return planned
+    }
+    goal = Game.grid.elementAt(objective)
+    # the rearguard: the slowest third of the army may straggle (a soldier camping to heal, a juggernaut)
+    behind = soldiers.map(=> goal.distance($0.coordinates)).sortedBy(=> $1 - $0)
+    rearguard = behind.(behind.size // 3)
+    best = null
+    bestGain = 0
+    for unit in soldiers {
+      before = goal.distance(unit.coordinates)
+      if before <= 1 || before < rearguard - 3 {
+        continue
+      }
+      for cell in unit.movementRange {
+        if cell.content != null {
+          continue
+        }
+        gain = before - goal.distance(cell.coordinates)
+        if gain > 0 {
+          gain += before * 0.1 - unit.movementCost(cell.coordinates) * 0.01
+          if gain > bestGain {
+            bestGain = gain
+            best = [unit: unit, cell: cell]
+          }
+        }
+      }
+    }
+    if best == null {
+      return planned
+    }
+    return [
+      key: "march:$(best.unit.id)",
+      considerations: [
+        [condition: true, score: approachScoreForEnemy()]
+      ],
+      run: fn {
+        Console.debug("Marching")
+        Server.move(best.unit.coordinates, best.cell.coordinates, best.unit.movementCost(best.cell.coordinates))
+      }
+    ]
+  }
+
+  # The fleet brought soldiers, not colonists: no settlers (who would mine and repair), and no buildings beyond the
+  # beachhead it put up. Its gold comes from the Hall and the fleet's pay chest (see the mission script).
+  buildMinerProducer(builders, minerProducers, skillId) => REJECTED_ACTION
+  buildMiner(miners, minerProducers, minerId, skillId) => REJECTED_ACTION
+  buildUnitProducer(builders, unitProducers, producerWeights, buildSkills) => REJECTED_ACTION
+
+  # Trains troops with what it has, from the marines the fleet can still spare: once its last landing is ashore
+  # (the mission sets "fleetSpent"), there's nobody left to train. (The base bot also saves up for a hero and for
+  # three unit producers first; this army has neither coming, so it would never train at all.)
+  trainUnit(unitProducers, trainUnitSkills, hero, heroProducer) {
+    if Game.currentScenario.getExtraValue("fleetSpent") == "yes" {
+      return REJECTED_ACTION
+    }
+    options = []
+    for producerType in trainUnitSkills.keys {
+      producers = unitProducers.where(=> $0.type.id == producerType)
+      skillsForProducerType = trainUnitSkills.(producerType)
+      for skill in skillsForProducerType.keys.where(=> $0 in FIGHTER_SKILLS) {
+        casters = producers.where(=> skillCanBeCast(Game.currentPlayer, $0, skill))
+        if casters.isEmpty {
+          continue
+        }
+        unitWithMaxCount = skillsForProducerType.(skill)
+        unitCount = totalCountForUnitType(unitWithMaxCount.0)
+        factor = if (unitCount > unitWithMaxCount.1) 300 else 50
+        merit = Game.data.find(unitWithMaxCount.0).merit - factor * unitCount
+        options.addAll(casters.map(=> [producer: $0, skillId: skill, merit: merit]))
+      }
+    }
+    if options.isEmpty {
+      return REJECTED_ACTION
+    }
+    choice = options.maxBy(=> $0.merit)
+    return [
+      considerations: [
+        [condition: true, score: 0.5 + choice.merit / 1000.0]
+      ],
+      run: fn {
+        Console.debug("Training unit with " + choice.skillId)
+        Server.cast(choice.producer, null, choice.skillId)
+      }
+    ]
+  }
+
+  explore(player) => REJECTED_ACTION
+  concede(player, playableCards, miners, hero, heroProducer, unitProducers, soldiers) => REJECTED_ACTION
 }

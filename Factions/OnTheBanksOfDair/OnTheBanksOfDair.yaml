@@ -30,6 +30,9 @@ units:
     title: tonkaaTitle
     description: tonkaaDescription
     image: ../Sanghoy/Images/raider
+    sounds:
+      select: ../Sanghoy/Sounds/Warchief/Select
+      attack: ../Sanghoy/Sounds/Warchief/Attack
     projectile: slash
     flavor: tonkaaFlavor
     merit: 160
@@ -118,6 +121,9 @@ units:
     title: cyclopsAmalgamTitle
     description: cyclopsAmalgamDescription
     image: Images/cyclopsAmalgam
+    sounds:
+      select: ../Sanghoy/Sounds/Cyclops/Select
+      attack: ../Sanghoy/Sounds/Cyclops/Attack
     projectile: impact
     flavor: cyclopsFlavor
     merit: 700
@@ -138,6 +144,9 @@ units:
     title: yonTitle
     description: yonDescription
     image: Images/yon
+    sounds:
+      select: ../Sanghoy/Sounds/Cyclops/Select
+      attack: ../Sanghoy/Sounds/Cyclops/Attack
     projectile: impact
     flavor: yonFlavor
     merit: 900
@@ -158,6 +167,59 @@ units:
       - siegeAttack
       - yonRockLob # rockLob has no cost (it could be cast without limit); this one takes 3 actions
       - collectBlood
+  - id: yonDepot # Shaping of Yon: the outsiders' fuel and powder at the end of the ridge trail and the causeway
+    title: yonDepotTitle
+    description: yonDepotDescription
+    image: ../Frenza/Images/airfield
+    flavor: yonDepotFlavor
+    merit: 200
+    h: 40
+    s: 1
+    m: immovable
+    sight: 2
+    stances:
+      - Ceasefire
+    tags:
+      - building
+  - id: yonSiegeGun # Shaping of Yon: shells the Well from the causeway (the mission script moves and fires it)
+    title: yonSiegeGunTitle
+    description: yonSiegeGunDescription
+    image: ../Neutral/Images/abandonedArtillery
+    flavor: yonSiegeGunFlavor
+    merit: 260
+    h: 45
+    d: 1
+    s: 3
+    m: tracks
+    sight: 2
+    projectile: shell
+    stances:
+      - Offense
+    tags:
+      - mech
+  - id: yonColossus # Shaping of Yon: a Colossus Tank straight off the line (the stock one stops working at half health)
+    title: colossusTankTitle
+    description: yonColossusDescription
+    image: ../Frenza/Images/colossusTank
+    flavor: colossusTankFlavor
+    merit: 800
+    h: 320
+    reg: 4
+    a: 40
+    as: 8
+    ac: 2
+    rc: 2
+    d: 3
+    r: 2
+    s: 3
+    m: tracks
+    sight: 3
+    projectile: shell
+    stances:
+      - Offense
+      - Defense
+    tags:
+      - mech
   - id: crimsonCorral # (not shapingCorral: that is a Sanghoy upgrade id) Industrial Devastation: where the Crimson Horde reshapes captives (and Alrood is reborn)
     title: indevCorralTitle # not shapingCorral*: test.yaml defines those for the Sanghoy upgrade of the same name
     description: indevCorralDescription
@@ -178,7 +240,7 @@ units:
     description: bloodbatNestDescription
     image: Images/bloodbatNest
     flavor: bloodbatNestFlavor
-    merit: 300
+    merit: 150 # a burned roost teaches a captain less than a fight does (was 300: Denburhin outgrew the chapter)
     h: 100
     d: 2
     s: 1
@@ -202,11 +264,14 @@ heroes:
       attack: ../Sanghoy/Sounds/BloodBat/Attack
       die: ../Sanghoy/Sounds/BloodBat/Die
     merit: 1000
+    ai:
+      role: hero
+      upgradePath: [alooqScreechL1, alooqFeastL1, heroStatsL1, alooqScreechL2, alooqMoon, heroStatsL2, alooqFeastL2, heroStatsL3, heroStatsL4]
     h: 120
     reg: 3
     a: 10
     as: 2
-    ac: 3
+    ac: 2 # was 3: three strikes from the canopy killed a full assault airship outright
     rc: 2
     d: 2
     s: 3
@@ -230,6 +295,9 @@ heroes:
       - collectBlood
       - bloodBatDrainAttack
       - airTreetopTerror
+      - alooqScreech
+      - alooqFeast
+      - alooqMoon
     upgradeTree:
       nodes:
         - type: heroStatsL1
@@ -239,3 +307,44 @@ heroes:
                 - type: heroStatsL3
                   subnodes:
                     - type: heroStatsL4
+        - type: alooqScreechL1
+          subnodes:
+            - type: alooqScreechL2
+              subnodes:
+                - type: alooqMoon
+        - type: alooqFeastL1
+          subnodes:
+            - type: alooqFeastL2
+              subnodes:
+                - type: alooqMoon
+upgrades: # Alooq's own (his skills read them, see Effects/AirSuperiorityEffects.ns)
+  - id: alooqScreechL1
+    title: alooqScreechL1Title
+    description: alooqScreechL1Description
+    image: ../Neutral/Images/darkWhispers
+    flavor: alooqScreechFlavor
+    kind: hero
+  - id: alooqScreechL2
+    title: alooqScreechL2Title
+    description: alooqScreechL2Description
+    image: ../Neutral/Images/darkWhispers
+    flavor: alooqScreechFlavor
+    kind: hero
+  - id: alooqFeastL1
+    title: alooqFeastL1Title
+    description: alooqFeastL1Description
+    image: ../Neutral/Images/feastOfFlesh
+    flavor: alooqFeastFlavor
+    kind: hero
+  - id: alooqFeastL2
+    title: alooqFeastL2Title
+    description: alooqFeastL2Description
+    image: ../Neutral/Images/feastOfFlesh
+    flavor: alooqFeastFlavor
+    kind: hero
+  - id: alooqMoon
+    title: alooqMoonTitle
+    description: alooqMoonDescription
+    image: ../Neutral/Images/darkMoon
+    flavor: alooqMoonFlavor
+    kind: hero

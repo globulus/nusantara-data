@@ -47,7 +47,7 @@ effect AutoAttackAtStartTurn {
       Game.animateAttack(caster, randomTarget)
       randomTarget.takeDamage(damage, caster)
       Game.logEvent(Game.localizedStr(caster.type.title) + " auto-attacks " \
-        + Game.localizedStr(target.type.title) + " for $damage.", LogLevels.info, caster.coordinates)
+        + Game.localizedStr(randomTarget.type.title) + " for $damage.", LogLevels.info, caster.coordinates)
     }
   }
 
@@ -215,7 +215,10 @@ effect PoisonModifier {
   trigger => Triggers.startOfTurn
 
   run(caster, target) {
-    Game.logEvent(Game.localizedStr(target.type.title) + " takes $damageTaken poison damage!", LogLevels.info, target.coordinates)
+    if target?.coordinates == null { # gone before the poison ticked
+      return
+    }
+    Game.logEvent(Game.localizedStr(target.type?.title ?? "") + " takes $damageTaken poison damage!", LogLevels.info, target.coordinates)
     target.takeDamage(damageTaken, caster)
   }
 
@@ -479,8 +482,10 @@ effect SwitchOwnerInteraction {
 effect AirShieldAuraModifier is AuraModifier {
   attackGained = 3
 
+  # (the type's own movement, not target.movementType: that asks every modifier on the target, and when the target had
+  # this one too, the two kept asking each other until the stack ran out)
   run(caster, target) => [
-    attack: ["+", if target.movementType == "fly" {
+    attack: ["+", if target?.type?.m == "fly" {
       attackGained
     } else {
       0

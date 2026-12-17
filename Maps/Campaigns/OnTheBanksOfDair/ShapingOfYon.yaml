@@ -1,21 +1,301 @@
 id: ShapingOfYon
 title: Shaping of Yon
 description: Campaign05
-size: 9
+size: 13
 kind: Hexagonal
 maxPlayers: 2
 defaultTerrain: grass
 hexes:
 - c:
+  - -12
+  - 0
+  - 12
+  t: hills
+- c:
+  - -12
+  - 1
+  - 11
+  t: jungle
+- c:
+  - -12
+  - 2
+  - 10
+  t: jungle
+- c:
+  - -12
+  - 3
+  - 9
+  t: jungle
+- c:
+  - -12
+  - 4
+  - 8
+  t: jungle
+- c:
+  - -12
+  - 5
+  - 7
+  t: swamp
+- c:
+  - -12
+  - 6
+  - 6
+  t: swamp
+- c:
+  - -12
+  - 7
+  - 5
+  t: swamp
+- c:
+  - -12
+  - 8
+  - 4
+  t: swamp
+- c:
+  - -12
+  - 9
+  - 3
+  t: swamp
+- c:
+  - -12
+  - 10
+  - 2
+  t: jungle
+- c:
+  - -12
+  - 11
+  - 1
+  t: jungle
+- c:
+  - -12
+  - 12
+  - 0
+  t: swamp
+- c:
+  - -11
+  - -1
+  - 12
+  t: hills
+- c:
+  - -11
+  - 0
+  - 11
+  t: hills
+- c:
+  - -11
+  - 1
+  - 10
+  t: forest
+- c:
+  - -11
+  - 2
+  - 9
+  t: hills
+- c:
+  - -11
+  - 3
+  - 8
+  t: jungle
+- c:
+  - -11
+  - 4
+  - 7
+  t: jungle
+- c:
+  - -11
+  - 5
+  - 6
+  t: swamp
+- c:
+  - -11
+  - 6
+  - 5
+  t: jungle
+- c:
+  - -11
+  - 7
+  - 4
+  t: jungle
+- c:
+  - -11
+  - 8
+  - 3
+  t: swamp
+- c:
+  - -11
+  - 9
+  - 2
+  t: swamp
+- c:
+  - -11
+  - 10
+  - 1
+  t: jungle
+- c:
+  - -11
+  - 11
+  - 0
+  t: swamp
+- c:
+  - -11
+  - 12
+  - -1
+  t: swamp
+- c:
+  - -10
+  - -2
+  - 12
+  t: jungle
+- c:
+  - -10
+  - -1
+  - 11
+  t: jungle
+- c:
+  - -10
+  - 0
+  - 10
+  t: jungle
+- c:
+  - -10
+  - 1
+  - 9
+  t: hills
+- c:
+  - -10
+  - 2
+  - 8
+  t: jungle
+- c:
+  - -10
+  - 3
+  - 7
+  t: hills
+- c:
+  - -10
+  - 4
+  - 6
+  t: jungle
+- c:
+  - -10
+  - 5
+  - 5
+  t: swamp
+- c:
+  - -10
+  - 6
+  - 4
+  t: jungle
+- c:
+  - -10
+  - 10
+  - 0
+  t: swamp
+- c:
+  - -10
+  - 11
+  - -1
+  t: swamp
+- c:
+  - -10
+  - 12
+  - -2
+  t: swamp
+- c:
+  - -9
+  - -3
+  - 12
+  t: jungle
+- c:
+  - -9
+  - -2
+  - 11
+  t: hills
+- c:
+  - -9
+  - -1
+  - 10
+  t: jungle
+- c:
+  - -9
+  - 0
+  - 9
+  t: jungle
+- c:
+  - -9
+  - 1
+  - 8
+  t: jungle
+- c:
+  - -9
+  - 2
+  - 7
+  t: forest
+- c:
+  - -9
+  - 3
+  - 6
+  t: hills
+- c:
+  - -9
+  - 4
+  - 5
+  t: jungle
+- c:
+  - -9
+  - 5
+  - 4
+  t: jungle
+- c:
+  - -9
+  - 7
+  - 2
+  content: thrall
+- c:
+  - -9
+  - 8
+  - 1
+  content: smallGoldMine
+- c:
+  - -9
+  - 10
+  - -1
+  t: swamp
+- c:
+  - -9
+  - 11
+  - -2
+  t: swamp
+- c:
+  - -9
+  - 12
+  - -3
+  t: jungle
+- c:
+  - -8
+  - -4
+  - 12
+  t: jungle
+- c:
+  - -8
+  - -3
+  - 11
+  t: jungle
+- c:
+  - -8
+  - -1
+  - 9
+  t: jungle
+- c:
   - -8
   - 0
   - 8
-  t: jungle
+  t: hills
 - c:
   - -8
   - 1
   - 7
-  t: forest
+  t: hills
 - c:
   - -8
   - 2
@@ -25,27 +305,37 @@ hexes:
   - -8
   - 3
   - 5
-  t: forest
-- c:
-  - -8
-  - 6
-  - 2
-  content: thrall
+  t: hills
 - c:
   - -8
   - 7
   - 1
-  content: goldMine
+  content: thrall
+- c:
+  - -8
+  - 11
+  - -3
+  t: swamp
+- c:
+  - -8
+  - 12
+  - -4
+  t: jungle
+- c:
+  - -7
+  - -2
+  - 9
+  t: jungle
 - c:
   - -7
   - -1
   - 8
-  t: jungle
+  t: forest
 - c:
   - -7
   - 0
   - 7
-  t: jungle
+  t: forest
 - c:
   - -7
   - 1
@@ -55,7 +345,7 @@ hexes:
   - -7
   - 2
   - 5
-  t: jungle
+  t: forest
 - c:
   - -7
   - 4
@@ -63,34 +353,64 @@ hexes:
   content: totem
 - c:
   - -7
-  - 5
-  - 2
+  - 6
+  - 1
   content: shaper
 - c:
   - -7
-  - 6
-  - 1
-  content: thrall
+  - 8
+  - -1
+  content: sanghoyCamp
+- c:
+  - -7
+  - 11
+  - -4
+  t: jungle
+- c:
+  - -7
+  - 12
+  - -5
+  t: jungle
 - c:
   - -6
-  - -2
-  - 8
-  t: jungle
+  - -5
+  - 11
+  comment: spawnNorth
+- c:
+  - -6
+  - -4
+  - 10
+  comment: spawnNorth
+- c:
+  - -6
+  - -3
+  - 9
+  t: forest
 - c:
   - -6
   - -1
   - 7
-  t: jungle
+  comment: way
 - c:
   - -6
   - 0
   - 6
-  t: jungle
+  comment: drop
 - c:
   - -6
   - 1
   - 5
-  t: jungle
+  comment: way
+- c:
+  - -6
+  - 2
+  - 4
+  comment: way
+- c:
+  - -6
+  - 3
+  - 3
+  comment: way
 - c:
   - -6
   - 6
@@ -99,39 +419,59 @@ hexes:
   startingLocation: 1
 - c:
   - -6
-  - 8
-  - -2
-  content: sanghoyCamp
+  - 10
+  - -4
+  t: swamp
+- c:
+  - -6
+  - 11
+  - -5
+  t: swamp
+- c:
+  - -6
+  - 12
+  - -6
+  t: jungle
+- c:
+  - -5
+  - -6
+  - 11
+  comment: spawnNorth
+- c:
+  - -5
+  - -5
+  - 10
+  comment: spawnNorth
+- c:
+  - -5
+  - -4
+  - 9
+  comment: spawnNorth
 - c:
   - -5
   - -3
   - 8
-  t: jungle
+  comment: way
 - c:
   - -5
   - -2
   - 7
-  t: jungle
-- c:
-  - -5
-  - -1
-  - 6
-  t: jungle
+  comment: way
 - c:
   - -5
   - 0
   - 5
-  t: jungle
+  comment: drop
 - c:
   - -5
-  - 1
-  - 4
-  t: jungle
-- c:
-  - -5
-  - 2
   - 3
-  t: forest
+  - 2
+  comment: way
+- c:
+  - -5
+  - 4
+  - 1
+  comment: way
 - c:
   - -5
   - 5
@@ -139,265 +479,471 @@ hexes:
   content: sacrificialWell
   comment: well
 - c:
-  - -4
+  - -5
+  - 8
   - -3
-  - 7
+  comment: freed
+- c:
+  - -5
+  - 10
+  - -5
+  t: jungle
+- c:
+  - -5
+  - 11
+  - -6
+  t: jungle
+- c:
+  - -5
+  - 12
+  - -7
   t: jungle
 - c:
   - -4
-  - -2
-  - 6
-  t: jungle
+  - -8
+  - 12
+  t: hills
+- c:
+  - -4
+  - -6
+  - 10
+  comment: spawnNorth
+- c:
+  - -4
+  - -5
+  - 9
+  comment: spawnNorth
+- c:
+  - -4
+  - -4
+  - 8
+  t: forest
+- c:
+  - -4
+  - -3
+  - 7
+  t: forest
+  comment: depotNorth
 - c:
   - -4
   - -1
   - 5
-  t: jungle
-- c:
-  - -4
-  - 0
-  - 4
-  t: forest
-- c:
-  - -4
-  - 1
-  - 3
-  t: jungle
+  t: hills
 - c:
   - -4
   - 2
   - 2
   content: warrior
+- c:
+  - -4
+  - 3
+  - 1
+  content: warrior
+- c:
+  - -4
+  - 4
+  - 0
+  t: road
+  comment: way
+- c:
+  - -4
+  - 5
+  - -1
+  comment: way
 - c:
   - -4
   - 7
   - -3
   content: totem
 - c:
-  - -3
-  - -5
-  - 8
-  t: jungle
-- c:
-  - -3
   - -4
-  - 7
-  t: forest
-- c:
-  - -3
-  - -3
-  - 6
-  t: jungle
-- c:
-  - -3
-  - -2
-  - 5
-  t: forest
-- c:
-  - -3
-  - -1
-  - 4
-  comment: drop
-- c:
-  - -3
-  - 2
-  - 1
-  content: warrior
-- c:
-  - -3
-  - 3
-  - 0
-  t: road
-- c:
-  - -3
-  - 5
-  - -2
-  t: forest
-- c:
-  - -3
-  - 6
-  - -3
-  comment: freed
-- c:
-  - -3
-  - 8
+  - 9
   - -5
   t: swamp
 - c:
-  - -2
-  - -6
-  - 8
-  t: jungle
-- c:
-  - -2
-  - -5
-  - 7
-  t: jungle
-- c:
-  - -2
   - -4
-  - 6
-  t: jungle
-- c:
-  - -2
-  - -3
-  - 5
-  t: jungle
-- c:
-  - -2
-  - -2
-  - 4
-  comment: drop
-- c:
-  - -2
-  - -1
-  - 3
-  comment: drop
-- c:
-  - -2
-  - 2
-  - 0
-  t: road
-- c:
-  - -2
-  - 3
-  - -1
-  content: warrior
-- c:
-  - -2
-  - 4
-  - -2
-  content: warrior
-- c:
-  - -2
-  - 7
-  - -5
-  t: swamp
-- c:
-  - -2
-  - 8
+  - 10
   - -6
-  t: swamp
-- c:
-  - -1
-  - -7
-  - 8
-  t: jungle
-- c:
-  - -1
-  - -5
-  - 6
-  t: jungle
-- c:
-  - -1
-  - -3
-  - 4
   t: forest
 - c:
-  - -1
-  - -2
-  - 3
-  t: forest
-- c:
-  - -1
-  - 1
-  - 0
-  t: road
-- c:
-  - -1
-  - 5
   - -4
-  t: swamp
-- c:
-  - -1
-  - 6
-  - -5
-  t: swamp
-- c:
-  - -1
-  - 7
-  - -6
-  t: swamp
-- c:
-  - -1
-  - 8
+  - 11
   - -7
   t: jungle
 - c:
-  - 0
+  - -4
+  - 12
   - -8
-  - 8
-  t: forest
+  t: swamp
 - c:
-  - 0
-  - -7
-  - 7
+  - -3
+  - -9
+  - 12
   t: jungle
 - c:
-  - 0
-  - -6
+  - -3
+  - -8
+  - 11
+  t: jungle
+- c:
+  - -3
+  - -5
+  - 8
+  t: jungle
+- c:
+  - -3
+  - -4
+  - 7
+  t: hills
+- c:
+  - -3
+  - -3
   - 6
   t: jungle
 - c:
-  - 0
-  - -4
-  - 4
-  t: forest
+  - -3
+  - -2
+  - 5
+  t: jungle
 - c:
-  - 0
+  - -3
+  - 1
+  - 2
+  comment: drop
+- c:
   - -3
   - 3
+  - 0
+  t: road
+  comment: way
+- c:
+  - -3
+  - 4
+  - -1
+  content: warrior
+- c:
+  - -3
+  - 5
+  - -2
+  comment: way
+- c:
+  - -3
+  - 6
+  - -3
+  comment: way
+- c:
+  - -3
+  - 8
+  - -5
+  t: swamp
+- c:
+  - -3
+  - 9
+  - -6
+  t: swamp
+- c:
+  - -3
+  - 10
+  - -7
+  t: swamp
+- c:
+  - -3
+  - 11
+  - -8
+  t: swamp
+- c:
+  - -3
+  - 12
+  - -9
+  t: swamp
+- c:
+  - -2
+  - -10
+  - 12
+  t: jungle
+- c:
+  - -2
+  - -9
+  - 11
+  t: jungle
+- c:
+  - -2
+  - -8
+  - 10
+  t: jungle
+- c:
+  - -2
+  - -7
+  - 9
+  t: hills
+- c:
+  - -2
+  - -6
+  - 8
+  t: hills
+- c:
+  - -2
+  - -5
+  - 7
+  t: jungle
+- c:
+  - -2
+  - -4
+  - 6
   t: forest
 - c:
+  - -2
+  - -1
+  - 3
+  content: goldMine
+- c:
+  - -2
+  - 2
   - 0
+  t: road
+  comment: way
+- c:
+  - -2
+  - 4
+  - -2
+  content: warrior
+- c:
+  - -2
+  - 6
+  - -4
+  comment: way
+- c:
+  - -2
+  - 8
+  - -6
+  t: forest
+- c:
+  - -2
+  - 9
+  - -7
+  t: swamp
+- c:
+  - -2
+  - 10
+  - -8
+  t: swamp
+- c:
+  - -2
+  - 11
+  - -9
+  t: swamp
+- c:
+  - -2
+  - 12
+  - -10
+  t: swamp
+- c:
+  - -1
+  - -11
+  - 12
+  t: forest
+- c:
+  - -1
+  - -10
+  - 11
+  t: hills
+- c:
+  - -1
+  - -9
+  - 10
+  t: jungle
+- c:
+  - -1
+  - -8
+  - 9
+  t: hills
+- c:
+  - -1
+  - -7
+  - 8
+  t: hills
+- c:
+  - -1
+  - -6
+  - 7
+  t: jungle
+- c:
+  - -1
+  - -5
+  - 6
+  t: hills
+- c:
+  - -1
+  - -4
+  - 5
+  t: jungle
+- c:
   - -1
   - 1
+  - 0
+  t: road
+  comment: way
+- c:
+  - -1
+  - 2
+  - -1
+  t: hills
+- c:
+  - -1
+  - 3
+  - -2
+  comment: drop
+- c:
+  - -1
+  - 5
+  - -4
+  t: jungle
+- c:
+  - -1
+  - 6
+  - -5
+  comment: way
+- c:
+  - -1
+  - 7
+  - -6
+  t: forest
+- c:
+  - -1
+  - 8
+  - -7
+  t: forest
+- c:
+  - -1
+  - 9
+  - -8
+  t: jungle
+- c:
+  - -1
+  - 10
+  - -9
+  t: swamp
+- c:
+  - -1
+  - 11
+  - -10
+  t: swamp
+- c:
+  - -1
+  - 12
+  - -11
+  t: swamp
+- c:
+  - 0
+  - -12
+  - 12
+  t: jungle
+- c:
+  - 0
+  - -11
+  - 11
   t: hills
 - c:
   - 0
-  - 0
-  - 0
-  t: road
-- c:
-  - 0
-  - 3
-  - -3
+  - -10
+  - 10
   t: jungle
 - c:
   - 0
-  - 4
-  - -4
+  - -9
+  - 9
   t: forest
+- c:
+  - 0
+  - -8
+  - 8
+  t: hills
+- c:
+  - 0
+  - -7
+  - 7
+  t: jungle
+- c:
+  - 0
+  - -6
+  - 6
+  t: jungle
+- c:
+  - 0
+  - -5
+  - 5
+  t: jungle
+- c:
+  - 0
+  - -4
+  - 4
+  t: forest
+- c:
+  - 0
+  - 0
+  - 0
+  t: road
+  comment: way
 - c:
   - 0
   - 5
   - -5
-  t: swamp
+  comment: drop
 - c:
   - 0
   - 6
   - -6
+  comment: drop
+- c:
+  - 0
+  - 9
+  - -9
   t: swamp
 - c:
   - 0
-  - 7
-  - -7
-  t: swamp
-- c:
-  - 0
-  - 8
-  - -8
+  - 10
+  - -10
   t: jungle
+- c:
+  - 0
+  - 11
+  - -11
+  t: swamp
+- c:
+  - 1
+  - -12
+  - 11
+  t: jungle
+- c:
+  - 1
+  - -11
+  - 10
+  t: jungle
+- c:
+  - 1
+  - -10
+  - 9
+  t: jungle
+- c:
+  - 1
+  - -9
+  - 8
+  t: hills
 - c:
   - 1
   - -8
   - 7
-  t: forest
+  t: hills
+- c:
+  - 1
+  - -7
+  - 6
+  t: hills
 - c:
   - 1
   - -6
   - 5
-  t: forest
+  t: jungle
 - c:
   - 1
   - -5
@@ -405,359 +951,473 @@ hexes:
   t: forest
 - c:
   - 1
-  - -3
+  - -4
+  - 3
+  t: hills
+- c:
+  - 1
+  - -2
+  - 1
+  t: hills
+- c:
+  - 1
+  - -1
+  - 0
+  t: road
+  comment: way
+- c:
+  - 1
+  - 3
+  - -4
+  content: smallGoldMine
+- c:
+  - 1
+  - 6
+  - -7
+  comment: way
+- c:
+  - 1
+  - 7
+  - -8
+  t: forest
+- c:
+  - 1
+  - 8
+  - -9
+  t: jungle
+- c:
+  - 1
+  - 9
+  - -10
+  t: swamp
+- c:
+  - 1
+  - 10
+  - -11
+  t: jungle
+- c:
+  - 1
+  - 11
+  - -12
+  t: jungle
+- c:
   - 2
+  - -12
+  - 10
+  t: hills
+- c:
+  - 2
+  - -11
+  - 9
+  t: jungle
+- c:
+  - 2
+  - -10
+  - 8
+  t: jungle
+- c:
+  - 2
+  - -9
+  - 7
+  t: hills
+- c:
+  - 2
+  - -8
+  - 6
+  t: jungle
+- c:
+  - 2
+  - -7
+  - 5
+  t: jungle
+- c:
+  - 2
+  - -4
+  - 2
+  t: forest
+- c:
+  - 2
+  - -2
+  - 0
+  t: road
+  comment: way
+- c:
+  - 2
+  - 4
+  - -6
+  t: forest
+- c:
+  - 2
+  - 5
+  - -7
+  comment: way
+- c:
+  - 2
+  - 7
+  - -9
+  t: swamp
+- c:
+  - 2
+  - 8
+  - -10
+  t: swamp
+- c:
+  - 2
+  - 9
+  - -11
+  t: jungle
+- c:
+  - 2
+  - 10
+  - -12
+  t: jungle
+- c:
+  - 3
+  - -12
+  - 9
+  t: forest
+- c:
+  - 3
+  - -11
+  - 8
+  t: jungle
+- c:
+  - 3
+  - -10
+  - 7
+  t: hills
+- c:
+  - 3
+  - -8
+  - 5
+  t: hills
+- c:
+  - 3
+  - -7
+  - 4
+  t: forest
+- c:
+  - 3
+  - -5
+  - 2
+  comment: spawnRoad
+- c:
+  - 3
+  - -4
+  - 1
   content: autoturret
 - c:
-  - 1
-  - -1
-  - 0
-  t: road
-- c:
-  - 1
-  - 1
-  - -2
-  t: forest
-- c:
-  - 1
-  - 2
+  - 3
   - -3
-  comment: drop
-- c:
-  - 1
-  - 3
-  - -4
-  comment: drop
-- c:
-  - 1
-  - 4
-  - -5
-  t: swamp
-- c:
-  - 1
-  - 5
-  - -6
-  t: forest
-- c:
-  - 1
-  - 6
-  - -7
-  t: swamp
-- c:
-  - 1
-  - 7
-  - -8
-  t: swamp
-- c:
-  - 2
-  - -8
-  - 6
-  t: forest
-- c:
-  - 2
-  - -6
-  - 4
-  t: jungle
-- c:
-  - 2
-  - -5
-  - 3
-  t: forest
-- c:
-  - 2
-  - -2
   - 0
   t: road
+  comment: way
 - c:
-  - 2
-  - 0
+  - 3
+  - -1
   - -2
   t: hills
 - c:
-  - 2
-  - 1
-  - -3
-  t: forest
-- c:
-  - 2
-  - 2
-  - -4
-  comment: drop
-- c:
-  - 2
   - 3
-  - -5
-  t: forest
-- c:
   - 2
-  - 4
-  - -6
+  - -5
   t: jungle
 - c:
-  - 2
-  - 6
-  - -8
+  - 3
+  - 3
+  - -6
   t: swamp
 - c:
   - 3
-  - -8
-  - 5
-  t: jungle
-- c:
-  - 3
-  - -7
   - 4
-  t: jungle
+  - -7
+  t: forest
+  comment: depotSouth
 - c:
   - 3
-  - -4
-  - 1
+  - 5
+  - -8
+  comment: way
+- c:
+  - 3
+  - 6
+  - -9
+  t: forest
+- c:
+  - 3
+  - 9
+  - -12
+  t: swamp
+- c:
+  - 4
+  - -12
+  - 8
+  t: hills
+- c:
+  - 4
+  - -11
+  - 7
+  t: hills
+- c:
+  - 4
+  - -10
+  - 6
+  t: forest
+- c:
+  - 4
+  - -9
+  - 5
+  t: hills
+- c:
+  - 4
+  - -6
+  - 2
   content: factory
   comment: base
 - c:
-  - 3
-  - -3
+  - 4
+  - -5
+  - 1
+  comment: spawnRoad
+- c:
+  - 4
+  - -4
   - 0
   t: road
+  comment: spawnRoad
 - c:
-  - 3
+  - 4
+  - -3
   - -1
-  - -2
   content: autoturret
 - c:
-  - 3
-  - 0
-  - -3
-  t: jungle
-- c:
-  - 3
+  - 4
   - 1
-  - -4
+  - -5
   t: jungle
 - c:
-  - 3
+  - 4
   - 2
-  - -5
-  t: swamp
-- c:
-  - 3
-  - 3
   - -6
   t: swamp
 - c:
-  - 3
   - 4
-  - -7
-  t: jungle
-- c:
   - 3
-  - 5
-  - -8
+  - -7
   t: swamp
 - c:
   - 4
-  - -8
   - 4
+  - -8
   t: forest
 - c:
   - 4
-  - -7
+  - 5
+  - -9
+  comment: spawnSouth
+- c:
+  - 4
+  - 6
+  - -10
+  comment: spawnSouth
+- c:
+  - 4
+  - 8
+  - -12
+  t: swamp
+- c:
+  - 5
+  - -12
+  - 7
+  t: hills
+- c:
+  - 5
+  - -11
+  - 6
+  t: forest
+- c:
+  - 5
+  - -10
+  - 5
+  t: hills
+- c:
+  - 5
+  - -8
   - 3
   t: jungle
 - c:
-  - 4
-  - -6
+  - 5
+  - -7
   - 2
-  comment: spawn
+  comment: spawnRoad
 - c:
-  - 4
-  - -4
+  - 5
+  - -6
+  - 1
+  comment: spawnRoad
+- c:
+  - 5
+  - -5
   - 0
   t: road
+  comment: way
 - c:
-  - 4
-  - -3
+  - 5
+  - -4
   - -1
+  comment: spawnRoad
+- c:
+  - 5
+  - -3
+  - -2
+  comment: spawnRoad
+- c:
+  - 5
+  - -2
+  - -3
+  t: forest
+- c:
+  - 5
+  - 0
+  - -5
+  t: swamp
+- c:
+  - 5
+  - 1
+  - -6
+  t: swamp
+- c:
+  - 5
+  - 2
+  - -7
+  t: jungle
+- c:
+  - 5
+  - 3
+  - -8
+  t: forest
+- c:
+  - 5
+  - 4
+  - -9
+  comment: spawnSouth
+- c:
+  - 5
+  - 5
+  - -10
+  comment: spawnSouth
+- c:
+  - 5
+  - 6
+  - -11
+  comment: spawnSouth
+- c:
+  - 6
+  - -12
+  - 6
+  t: hills
+- c:
+  - 6
+  - -11
+  - 5
+  t: jungle
+- c:
+  - 6
+  - -7
+  - 1
+  t: forest
+  startingLocation: 2
+- c:
+  - 6
+  - -6
+  - 0
+  comment: spawnRoad
+- c:
+  - 6
+  - -5
+  - -1
+  comment: spawnRoad
+- c:
+  - 6
+  - -4
+  - -2
   content: barracks
   comment: base
 - c:
-  - 4
-  - 0
-  - -4
-  t: jungle
-- c:
-  - 4
-  - 1
-  - -5
-  t: swamp
-- c:
-  - 4
-  - 2
-  - -6
-  t: jungle
-- c:
-  - 4
-  - 3
-  - -7
-  t: jungle
-- c:
-  - 4
-  - 4
-  - -8
-  t: jungle
-- c:
-  - 5
-  - -7
-  - 2
-  comment: spawn
-- c:
-  - 5
-  - -6
-  - 1
-  comment: spawn
-- c:
-  - 5
-  - -5
-  - 0
-  t: road
-- c:
-  - 5
-  - -2
-  - -3
-  t: jungle
-- c:
-  - 5
-  - -1
-  - -4
-  t: jungle
-- c:
-  - 5
-  - 0
-  - -5
-  t: jungle
-- c:
-  - 5
-  - 1
-  - -6
-  t: swamp
-- c:
-  - 5
-  - 2
-  - -7
-  t: swamp
-- c:
-  - 5
-  - 3
-  - -8
-  t: swamp
-- c:
-  - 6
-  - -7
-  - 1
-  comment: spawn
-- c:
-  - 6
-  - -6
-  - 0
-  t: road
-  startingLocation: 2
-  comment: spawn
-- c:
-  - 6
-  - -5
-  - -1
-  comment: spawn
-- c:
-  - 6
-  - -4
-  - -2
-  comment: spawn
-- c:
   - 6
   - -2
   - -4
-  t: jungle
-- c:
-  - 6
-  - -1
-  - -5
-  t: jungle
-- c:
-  - 6
-  - 0
-  - -6
-  t: jungle
-- c:
-  - 6
-  - 1
-  - -7
-  t: jungle
-- c:
-  - 6
-  - 2
-  - -8
-  t: jungle
-- c:
-  - 7
-  - -7
-  - 0
-  t: road
-  comment: spawn
-- c:
-  - 7
-  - -6
-  - -1
-  comment: spawn
-- c:
-  - 7
-  - -5
-  - -2
-  comment: spawn
-- c:
-  - 7
-  - -3
-  - -4
-  t: jungle
-- c:
-  - 7
-  - -2
-  - -5
-  t: swamp
-- c:
-  - 7
-  - -1
-  - -6
-  t: swamp
-- c:
-  - 7
-  - 0
-  - -7
-  t: swamp
-- c:
-  - 7
-  - 1
-  - -8
-  t: swamp
-- c:
-  - 8
-  - -8
-  - 0
-  t: road
-- c:
-  - 8
-  - -7
-  - -1
   t: forest
 - c:
-  - 8
+  - 6
+  - -1
   - -5
-  - -3
+  t: jungle
+- c:
+  - 6
+  - 0
+  - -6
+  t: swamp
+- c:
+  - 6
+  - 1
+  - -7
+  t: jungle
+- c:
+  - 6
+  - 2
+  - -8
+  t: swamp
+- c:
+  - 6
+  - 4
+  - -10
+  comment: spawnSouth
+- c:
+  - 6
+  - 5
+  - -11
+  comment: spawnSouth
+- c:
+  - 7
+  - -12
+  - 5
+  t: hills
+- c:
+  - 7
+  - -7
+  - 0
   t: forest
 - c:
-  - 8
+  - 7
+  - -3
   - -4
-  - -4
+  t: forest
+- c:
+  - 7
+  - -2
+  - -5
+  t: jungle
+- c:
+  - 7
+  - -1
+  - -6
   t: swamp
+- c:
+  - 7
+  - 0
+  - -7
+  t: swamp
+- c:
+  - 7
+  - 2
+  - -9
+  t: swamp
+- c:
+  - 8
+  - -10
+  - 2
+  t: jungle
 - c:
   - 8
   - -3
@@ -778,3 +1438,183 @@ hexes:
   - 0
   - -8
   t: jungle
+- c:
+  - 8
+  - 1
+  - -9
+  t: swamp
+- c:
+  - 8
+  - 2
+  - -10
+  t: jungle
+- c:
+  - 8
+  - 3
+  - -11
+  t: swamp
+- c:
+  - 8
+  - 4
+  - -12
+  t: jungle
+- c:
+  - 9
+  - -5
+  - -4
+  t: forest
+- c:
+  - 9
+  - -4
+  - -5
+  t: swamp
+- c:
+  - 9
+  - -3
+  - -6
+  t: jungle
+- c:
+  - 9
+  - -2
+  - -7
+  t: swamp
+- c:
+  - 9
+  - -1
+  - -8
+  t: swamp
+- c:
+  - 9
+  - 0
+  - -9
+  t: swamp
+- c:
+  - 9
+  - 1
+  - -10
+  t: swamp
+- c:
+  - 9
+  - 2
+  - -11
+  t: swamp
+- c:
+  - 9
+  - 3
+  - -12
+  t: swamp
+- c:
+  - 10
+  - -6
+  - -4
+  t: forest
+- c:
+  - 10
+  - -5
+  - -5
+  t: swamp
+- c:
+  - 10
+  - -3
+  - -7
+  t: swamp
+- c:
+  - 10
+  - -2
+  - -8
+  t: jungle
+- c:
+  - 10
+  - -1
+  - -9
+  t: jungle
+- c:
+  - 10
+  - 0
+  - -10
+  t: swamp
+- c:
+  - 10
+  - 2
+  - -12
+  t: jungle
+- c:
+  - 11
+  - -6
+  - -5
+  t: jungle
+- c:
+  - 11
+  - -5
+  - -6
+  t: swamp
+- c:
+  - 11
+  - -4
+  - -7
+  t: swamp
+- c:
+  - 11
+  - -3
+  - -8
+  t: forest
+- c:
+  - 11
+  - -2
+  - -9
+  t: jungle
+- c:
+  - 11
+  - -1
+  - -10
+  t: swamp
+- c:
+  - 11
+  - 0
+  - -11
+  t: swamp
+- c:
+  - 11
+  - 1
+  - -12
+  t: swamp
+- c:
+  - 12
+  - -11
+  - -1
+  t: jungle
+- c:
+  - 12
+  - -8
+  - -4
+  t: forest
+- c:
+  - 12
+  - -7
+  - -5
+  t: swamp
+- c:
+  - 12
+  - -6
+  - -6
+  t: jungle
+- c:
+  - 12
+  - -5
+  - -7
+  t: jungle
+- c:
+  - 12
+  - -2
+  - -10
+  t: swamp
+- c:
+  - 12
+  - -1
+  - -11
+  t: swamp
+- c:
+  - 12
+  - 0
+  - -12
+  t: swamp

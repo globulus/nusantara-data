@@ -1,6 +1,7 @@
 import "CommonEffects"
+import "../Bots/CustomGameBots"
 
-# On the Banks of Dair, mission 3: Through the Mire. Mission-only effects (all prefixed Mire).
+# On the Banks of Dair, mission 3: Through the Mire. Mission-only effects and the mission's bot (all prefixed Mire).
 
 MIRE_MARCH_SPEED = 2
 MIRE_MARCH_SIGHT = 1
@@ -54,11 +55,11 @@ effect MireMarch is MirePlayerAura {
   description(caster) => Game.localizedStr("mireMarchDescription")
 }
 
-MIRE_REMEDY_REGENERATION = 4
-MIRE_REMEDY_TYPES = ["warrior", "thrall", "chironite", "kavouros"]
+MIRE_REMEDY_REGENERATION = 3
+MIRE_REMEDY_TYPES = ["kagaalu", "ormu", "warrior", "thrall", "chironite", "kavouros"]
 
-# Normal difficulty only: Kagaalu knows the swamp's herbs, and the band's wounds close between fights (Kagaalu and
-# Ormu have Rogash's Blessing instead).
+# Normal difficulty only: Kagaalu knows the swamp's herbs, and the band's wounds close slowly between fights. (In
+# this mission it replaces Rogash's Blessing, which made Kagaalu all but unkillable.)
 effect MireRemediesModifier is AuraModifier {
   run(caster, target) => [
     regeneration: ["+", MIRE_REMEDY_REGENERATION]
@@ -84,4 +85,344 @@ effect MireRemedies is MirePlayerAura {
   title => "mireRemediesTitle"
 
   description(caster) => Game.localizedStr("mireRemediesDescription")
+}
+
+MIRE_STALKER_SPEED = 2
+MIRE_STALKER_TYPES = ["warrior", "shadespear"]
+
+# Pyracmon's hunters know the bog as well as Kagaalu's band does: their walkers are as quick in it. (Without this a
+# warrior can't take a single step into swamp or jungle: a cell there costs more than his whole turn.)
+effect MireStalkersModifier is AuraModifier {
+  run(caster, target) => [
+    speed: ["+", MIRE_STALKER_SPEED]
+  ]
+
+  sprite => "March"
+
+  title => "mireStalkersTitle"
+}
+
+effect MireStalkers is MirePlayerAura {
+  stacks = false
+  modifierId = "MireStalkersModifier"
+
+  range(caster) => Game.grid.size
+
+  isValidTarget(caster, target) => target.owner.id == caster.id && target.type.id in MIRE_STALKER_TYPES
+
+  modifier(caster, target) => MireStalkersModifier()
+
+  affect(unit, caster) {
+    super.affect(unit, caster)
+    unit.restoreActions(MIRE_STALKER_SPEED)
+  }
+
+  sprite => "March"
+
+  title => "mireStalkersTitle"
+
+  description(caster) => Game.localizedStr("mireStalkersDescription")
+}
+
+MIRE_AMALGAM_DECAY = 10 # every amalgam's own (see Sanghoy.yaml)
+MIRE_AMALGAM_ROT = 10 # on top of it, once nobody holds them together
+
+# The Stitcher's rites hold his amalgams together: they don't waste away as amalgams do while he lives (their wounds stay
+# open, though). Once he's dead they rot, twice as fast as any other.
+effect MireRitesModifier is AuraModifier {
+  run(caster, target) => [
+    regeneration: ["+", MIRE_AMALGAM_DECAY]
+  ]
+
+  sprite => "sarcomancy"
+
+  title => "mireRitesTitle"
+}
+
+effect MireRotModifier is AuraModifier {
+  run(caster, target) => [
+    regeneration: ["-", MIRE_AMALGAM_ROT]
+  ]
+
+  sprite => "sacrificeOfDeath"
+
+  title => "mireRotTitle"
+}
+
+fn mireStitcherLives(player) => player.ownedUnits.any(=> $0.type.id == "sarcomancer" && $0.coordinates != null)
+
+effect MireRites is MirePlayerAura {
+  stacks = false
+  modifierId = "MireRitesModifier"
+
+  range(caster) => Game.grid.size
+
+  isValidTarget(caster, target) => target.owner.id == caster.id && target.type.id == "amalgam"
+
+  modifier(caster, target) => if mireStitcherLives(caster) MireRitesModifier() else MireRotModifier()
+
+  sprite => "sarcomancy"
+
+  title => "mireRitesTitle"
+
+  description(caster) => Game.localizedStr("mireRitesDescription")
+}
+
+# What a step onto a cell costs Pyracmon's men (they all walk in the bog: see TribalPaths).
+fn mireStepCost(terrainId) {
+  if terrainId in ["sea", "ocean"] {
+    return 1000
+  }
+  if terrainId in ["grass", "beach", "road"] {
+    return 2
+  }
+  if terrainId in ["forest", "river"] {
+    return 3
+  }
+  return 4
+}
+
+MIRE_LAIR_LEASH = 4 # the Stitcher's amalgams go for whoever of the band comes this close to his lair, and no further
+MIRE_ROAM = 2 # with nobody about, they shamble around the lair this far from it
+
+# The mission's enemies: Pyracmon's hunters (player 1) and Uzhaal the Stitcher's outcasts (player 2). It's the stock
+# bot's fighting (attacks chosen from the combat preview by what they're worth, so Kagaalu is the prize; the threat
+# map; the badly wounded pulled back), NormalAi's on normal and HardAi's (focus fire) on hard, but with the mission's
+# targets instead of a base to march on:
+# - Pyracmon's men always know where Rogash's favourite is: every party that isn't guarding the slave post goes for
+#   Kagaalu, wherever he is.
+# - The Stitcher's amalgams guard his causeway: they shamble about the lair, go for whoever of the band comes near it,
+#   and come back. Without him they stay where they are and rot, striking whoever comes in reach.
+# No economy, no exploring, no creeping (the script brings their units), and they never concede.
+ai MireAi is MeleeAi {
+  init {
+    @maxMoves = 50
+  }
+
+  awake {
+    super.awake()
+    @maxMoves = if @mireIsHard() 80 else 50 # HardAi : NormalAi
+  }
+
+  mireIsHard => Game.currentScenario?.difficulty == "hard"
+  mireIsStitcher => Game.currentPlayer.id == Game.players.2.id
+  mireMarker(comment) => Game.grid.cells.first(=> $0.comment == comment)?.coordinates
+
+  plansAttacks => @mireIsHard()
+  advanceRatio => 0 # (unused: they're always ready, see armyIsReady)
+
+  homeOf(player, minerProducers) => @mireMarker(if @mireIsStitcher() "lair" else "slavePost")
+
+  objectiveFor(player, home, enemies) {
+    band = Game.players.0.ownedUnits.where(=> $0.coordinates != null && !$0.isBuilding)
+    if @mireIsStitcher() {
+      if home == null || !mireStitcherLives(player) {
+        return null
+      }
+      lair = Game.grid.elementAt(home)
+      intruders = band.where(=> lair.distance($0.coordinates) <= MIRE_LAIR_LEASH)
+      if intruders.isEmpty {
+        return home # back to the lair
+      }
+      return intruders.minBy(=> lair.distance($0.coordinates)).coordinates
+    }
+    return band.first(=> $0.type.id == "kagaalu")?.coordinates
+  }
+
+  armyIsReady(army, objective, home, enemies) => objective != null
+
+  # The slave post's guards stay at the post while it stands, and the Stitcher in his lair (they still strike whoever
+  # comes in reach).
+  advance(player, soldiers, objective, home, ready) => super.advance(player, soldiers.where(=> !@mireGuardsPost($0) && $0.type.id != "sarcomancer"), objective, home, ready)
+
+  # A wounded unit rests (the Camp stance: it heals, but barely moves) and goes back to its usual stance (Offense) once
+  # it's fit again, and one that took the Defense stance drops it once the fight is over. (The stock bot only ever
+  # leaves them for March, which this mission bans: a hunter that had rested once sat in the bog for good.)
+  changeStance(hero, soldiers, enemies) {
+    for unit in soldiers {
+      posture = unit.activeStance.name
+      here = Game.grid.locate(unit)
+      if (posture == "Camp" && unit.hp >= unit.health * 0.7) || (posture == "Defense" && enemies.count(=> here.distance($0.coordinates) <= 3) < 2) {
+        return [
+          key: "stance:$(unit.id)",
+          considerations: [
+            [condition: true, score: 0.65]
+          ],
+          run: fn {
+            Console.debug("Back to Offense")
+            Server.changeStance(unit, "Offense")
+          }
+        ]
+      }
+    }
+    return super.changeStance(hero, soldiers, enemies)
+  }
+
+  computeActions {
+    actions = super.computeActions()
+    actions.add(@mireTrack(Game.currentPlayer))
+    actions.add(@mireRoam(Game.currentPlayer))
+    return actions
+  }
+
+  # The Stitcher's amalgams don't stand still: each one that hasn't moved yet this turn may shamble a step or two to
+  # another spot near the lair, if nobody of the band is about.
+  mireRoam(player) {
+    if !@mireIsStitcher() || !mireStitcherLives(player) {
+      return REJECTED_ACTION
+    }
+    home = @homeOf(player, null)
+    if home == null || @objectiveFor(player, home, null) != home {
+      return REJECTED_ACTION
+    }
+    lair = Game.grid.elementAt(home)
+    for unit in player.ownedUnits.where(=> $0.type.id == "amalgam" && $0.coordinates != null && $0.ap >= $0.speed) {
+      spots = unit.movementRange.where(=> $0.content == null && lair.distance($0.coordinates) <= MIRE_ROAM)
+      if spots.isEmpty {
+        continue
+      }
+      spot = spots.randomItem
+      return [
+        key: "roam:$(unit.id)",
+        considerations: [
+          [condition: true, score: approachScoreForEnemy() + 0.01] # before they're sent home, which they are already
+        ],
+        run: fn {
+          Console.debug("Roaming")
+          Server.move(unit.coordinates, spot.coordinates, unit.ap) # (all of its turn: one stroll is enough)
+        }
+      ]
+    }
+    return REJECTED_ACTION
+  }
+
+  # The stock bot can't path through cells it can't see, so out of sight of the band Pyracmon's men would stand
+  # still. They follow its tracks instead: along the cheapest way to Kagaalu over the whole map, fog or not (around the
+  # mere and over the crossing), as far as the hunter's actions go. Once they can see a way to him, the stock moves
+  # and attacks take over.
+  mireTrack(player) {
+    if @mireIsStitcher() {
+      return REJECTED_ACTION
+    }
+    objective = @objectiveFor(player, null, null)
+    if objective == null {
+      return REJECTED_ACTION
+    }
+    best = null
+    for unit in player.ownedUnits.where(=> $0.ap > 0 && ($0.type.a ?? 0) > 0 && !$0.isBuilding && !@mireGuardsPost($0)).take(MAX_MOVERS_TO_ANALYZE) {
+      if unit.travelCost(objective, 1) != null {
+        continue # it can see a way: advance takes it there
+      }
+      trail = @mireTrail(unit, @mireField(objective))
+      if trail != null && (best == null || trail.gain > best.gain) {
+        best = trail
+      }
+    }
+    if best == null {
+      return REJECTED_ACTION
+    }
+    return [
+      key: "track:$(best.unit.id)",
+      considerations: [
+        [condition: true, score: approachScoreForEnemy() - 0.01] # after the moves it can see
+      ],
+      run: fn {
+        Console.debug("Tracking")
+        Server.move(best.unit.coordinates, best.to, best.cost)
+      }
+    ]
+  }
+
+  # What it costs a walker to get from each cell to goal, over land, whoever stands in the way (worked out once per
+  # turn and goal).
+  mireField(goal) {
+    fieldKey = "$(Game.turn):$(coordinatesKey(goal))"
+    if this::mireFieldKey == fieldKey {
+      return @mireFieldCosts
+    }
+    costs = [:]
+    costs.(coordinatesKey(goal)) = 0
+    queue = [Game.grid.elementAt(goal)]
+    index = 0
+    while index < queue.size {
+      cell = queue.(index)
+      index += 1
+      step = mireStepCost(cell.terrain) # walking from a neighbour onto this cell
+      if step >= 1000 {
+        continue
+      }
+      reached = costs.(coordinatesKey(cell.coordinates)) + step
+      for near in Game.grid.ringAround(cell.coordinates, 1) {
+        nearKey = coordinatesKey(near.coordinates)
+        known = costs.(nearKey)
+        if known == null || reached < known {
+          costs.(nearKey) = reached
+          queue.add(near)
+        }
+      }
+    }
+    @mireFieldKey = fieldKey
+    @mireFieldCosts = costs
+    return costs
+  }
+
+  # Downhill along the field, onto free cells, while the unit's actions last.
+  mireTrail(unit, field) {
+    origin = unit.coordinates
+    at = Game.grid.elementAt(origin)
+    here = field.(coordinatesKey(origin))
+    if here == null {
+      return null
+    }
+    left = unit.ap
+    spent = 0
+    for i in 0..8 {
+      nextCell = null
+      nextValue = here
+      for land in Game.grid.ringAround(at.coordinates, 1) {
+        value = field.(coordinatesKey(land.coordinates))
+        if land.content == null && value != null && value < nextValue && mireStepCost(land.terrain) <= left {
+          nextCell = land
+          nextValue = value
+        }
+      }
+      if nextCell == null {
+        break
+      }
+      left -= mireStepCost(nextCell.terrain)
+      spent += mireStepCost(nextCell.terrain)
+      at = nextCell
+      here = nextValue
+    }
+    if spent == 0 {
+      return null
+    }
+    return [unit: unit, to: at.coordinates, cost: spent, gain: field.(coordinatesKey(origin)) - here]
+  }
+
+  mireGuardsPost(unit) {
+    mission = Game.currentScenario
+    return (mission.getExtraValue("postStanding") ?? "yes") == "yes" && ("," + unit.id + ",") in (mission.getExtraValue("guards") ?? "")
+  }
+
+  collectGold(minersAtGoldSource, knownGoldSources, goldConsiderations) => REJECTED_ACTION
+  buildMinerProducer(builders, minerProducers, skillId) => REJECTED_ACTION
+  buildMiner(miners, minerProducers, minerId, skillId) => REJECTED_ACTION
+  moveToGold(allMiners, minersThatCanMove, knownGoldSources) => REJECTED_ACTION
+  researchUpgrade(majorProducerIds, minorProducerIds) => REJECTED_ACTION
+  playUpgrade(playableCards) => REJECTED_ACTION
+  buildHeroProducer(hero, heroProducer, heroProducerCard, buildersWithAp, skillId) => REJECTED_ACTION
+  playHeroProducerCard(heroProducerCard, emptyInfluencedCells) => REJECTED_ACTION
+  trainHero(hero, heroProducer, skillId) => REJECTED_ACTION
+  reviveHero(hero, heroProducer) => REJECTED_ACTION
+  playReviveCard(playableCards, emptyInfluencedCells, home) => REJECTED_ACTION
+  upgradeHero(hero, playableCards) => REJECTED_ACTION
+  buildUnitProducer(builders, unitProducers, producerWeights, buildSkills) => REJECTED_ACTION
+  trainUnit(unitProducers, trainUnitSkills, hero, heroProducer) => REJECTED_ACTION
+  playUnit(playableUnits, emptyInfluencedCells, knownGoldSources, params, objective) => REJECTED_ACTION
+  makeRoom(player, playableUnits, emptyInfluencedCells, towards) => REJECTED_ACTION
+  explore(player) => REJECTED_ACTION
+  approachCreeps(hero, soldiers, creeps) => REJECTED_ACTION
+  interact(player) => REJECTED_ACTION
+  concede(player, playableCards, miners, hero, heroProducer, unitProducers, soldiers) => REJECTED_ACTION
 }

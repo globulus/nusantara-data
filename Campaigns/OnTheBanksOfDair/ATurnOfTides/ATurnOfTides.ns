@@ -1,50 +1,96 @@
 # On the Banks of Dair, mission 7: A Turn of Tides.
 #
-# Pyracmon the Unshackled brings his horde into the Dair delta to kill Kagaalu. Three warbands (north bank, south
-# bank, eastern island), each led by a warchief, march on Kagaalu's island one after another; later Pyracmon comes
-# himself with his guard.
-# - Turning the tribes: a warchief who dies within TURN_DISTANCE cells of Kagaalu gives his warband to Kagaalu. One
-#   who dies anywhere else leaves his warband leaderless, and it fights on. Killing Pyracmon turns every warband
-#   still standing and wins the mission.
-# - The tide: every few turns the sea climbs the Dair. The fords (marker "ford") turn from river into deep water and
-#   the mudflats (marker "flat") from swamp into river; a few turns later the water falls again. Each change is
-#   announced a turn ahead and the tide objective counts down to it. Whoever stands in a ford when it floods is swept
-#   to the nearest dry cell and hurt (never killed). At high tide the four landmasses are cut off from each other.
+# Pyracmon the Unshackled brings his horde into the Dair delta to kill Kagaalu. The delta is five pieces of land that the
+# fords join at low water: Kagaalu's island in the west, with his camp; the Heron clan's jungle on the north bank; the
+# Crocodile clan's swamp on the south bank; the Boar clan's island in the middle; and Pyracmon's stronghold in the east,
+# with his war camp and his Runestone of Rogash.
+# - The horde is a real bot (TidesHordeAi, in Effects/ATurnOfTidesEffects.ns): it moves and strikes on its own turn,
+#   gathers at the fords and crosses together at low water, goes for Kagaalu and pulls its wounded back. This script
+#   gives the orders (who holds, who marches) in scenario extras, pays the war camp, and sends the camp's warriors
+#   out in groups.
+# - The clans are different. The Herons are spear throwers. The Crocodiles are kavouros: they swim, so they come at high
+#   tide as well (their chief, on his mount, has to wait for the fords). The Boars are warriors and riders. Each has a
+#   hearth: a War Council, a Totem and a camp.
+# - Turning the tribes: a warchief who dies within turnDistance cells of Kagaalu (4 on normal, 3 on hard) gives his
+#   warband to Kagaalu, and their hearth with it. One who dies anywhere else leaves his warband leaderless, and it fights
+#   on. On normal a turned warband binds its wounds and fights for Kagaalu at full strength. Every clan that turns stops
+#   paying Pyracmon.
+# - Pyracmon sits in his stronghold. He's stronger for every clan that still fears him (TidesFear), so a rush at him fails.
+#   He comes himself when he has lost all three, or late in the game. When he falls, his Runestone raises him again a few
+#   turns later: only with the Runestone broken does he stay dead, and that wins the mission and turns every warband still
+#   standing.
+# - The tide: every few turns the sea climbs the Dair. The fords (marker "ford", sandbars at low tide) turn into deep
+#   water and the low ground by them (marker "flat") floods into river; a few turns later the water falls again.
+#   Each change is announced a turn ahead and the tide objective counts down to it. Whoever stands in a ford when it
+#   floods is swept to the nearest dry cell and hurt (never killed). At high tide the five lands are cut off from each
+#   other, and whoever can't swim waits on the bank for the water to fall.
 #
-# Map markers (cell comments): kagaalu, pyracmon, bandNorth, bandSouth, bandEast, ford, flat.
+# Map markers (cell comments): kagaalu, playerCamp, pyracmon, hordeCamp, runestone, bandNorth, bandSouth, bandEast (the
+# Boar clan), hearthNorth, hearthSouth, hearthEast, ford, flat.
 # Everything that must survive a save is kept in objectives or in scenario extras (strings and numbers only).
 # Dialogs only reach the human on their own turn, so anything that happens off-turn is queued (see onStateChange).
 scenario ATurnOfTides {
-  TURN_DISTANCE = 3 # a warchief who falls this close to Kagaalu gives him his warband
+  TURN_DISTANCE_NORMAL = 4 # a warchief who falls this close to Kagaalu gives him his warband
+  TURN_DISTANCE_HARD = 3
+  DEFAULT_KAGAALU_LEVEL = 4 # with no earlier chapter won (the campaign brings him here at about 4 to 6)
   BAND_MARKERS = ["bandNorth", "bandSouth", "bandEast"]
+  HEARTH_MARKERS = ["hearthNorth", "hearthSouth", "hearthEast"]
+  HEARTHS = ["warCouncil", "totem", "sanghoyCamp"] # what each clan brings along when it turns
   BAND_CLANS = ["Heron", "Crocodile", "Boar"] # for the text keys
-  BAND_RELEASE_NORMAL = [2, 5, 8] # the turn each warband sets out for Kagaalu's island
-  BAND_RELEASE_HARD = [2, 4, 6]
-  PYRACMON_RELEASE_NORMAL = 13 # Pyracmon comes himself by this turn...
-  PYRACMON_RELEASE_HARD = 10
-  PYRACMON_EARLY_BANDS = 2 # ...or as soon as this many warbands are lost to him
-  FIRST_FLOOD = 4
+  # The turn each warband sets out for Kagaalu's island, unless it's stirred up before. The tide sets the rhythm: a warband
+  # on foot crosses only when the water is low for long enough.
+  BAND_RELEASE_NORMAL = [6, 12, 18]
+  BAND_RELEASE_HARD = [4, 9, 14]
+  STIR_DISTANCE = 4 # a waiting warband sets out when one of Kagaalu's comes this close to its camp
+  PYRACMON_RELEASE_NORMAL = 38 # Pyracmon comes himself by this turn...
+  PYRACMON_RELEASE_HARD = 30
+  PYRACMON_EARLIEST = 20 # ...or once he has lost all his clans, but not before this one
+  RISE_TURNS_NORMAL = 5 # how long his Runestone takes to raise him
+  RISE_TURNS_HARD = 4
+  RISE_REST = 4 # turns he stays at home after that
+  HEARTH_GOLD = 10 # what there is to carry off from a clan's burning hearth
+  FIRST_FLOOD = 7
   HIGH_TURNS_NORMAL = 3
-  LOW_TURNS_NORMAL = 4
-  HIGH_TURNS_HARD = 2
+  LOW_TURNS_NORMAL = 6
+  HIGH_TURNS_HARD = 3
   LOW_TURNS_HARD = 4
   TIDE_DAMAGE_NORMAL = 10
   TIDE_DAMAGE_HARD = 15
-  MARCH_POINTS_NORMAL = 4 # how far the horde marches between its turns, in walking movement points
-  MARCH_POINTS_HARD = 5
-  CHIEF_EXTRA_POINTS = 2 # the warchiefs ride ahead of their warbands
-  STEP_COSTS = [grass: 2, beach: 2, road: 2, desert: 3, forest: 3, river: 3, jungle: 4, swamp: 4, hills: 4]
+  TRIBUTE_NORMAL = 4 # gold a turn to Pyracmon's war camp for every clan still loyal to him: all it has
+  TRIBUTE_HARD = 6
+  RAID_SIZE = 3 # the camp's warriors set out in groups this big
+  CAMP_RADIUS = 2 # Kagaalu's own camp: his wounded heal this close to it...
+  CAMP_HEAL_NORMAL = 10 # ...this much every turn
+  CAMP_HEAL_HARD = 5
   SWIMMERS = ["naval", "amphibious", "fly"] # movement types the flood doesn't sweep away
+  ALLEGIANCE = "TidesAllegiance" # whom each of Pyracmon's warriors follows, shown on him (Effects/ATurnOfTidesEffects.ns)
+  # What a warrior leaves behind when he comes over to Kagaalu: how far Pyracmon's scouts let him see, and his allegiance
+  LEFT_BEHIND = ["TidesScoutsModifier", "TribalSensesModifier", "TidesAllegiance"]
+  SWORN_NEAR = 3 # Pyracmon's own this close to a warband that turns are pointed out
+
+  THRALLS = 2
+  FOREVER = 1_000_000_000
 
   OBJ_PYRACMON = "pyracmon"
   OBJ_TRIBES = "tribes"
   OBJ_TIDE = "tide"
 
-  # Scenario extras
+  # Scenario extras (the horde's bot reads the orders: bandCount, band:i, chief:i, bandState:i, pyracmonId,
+  # pyracmonState, guard, raid, kagaaluId, campId, tide, tideTurn)
   KEY_KAGAALU = "kagaaluId"
   KEY_PYRACMON = "pyracmonId"
-  KEY_PYRACMON_STATE = "pyracmonState" # waiting, marching, dead
+  KEY_PYRACMON_STATE = "pyracmonState" # waiting, marching, down (the Runestone is raising him), dead
+  KEY_PYRACMON_LEVEL = "pyracmonLevel"
+  KEY_RISES_AT = "risesAt" # the turn the Runestone raises him
+  KEY_HOME_UNTIL = "homeUntil" # he doesn't march again before this turn
+  KEY_RUNESTONE = "runestoneId"
+  KEY_FEAR = "fear" # how many clans still fear him (read by TidesFear)
   KEY_GUARD = "guard" # Pyracmon's guard, as ",id,id,"
+  KEY_CAMP = "campId" # Pyracmon's war camp (his bot trains warriors there)
+  KEY_HEARTH = "hearth:" # "hearth:0".."hearth:2": the clans' hearths
+  KEY_RESERVE = "reserve" # the camp's warriors gathering at the lair, as ",id,id,"
+  KEY_RAID = "raid" # the camp's warriors sent out, as ",id,id,"
+  KEY_RAIDS = "raids" # how many groups were sent
   KEY_BAND_COUNT = "bandCount" # each warband i: "band:i" (members, the chief included), "chief:i", "bandState:i"
   KEY_TURNED = "turned" # warbands turned in battle
   KEY_TIDE = "tide" # low or high
@@ -56,9 +102,10 @@ scenario ATurnOfTides {
   KEY_LEADERLESS_TOLD = "leaderlessTold"
   KEY_PENDING = "pending" # events waiting for the human's turn, as ",event,event,"
   # Queued events, in the order they're told to the human.
-  EVENTS = ["flooded", "drained", "floodWarning", "drainWarning", "turned", "leaderless", "pyracmonComes", "victory"]
+  EVENTS = ["flooded", "drained", "floodWarning", "drainWarning", "bandsMarch", "turned", "leaderless", "hearthBurned", "raid",
+    "campBurned", "runestoneBroken", "pyracmonDown", "pyracmonRises", "pyracmonComes", "victory"]
   # Warband states: waiting (in camp), marching, turning (its chief fell by Kagaalu; joins on the human's turn),
-  # turned, leaderless (its chief fell elsewhere; it marches on), joined (when Pyracmon fell).
+  # turned, leaderless (its chief fell elsewhere; it marches on), lost (nobody left), joined (when Pyracmon fell).
 
   # ------------------------------------------------------------------ setup
 
@@ -72,11 +119,16 @@ scenario ATurnOfTides {
   setUpMap {
     player = @human()
     horde = @tribes()
-    home = Game.grid.elementAt(Game.grid.startingLocations.0)
+    home = @marker("kagaalu")
     kagaalu = home.summon("kagaalu", player)
     player.setHero(kagaalu)
     kagaalu.levelUpTo(@carriedLevel())
     @remember(KEY_KAGAALU, kagaalu.id)
+    camp = @marker("playerCamp")
+    camp.summon("sanghoyCamp", player)
+    for i in 0..THRALLS {
+      @freeCellNear(camp.coordinates).summon("thrall", player)
+    }
     for i in 0..@warriorCount() {
       @freeCellNear(home.coordinates).summon("warrior", player)
     }
@@ -85,20 +137,22 @@ scenario ATurnOfTides {
       player.addEffect("RogashsBlessing") # normal: Kagaalu takes less damage and heals between fights
     }
     horde.addEffect("TribalSenses")
+    horde.addEffect("TidesScouts") # the horde's bot sees the whole delta (Effects/ATurnOfTidesEffects.ns)
     horde.addEffect("TribalPaths")
+    horde.addEffect("TidesTithe")
 
     lair = @marker("pyracmon")
-    pyracmon = lair.summon("pyracmon", horde)
-    horde.setHero(pyracmon)
-    pyracmon.levelUpTo(if @isHard() Math.max(3, kagaalu.level + 1) else Math.max(3, kagaalu.level))
-    @remember(KEY_PYRACMON, pyracmon.id)
+    warCamp = @marker("hordeCamp").summon("sanghoyCamp", horde)
+    @remember(KEY_CAMP, warCamp.id)
+    Game.currentScenario.addRevealedCell(warCamp.coordinates) # the scouts know where his war camp is
+    @remember(KEY_RUNESTONE, @marker("runestone").summon("runestoneOfRogash", horde).id)
+    Game.currentScenario.addRevealedCell(@marker("runestone").coordinates)
+    # normal: level with Kagaalu; hard: a level above him
+    @remember(KEY_PYRACMON_LEVEL, if @isHard() Math.max(5, kagaalu.level + 1) else Math.max(4, kagaalu.level))
+    @summonPyracmon(lair)
     @remember(KEY_PYRACMON_STATE, "waiting")
     for typeId in @guardUnits() {
       @addToSet(KEY_GUARD, @freeCellNear(lair.coordinates).summon(typeId, horde).id)
-    }
-    for camp in Game.grid.allUnits.where(=> $0.type.id == "sanghoyCamp") {
-      camp.setOwner(horde)
-      Game.currentScenario.addRevealedCell(camp.coordinates)
     }
 
     for index in 0..BAND_MARKERS.size {
@@ -110,10 +164,13 @@ scenario ATurnOfTides {
         @addToSet("band:" + index, @freeCellNear(rally.coordinates).summon(typeId, horde).id)
       }
       @remember("bandState:" + index, "waiting")
+      @remember(KEY_HEARTH + index, @marker(HEARTH_MARKERS.(index)).summon(HEARTHS.(index), horde).id)
       Game.currentScenario.addRevealedCell(rally.coordinates) # the scouts found the warbands' camps
     }
     @remember(KEY_BAND_COUNT, BAND_MARKERS.size)
+    @feelTheFear()
     @remember(KEY_TURNED, 0)
+    @remember(KEY_RAIDS, 0)
 
     @remember(KEY_TIDE, "low")
     @remember(KEY_TIDE_TURN, FIRST_FLOOD)
@@ -123,18 +180,49 @@ scenario ATurnOfTides {
       @remember("flatLow:" + index, flat.terrain)
       index += 1
     }
+    index = 0
     for ford in @markers("ford") {
+      @remember("fordLow:" + index, ford.terrain)
       Game.currentScenario.addRevealedCell(ford.coordinates) # Kagaalu's people watch the fords
+      index += 1
     }
+    @markAllegiance()
     Game.refreshState()
+  }
+
+  # Pyracmon, at his level and as strong as the clans' fear makes him.
+  summonPyracmon(cell) {
+    horde = @tribes()
+    pyracmon = cell.summon("pyracmon", horde)
+    horde.setHero(pyracmon)
+    horde.addToHand("heroUpgrade", 0) # as if trained: the first level's upgrade (his bot takes his upgrades)
+    pyracmon.levelUpTo(@recall(KEY_PYRACMON_LEVEL))
+    pyracmon.restoreHealth(pyracmon.health)
+    @remember(KEY_PYRACMON, pyracmon.id)
+    return pyracmon
+  }
+
+  # Every clan that still fears him makes him stronger (TidesFear reads the number).
+  feelTheFear {
+    @remember(KEY_FEAR, @bandsLoyal())
+    pyracmon = @unitById(@recall(KEY_PYRACMON))
+    if pyracmon != null {
+      if pyracmon.hasTempEffect("TidesFearModifier") {
+        pyracmon.removeTempEffect("TidesFearModifier")
+      }
+      if @bandsLoyal() > 0 {
+        pyracmon.addTempEffect(TidesFearModifier(), pyracmon, FOREVER)
+      }
+    }
   }
 
   # Kagaalu's level from the latest chapter he was in and won (the one after it is unlocked): Shaping of Yon, Through
   # the Mire, Calamity on the Horizon. (progressFor adds an empty entry for a scenario nobody won, so ask only then.)
+  # Without any, the level he'd have by now in the campaign.
   carriedLevel {
     campaign = Game.campaign
     if campaign == null {
-      return 1
+      return DEFAULT_KAGAALU_LEVEL
     }
     unlocked = campaign.unlockedScenarios
     for won in [["ShapingOfYon", "BattleOfBragi"], ["ThroughTheMire", "IndustrialDevastation"], ["CalamityOnTheHorizon", "Landfall"]] {
@@ -145,7 +233,7 @@ scenario ATurnOfTides {
         }
       }
     }
-    return 1
+    return DEFAULT_KAGAALU_LEVEL
   }
 
   playIntro {
@@ -156,7 +244,14 @@ scenario ATurnOfTides {
     Game.zoomCamera(8)
     Game.wait(0.5)
     @say("warrior", player, "tidesSpeakerScout", "tidesIntro1")
+    Game.positionCamera(@marker("bandNorth").coordinates)
+    @say("warrior", player, "tidesSpeakerScout", "tidesIntro1Heron")
+    Game.positionCamera(@marker("bandSouth").coordinates)
+    @say("warrior", player, "tidesSpeakerScout", "tidesIntro1Crocodile")
+    Game.positionCamera(@marker("bandEast").coordinates)
+    @say("warrior", player, "tidesSpeakerScout", "tidesIntro1Boar")
     Game.positionCamera(@marker("pyracmon").coordinates)
+    @say("warrior", player, "tidesSpeakerScout", "tidesIntro1Pyracmon")
     @say("pyracmon", @tribes(), "pyracmonTitle", "tidesIntro2")
     Game.positionCamera(kagaalu.coordinates)
     @kagaaluSays("tidesIntro3")
@@ -165,7 +260,10 @@ scenario ATurnOfTides {
     @startObjective(OBJ_TRIBES, "tidesTribes", "warchief", @tribesDescription())
     @kagaaluSays("tidesIntro5")
     @startObjective(OBJ_TIDE, "tidesTide", "canoe", @tideDescription())
-    Game.showMessage(@t("tidesHint"))
+    Game.showMessage(@t("tidesHint").format([@turnDistance()]))
+    @say("runestoneOfRogash", @human(), "runestoneOfRogashTitle", "tidesRunestoneHint")
+    @say("thrall", @human(), "thrallTitle", "tidesBuildHint")
+    Game.showMessage(@t("tidesCampHint").format([CAMP_RADIUS, @campHeal()]))
     @resumeTimer()
   }
 
@@ -176,10 +274,29 @@ scenario ATurnOfTides {
       @defeat("tidesKagaaluDied")
     } else if unit.id == @recall(KEY_PYRACMON) {
       @pyracmonFell()
+    } else if unit.id == @recall(KEY_RUNESTONE) {
+      @runestoneFell()
+    } else if unit.id == @recall(KEY_CAMP) {
+      @queue("campBurned")
+    } else if unit.owner.id == @tribes().id && unit.id in [@recall(KEY_HEARTH + "0"), @recall(KEY_HEARTH + "1"), @recall(KEY_HEARTH + "2")] {
+      @human().addResources([g: HEARTH_GOLD])
+      @queue("hearthBurned")
     } else {
       index = @bandOfChief(unit.id)
       if index != null {
         @chiefFell(index, unit)
+      }
+    }
+  }
+
+  # A warband attacked in its camp doesn't wait for its turn to march.
+  onAttack(attacker, defender) {
+    playerId = @human().id
+    for pair in [[attacker, defender], [defender, attacker]] {
+      foe = pair.0
+      victim = pair.1
+      if foe != null && victim != null && foe.owner?.id == playerId {
+        @stir(victim.id)
       }
     }
   }
@@ -202,8 +319,12 @@ scenario ATurnOfTides {
       return # the horde is Kagaalu's; the victory plays on the human's turn
     }
     @turnTheTide()
+    @tendWounded()
+    @raisePyracmon()
     @releaseBands()
-    @march()
+    @payTribute()
+    @sendRaids()
+    @markAllegiance() # the warriors the war camp trained last turn (and in a game saved before there were marks, all)
     @updateObjective(OBJ_TIDE, @tideDescription())
   }
 
@@ -226,6 +347,8 @@ scenario ATurnOfTides {
       Game.showMessage(@t("tidesFloodWarning"))
     } else if event == "drainWarning" {
       Game.showMessage(@t("tidesDrainWarning"))
+    } else if event == "bandsMarch" {
+      @tellBandsMarch()
     } else if event == "turned" {
       for index in 0..@bandCount() {
         if @bandState(index) == "turning" {
@@ -234,6 +357,24 @@ scenario ATurnOfTides {
       }
     } else if event == "leaderless" {
       @tellLeaderless()
+    } else if event == "raid" {
+      Game.showMessage(@t("tidesRaid"))
+    } else if event == "hearthBurned" {
+      Game.showMessage(@t("tidesHearthBurned").format([HEARTH_GOLD]))
+    } else if event == "campBurned" {
+      @kagaaluSays("tidesCampBurned")
+    } else if event == "runestoneBroken" {
+      Game.positionCamera(@marker("runestone").coordinates)
+      @kagaaluSays("tidesRunestoneBroken")
+      @updateObjective(OBJ_PYRACMON, @t("tidesPyracmonDescriptionMortal"))
+    } else if event == "pyracmonDown" {
+      @kagaaluSays("tidesPyracmonDown1")
+      Game.positionCamera(@marker("runestone").coordinates)
+      @say("warrior", @human(), "tidesSpeakerScout", "tidesPyracmonDown2")
+      Game.showMessage(@t("tidesPyracmonDown").format([Math.max(1, (@recall(KEY_RISES_AT) ?? Game.turn) - Game.turn)]))
+    } else if event == "pyracmonRises" {
+      Game.positionCamera(@marker("runestone").coordinates)
+      @say("pyracmon", @tribes(), "pyracmonTitle", "tidesPyracmonRises")
     } else if event == "pyracmonComes" {
       pyracmon = @unitById(@recall(KEY_PYRACMON))
       if pyracmon != null {
@@ -263,7 +404,7 @@ scenario ATurnOfTides {
     }
     fellAt = @whereChiefFell(chief.id)
     kagaalu = @kagaaluUnit()
-    if kagaalu != null && fellAt != null && @distance(kagaalu.coordinates, fellAt) <= TURN_DISTANCE {
+    if kagaalu != null && fellAt != null && @distance(kagaalu.coordinates, fellAt) <= @turnDistance() {
       @setBandState(index, "turning")
       for member in @unitsIn("band:" + index) {
         member.setActions(0) # they lower their weapons; they join Kagaalu on the human's turn
@@ -316,15 +457,24 @@ scenario ATurnOfTides {
     members = @unitsIn("band:" + index)
     if members.isEmpty {
       @setBandState(index, "lost") # nobody left to follow Kagaalu
+      @feelTheFear()
       @kagaaluSays("tidesTurnedTooLate")
       @updateTribes()
       return
     }
     @setBandState(index, "turned")
     for member in members {
-      member.setOwner(player)
+      @join(member)
       member.setActions(0)
+      if !@isHard() {
+        member.restoreHealth(member.health) # normal: they bind their wounds, and Kagaalu gets the warband whole
+      }
     }
+    hearth = @unitById(@recall(KEY_HEARTH + index))
+    if hearth != null && hearth.owner.id == @tribes().id {
+      @join(hearth) # its scouts' sight too: kept, it showed the player most of the delta until his next turn
+    }
+    @feelTheFear()
     turnedSoFar = @turnedCount() + 1
     @remember(KEY_TURNED, turnedSoFar)
     Game.refreshState()
@@ -332,7 +482,63 @@ scenario ATurnOfTides {
     clan = BAND_CLANS.(index)
     @say("warrior", player, "tidesSpeaker" + clan, "tidesTurned" + clan)
     @kagaaluSays(if turnedSoFar == 1 "tidesTurnedKagaaluFirst" else "tidesTurnedKagaalu")
+    if @swornNear(members) {
+      Game.showMessage(@t("tidesSwornStay")) # the war camp's warriors who marched with the clan don't follow it
+    }
+    if hearth != null {
+      Game.positionCamera(hearth.coordinates)
+      Game.showMessage(@t("tidesHearth" + clan))
+    }
+    kagaalu = @kagaaluUnit()
+    if kagaalu != null {
+      Game.positionCamera(kagaalu.coordinates) # back from the clan to the fight
+    }
     @updateTribes()
+  }
+
+  # A warrior (or a hearth) that comes over to Kagaalu leaves Pyracmon's scouts behind: what they let him see stays on him
+  # until his next turn starts, and it would show the player most of the delta. His mark of allegiance goes too.
+  join(warrior) {
+    warrior.setOwner(@human())
+    for modifierId in LEFT_BEHIND {
+      if warrior.hasTempEffect(modifierId) {
+        warrior.removeTempEffect(modifierId)
+      }
+    }
+  }
+
+  # Every one of Pyracmon's warriors shows whom he follows (see TidesAllegiance): his clan, which turns with its warchief,
+  # or Pyracmon himself (his guard and his war camp's warriors, who never turn). Marks the ones that don't show it yet.
+  markAllegiance {
+    @remember("turnDistance", @turnDistance()) # for the clans' description
+    horde = @tribes()
+    pyracmonId = @recall(KEY_PYRACMON)
+    for warrior in Game.grid.allUnits.where(=> $0.coordinates != null && $0.owner.id == horde.id && !$0.isBuilding \
+        && $0.id != pyracmonId && !$0.hasTempEffect(ALLEGIANCE)) {
+      index = @bandOf(warrior.id)
+      warrior.addTempEffect(TidesAllegiance(if index == null "Pyracmon" else BAND_CLANS.(index)), warrior, FOREVER)
+    }
+  }
+
+  bandOf(unitId) {
+    for index in 0..@bandCount() {
+      if @inSet("band:" + index, unitId) {
+        return index
+      }
+    }
+    return null
+  }
+
+  # Whether any of Pyracmon's own still stand by a warband that just turned.
+  swornNear(members) {
+    hordeId = @tribes().id
+    for foe in Game.grid.allUnits.where(=> $0.coordinates != null && $0.owner.id == hordeId && !$0.isBuilding) {
+      spot = Game.grid.elementAt(foe.coordinates)
+      if members.any(=> $0.coordinates != null && spot.distance($0.coordinates) <= SWORN_NEAR) {
+        return true
+      }
+    }
+    return false
   }
 
   tellLeaderless {
@@ -348,6 +554,15 @@ scenario ATurnOfTides {
       }
     }
     @updateTribes()
+  }
+
+  tellBandsMarch {
+    for index in 0..@bandCount() {
+      if @bandState(index) != "waiting" && @recall("marchTold:" + index) == null {
+        @remember("marchTold:" + index, "yes")
+        Game.showMessage(@t("tidesBandMarches").format([@t("tidesClan" + BAND_CLANS.(index))]))
+      }
+    }
   }
 
   updateTribes {
@@ -383,15 +598,61 @@ scenario ATurnOfTides {
     return lost
   }
 
+  # Clans that still pay Pyracmon tribute: the ones with warriors left that haven't turned.
+  bandsLoyal => @bandCount() - @bandsLost()
+
   # ------------------------------------------------------------------ Pyracmon
 
+  runestoneStands => @unitById(@recall(KEY_RUNESTONE)) != null
+  riseTurns => if @isHard() RISE_TURNS_HARD else RISE_TURNS_NORMAL
+
   pyracmonFell {
+    if @runestoneStands() {
+      @remember(KEY_PYRACMON_STATE, "down")
+      @remember(KEY_RISES_AT, Game.turn + @riseTurns())
+      @queue("pyracmonDown")
+    } else {
+      @hordeYields()
+    }
+  }
+
+  runestoneFell {
+    if @recall(KEY_PYRACMON_STATE) == "down" {
+      @hordeYields() # nothing will raise him now
+    } else {
+      @queue("runestoneBroken")
+    }
+  }
+
+  # The Unshackled is dead for good: the fight is over, and the victory plays on the human's turn.
+  hordeYields {
     @remember(KEY_PYRACMON_STATE, "dead")
     hordeId = @tribes().id
     for foe in Game.grid.allUnits.where(=> $0.owner.id == hordeId && $0.coordinates != null) {
-      foe.setActions(0) # the fight is over
+      foe.setActions(0)
     }
     @queue("victory")
+  }
+
+  # The Runestone raises him next to it, rested but not whole on normal.
+  raisePyracmon {
+    if @recall(KEY_PYRACMON_STATE) != "down" || Game.turn < (@recall(KEY_RISES_AT) ?? 0) || !@runestoneStands() {
+      return
+    }
+    spot = @freeCellNear(@marker("runestone").coordinates)
+    if spot == null {
+      return
+    }
+    pyracmon = @summonPyracmon(spot)
+    if !@isHard() {
+      pyracmon.setHealth(Math.floor(pyracmon.health * 0.7))
+    }
+    @remember(KEY_PYRACMON_STATE, "waiting")
+    @remember(KEY_HOME_UNTIL, Game.turn + RISE_REST)
+    @feelTheFear()
+    Game.animateVisualFx([[type: "bonefire", coordinates: spot.coordinates], [type: "ripple", coordinates: spot.coordinates, color: "#8B0000"]])
+    Game.refreshState()
+    @queue("pyracmonRises")
   }
 
   victory {
@@ -413,7 +674,7 @@ scenario ATurnOfTides {
       }
     }
     for foe in Game.grid.allUnits.where(=> $0.owner.id == hordeId && $0.coordinates != null) {
-      foe.setOwner(player)
+      @join(foe)
     }
     Game.refreshState()
     @complete(OBJ_PYRACMON)
@@ -482,8 +743,8 @@ scenario ATurnOfTides {
     }
   }
 
-  # High water: the fords become deep water and the mudflats river. Whoever stands in a ford is swept to the nearest
-  # dry cell and hurt.
+  # High water: the fords' sandbars become deep water and the low ground river. Whoever stands in a ford is swept to the
+  # nearest dry cell and hurt.
   flood {
     @remember(KEY_TIDE, "high")
     @remember(KEY_TIDE_TURN, Game.turn + @highTurns())
@@ -518,8 +779,10 @@ scenario ATurnOfTides {
   drain {
     @remember(KEY_TIDE, "low")
     @remember(KEY_TIDE_TURN, Game.turn + @lowTurns())
+    index = 0
     for ford in @markers("ford") {
-      ford.setTerrain("river")
+      ford.setTerrain(@recall("fordLow:" + index) ?? "beach")
+      index += 1
     }
     index = 0
     for flat in @markers("flat") {
@@ -558,162 +821,108 @@ scenario ATurnOfTides {
     return null
   }
 
-  # ------------------------------------------------------------------ the horde
+  # ------------------------------------------------------------------ Kagaalu's camp
 
-  marchPoints => if @isHard() MARCH_POINTS_HARD else MARCH_POINTS_NORMAL
+  campHeal => if @isHard() CAMP_HEAL_HARD else CAMP_HEAL_NORMAL
+
+  # The tribe's healers tend whoever of Kagaalu's comes back to camp wounded (the high tide is the time for it).
+  tendWounded {
+    camp = @marker("playerCamp") ?? @marker("kagaalu") # (games saved on the old, smaller map have no camp)
+    playerId = @human().id
+    for wounded in Game.grid.allUnits.where(=> $0.owner.id == playerId && $0.coordinates != null && !$0.isBuilding \
+        && $0.hp < $0.health && camp.distance($0.coordinates) <= CAMP_RADIUS) {
+      wounded.restoreHealth(@campHeal())
+    }
+  }
+
+  # ------------------------------------------------------------------ the horde's orders
+
   pyracmonTurn => if @isHard() PYRACMON_RELEASE_HARD else PYRACMON_RELEASE_NORMAL
+  tribute => if @isHard() TRIBUTE_HARD else TRIBUTE_NORMAL
 
+  # Warbands set out on their turn, or sooner when Kagaalu's warriors come close to their camp (or strike them).
+  # Pyracmon comes himself when he has lost all his clans, or by a turn at the latest.
   releaseBands {
     releases = if @isHard() BAND_RELEASE_HARD else BAND_RELEASE_NORMAL
     for index in 0..@bandCount() {
-      if @bandState(index) == "waiting" && Game.turn >= releases.(index) {
-        @setBandState(index, "marching")
-        Game.currentScenario.removeRevealedCell(@marker(BAND_MARKERS.(index)).coordinates)
+      if @bandState(index) == "waiting" \
+          && (Game.turn >= releases.(index) || @playerNear(@marker(BAND_MARKERS.(index)).coordinates, STIR_DISTANCE)) {
+        @march(index)
       }
     }
-    if @recall(KEY_PYRACMON_STATE) == "waiting" && (Game.turn >= @pyracmonTurn() || @bandsLost() >= PYRACMON_EARLY_BANDS) {
-      @remember(KEY_PYRACMON_STATE, "marching")
-      @queue("pyracmonComes")
+    @feelTheFear()
+    alone = @bandsLoyal() == 0 && Game.turn >= PYRACMON_EARLIEST
+    if @recall(KEY_PYRACMON_STATE) == "waiting" && Game.turn >= (@recall(KEY_HOME_UNTIL) ?? 0) && (Game.turn >= @pyracmonTurn() || alone) {
+      @pyracmonMarches()
     }
   }
 
-  # The horde marches by the script, not by sight (it would stall in the fog of the delta): every marching unit that
-  # isn't already next to one of Kagaalu's goes a few cells along the shortest dry path to Kagaalu. Cut off by the
-  # tide, it waits at the nearest ford instead. Next to an enemy it stops; the horde's own turn does the fighting.
-  march {
-    kagaalu = @kagaaluUnit()
-    if kagaalu == null {
+  march(index) {
+    @setBandState(index, "marching")
+    Game.currentScenario.removeRevealedCell(@marker(BAND_MARKERS.(index)).coordinates)
+    @queue("bandsMarch")
+  }
+
+  pyracmonMarches {
+    @remember(KEY_PYRACMON_STATE, "marching")
+    @queue("pyracmonComes")
+  }
+
+  # One of Kagaalu's struck (or was struck by) unitId: if it belongs to a warband still in its camp, they don't wait any
+  # longer. (Pyracmon and his guard don't march for that: they fight whoever comes to them.)
+  stir(unitId) {
+    for index in 0..@bandCount() {
+      if @bandState(index) == "waiting" && @inSet("band:" + index, unitId) {
+        @march(index)
+      }
+    }
+  }
+
+  # Pyracmon's war camp lives on the clans' tribute alone (his bot's own turn trains warriors with it): with the last clan
+  # gone, so is the last of his warriors. (What a camp earns by itself goes to TidesTithe, see the effects.)
+  payTribute {
+    if @unitById(@recall(KEY_CAMP)) != null && @bandsLoyal() > 0 {
+      @tribes().addResources([g: @bandsLoyal() * @tribute()])
+    }
+  }
+
+  # The war camp's warriors gather at Pyracmon's lair (the reserve) and set out in groups: RAID_SIZE at a time, or
+  # all of them with Pyracmon when he comes himself.
+  sendRaids {
+    hordeId = @tribes().id
+    pyracmonId = @recall(KEY_PYRACMON)
+    for fresh in Game.grid.allUnits.where(=> $0.coordinates != null && $0.owner.id == hordeId && !$0.isBuilding \
+        && $0.id != pyracmonId && !@inAnyGroup($0.id)) {
+      @addToSet(KEY_RESERVE, fresh.id)
+    }
+    reserve = @unitsIn(KEY_RESERVE)
+    if reserve.isEmpty || (reserve.size < RAID_SIZE && @recall(KEY_PYRACMON_STATE) != "marching") {
       return
     }
-    toKagaalu = @stepsTo([kagaalu.coordinates])
-    toFords = null
-    # the warchiefs first: they ride at the head of their warbands
-    marching = @marchers().sortedBy(=> @marchOrder($0, toKagaalu) - @marchOrder($1, toKagaalu))
-    for marcher in marching {
-      at = marcher.coordinates
-      if at != null && !@nextToPlayer(at) {
-        guide = toKagaalu
-        if toKagaalu.(@cellKey(at)) == null {
-          if toFords == null {
-            toFords = @stepsTo(@markers("ford").map(=> $0.coordinates))
-          }
-          guide = toFords
-        }
-        isChief = marcher.type.id == "warchief"
-        @marchAlong(marcher, guide, @marchPoints() + (if isChief CHIEF_EXTRA_POINTS else 0), if isChief 0 else @behindChief(marcher, guide))
-      }
+    for warrior in reserve {
+      @addToSet(KEY_RAID, warrior.id)
     }
+    @remember(KEY_RESERVE, ",")
+    @remember(KEY_RAIDS, (@recall(KEY_RAIDS) ?? 0) + 1)
+    @queue("raid")
   }
 
-  marchOrder(marcher, guide) => (if marcher.type.id == "warchief" 0 else 1000) + (guide.(@cellKey(marcher.coordinates)) ?? 999)
-
-  # A warband keeps behind its warchief: no closer to Kagaalu than a step behind him.
-  behindChief(member, guide) {
+  inAnyGroup(unitId) {
+    if @inSet(KEY_GUARD, unitId) || @inSet(KEY_RESERVE, unitId) || @inSet(KEY_RAID, unitId) {
+      return true
+    }
     for index in 0..@bandCount() {
-      if @bandState(index) == "marching" && ("," + member.id + ",") in (@recall("band:" + index) ?? "") {
-        chief = @unitById(@recall("chief:" + index))
-        if chief != null {
-          chiefSteps = guide.(@cellKey(chief.coordinates))
-          if chiefSteps != null {
-            return chiefSteps + 1
-          }
-        }
+      if @inSet("band:" + index, unitId) {
+        return true
       }
     }
-    return 0
+    return false
   }
 
-  marchers {
-    members = ","
-    for index in 0..@bandCount() {
-      if @bandState(index) in ["marching", "leaderless"] {
-        members = members + (@recall("band:" + index) ?? "")
-      }
-    }
-    if @recall(KEY_PYRACMON_STATE) == "marching" {
-      members = members + "," + @recall(KEY_PYRACMON) + "," + (@recall(KEY_GUARD) ?? "")
-    }
-    hordeId = @tribes().id
-    return Game.grid.allUnits.where(=> $0.coordinates != null && $0.owner.id == hordeId && ("," + $0.id + ",") in members)
-  }
-
-  # Steps from each cell to the nearest of goals over dry land, as a map from @key to a count. Deep water and
-  # buildings block the way; units don't (they move on).
-  stepsTo(goals) {
-    field = [:]
-    frontier = []
-    for goal in goals {
-      field.(@cellKey(goal)) = 0
-      frontier.add(goal)
-    }
-    i = 0
-    while i < frontier.size {
-      here = frontier.(i)
-      nextSteps = field.(@cellKey(here)) + 1
-      for next in Game.grid.ringAround(here, 1) {
-        nextAt = next.coordinates
-        nextKey = @cellKey(nextAt)
-        if field.(nextKey) == null && next.terrain != "sea" && !(next.content?.isBuilding ?? false) {
-          field.(nextKey) = nextSteps
-          frontier.add(nextAt)
-        }
-      }
-      i += 1
-    }
-    return field
-  }
-
-  # Up to points' worth of cells down the guide (each cell costs what it costs a walker), always at least one step
-  # if there is one, and never onto a cell fewer than floor steps from the goal. A marcher may pass through its own
-  # side's units (a warchief rides through his warband) but stops only on an empty cell.
-  marchAlong(walker, guide, points, floor) {
-    origin = walker.coordinates
-    ownerId = walker.owner.id
-    here = Game.grid.elementAt(origin)
-    stop = null
-    budget = points
-    steps = 0
-    while budget > 0 && steps < 8 {
-      best = null
-      bestScore = 99999
-      hereSteps = guide.(@cellKey(here.coordinates)) ?? 9999
-      for next in Game.grid.ringAround(here.coordinates, 1) {
-        nextSteps = guide.(@cellKey(next.coordinates))
-        occupant = next.content
-        if next.terrain != "sea" && nextSteps != null && nextSteps < hereSteps && nextSteps >= floor \
-            && (occupant == null || occupant.owner.id == ownerId) {
-          score = 2 * nextSteps + (if occupant == null 0 else 1) # an empty cell over a crowded one
-          if score < bestScore {
-            best = next
-            bestScore = score
-          }
-        }
-      }
-      if best == null {
-        break
-      }
-      cost = STEP_COSTS.(best.terrain) ?? 2
-      if steps > 0 && cost > budget {
-        break
-      }
-      budget -= cost
-      steps += 1
-      here = best
-      if here.content == null {
-        stop = here
-        if @nextToPlayer(here.coordinates) {
-          break
-        }
-      }
-    }
-    if stop != null {
-      Server.move(origin, stop.coordinates, 0)
-    }
-  }
-
-  nextToPlayer(at) {
+  playerNear(at, range) {
     playerId = @human().id
-    return Game.grid.ringAround(at, 1).any(=> $0.content?.owner?.id == playerId)
+    here = Game.grid.elementAt(at)
+    return Game.grid.allUnits.any(=> $0.owner.id == playerId && $0.coordinates != null && here.distance($0.coordinates) <= range)
   }
 
   # ------------------------------------------------------------------ helpers
@@ -725,16 +934,15 @@ scenario ATurnOfTides {
   human => Game.players.0
   tribes => Game.players.1
   isHard => Game.currentScenario.difficulty == "hard"
+  turnDistance => if @isHard() TURN_DISTANCE_HARD else TURN_DISTANCE_NORMAL
 
   warriorCount => if @isHard() 4 else 5
-  guardUnits => if @isHard() ["warrior", "warrior", "warrior", "raider"] else ["warrior", "warrior", "raider"]
+  guardUnits => if @isHard() ["cyclops", "warrior", "warrior", "raider", "raider", "shadespear"] else ["cyclops", "warrior", "warrior", "raider", "shadespear"]
+  # The warriors with each warchief; hard has one more in each band.
   bandUnits(index) {
-    band = ["warrior", "warrior"]
-    if index > 0 {
-      band.add("raider")
-    }
+    band = [["shadespear", "shadespear", "shadespear"], ["kavouros", "kavouros"], ["warrior", "warrior", "raider"]].(index)
     if @isHard() {
-      band.add("warrior")
+      band.add(["shadespear", "kavouros", "raider"].(index))
     }
     return band
   }
@@ -744,7 +952,7 @@ scenario ATurnOfTides {
   }
   kagaaluSays(lineKey) => @say("kagaalu", @human(), "kagaaluTitle", lineKey)
 
-  tribesDescription => @t("tidesTribesDescription").format([TURN_DISTANCE, @turnedCount(), @bandCount()])
+  tribesDescription => @t("tidesTribesDescription").format([@turnDistance(), @turnedCount(), @bandCount()])
   tideDescription {
     left = (@recall(KEY_TIDE_TURN) ?? FIRST_FLOOD) - Game.turn
     if @isHighTide() {
@@ -759,7 +967,8 @@ scenario ATurnOfTides {
       title: @t(keyBase + "Title"),
       description: descriptionText ?? @t(keyBase + "Description"),
       image: image,
-      state: ObjectiveStates.active
+      state: ObjectiveStates.active,
+      position: if objectiveId == OBJ_PYRACMON @marker("runestone").coordinates else null # a red cross on the map
     ]
     Game.currentScenario.addObjective(objective)
     Game.refreshState()
@@ -793,6 +1002,7 @@ scenario ATurnOfTides {
   addToSet(key, unitId) {
     @remember(key, (@recall(key) ?? ",") + unitId + ",")
   }
+  inSet(key, unitId) => ("," + unitId + ",") in (@recall(key) ?? "")
   unitsIn(key) {
     members = @recall(key) ?? ""
     return Game.grid.allUnits.where(=> $0.coordinates != null && ("," + $0.id + ",") in members)

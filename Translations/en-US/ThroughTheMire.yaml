@@ -12,7 +12,13 @@ mireSpeakerCaptive: Captive
 mireMarchTitle: Marching Light
 mireMarchDescription: Kagaalu's band carries nothing it doesn't need. Its walkers move faster and see further.
 mireRemediesTitle: Swamp Remedies
-mireRemediesDescription: Kagaalu knows the herbs of the swamp. The band's wounds close between fights.
+mireRemediesDescription: Kagaalu knows the herbs of the swamp. The band's wounds close slowly between fights.
+mireStalkersTitle: Bog Stalkers
+mireStalkersDescription: Pyracmon's hunters know the bog as well as Kagaalu's band does.
+
+mireRitesTitle: The Stitcher's rites
+mireRitesDescription: Uzhaal's rites hold his amalgams together. Kill him, and they rot.
+mireRotTitle: Coming apart
 
 # Objectives
 mireWellTitle: The Well of the Mire
@@ -23,7 +29,7 @@ mireWellRiteDescription: "Give the Well one of the band: select the Well and use
 mireCorralTitle: The shaper's corral
 mireCorralDescription: Kill the shaper at the crossing of the black mere. His beasts will follow Kagaalu.
 mireCaptivesTitle: The slave post
-mireCaptivesDescription: "(Optional) Kill the guards of Pyracmon's slave post, east of the bog, and the captives will join the band. Guards left: {0}."
+mireCaptivesDescription: "(Optional) Burn Pyracmon's slave post, east of the bog, and its captives will join the band. While it stands, its hunting parties will keep coming after Kagaalu."
 mireCaptivesFreedDescription: "(Optional) The captives of Pyracmon's slave post are free. {0} joined the band."
 
 # Hints
@@ -40,6 +46,7 @@ mireIntro4: Its Well still sleeps. Rogash showed it to me. If it drinks again, t
 mireIntro5: Two ways north. The old causeway in the west is dry, but Uzhaal the Stitcher lives on it with his amalgams.
 mireIntro6: Or straight through the bog. Shorter, but slow going, and the beasts there are hungry.
 mireIntro7: Smoke to the east, past the bog. Pyracmon keeps a slave post there. People from our river villages are in its pens.
+mireIntro8: And his hunters ride out from it. Pyracmon wants me dead. Burn the post and we free our people, and nobody hunts us from there again.
 
 # Pyracmon's men
 mireSouthBank1: Behind us! Pyracmon's men, wading across from the south bank.
@@ -49,13 +56,18 @@ mireSouthBankQuiet2: The outsiders sent knives into their camps by night. Their 
 mireRidge1: Movement in the jungle ahead.
 mireRidge2: Pyracmon's men. They know where we're going. Keep them off me.
 mirePursuit: Pyracmon's hunters are coming back to the post. We should move.
+mirePostAlarm: They've seen us. More of them, coming out of the huts.
+mirePostFell: The slave post is burning. No more hunters will ride out of it.
+mireHuntingParty1: Riders and spears, leaving the slave post. They're coming this way.
+mireHuntingParty2: They're coming for me. Stay close, and keep them off me.
+mireHuntingParty: Another hunting party leaves Pyracmon's slave post.
 
 # The causeway
 mireLair1: Kagaalu. Rogash's favourite, wading through my swamp with a handful of spears.
 mireLair2: Stand aside, Uzhaal. The tribe has no quarrel with you.
 mireLair3: Every tribe has a quarrel with me. Your warriors will make fine amalgams.
 mireLair4: His amalgams live only by his rites. Kill the Stitcher, and they will fall apart.
-mireStitcherFell: The Stitcher is dead. His amalgams will rot where they stand.
+mireStitcherFell: The Stitcher is dead, and his amalgams are coming apart already. Keep away from them. They won't last.
 
 # The corral
 mireCorral1: A corral on the crossing. Beasts, and a shaper tending them.
@@ -66,7 +78,7 @@ mireShaperFell2: They're following you. Like dogs.
 
 # The slave post
 mirePost1: Kagaalu! Rogash sent you! The guards beat us every day.
-mirePost2: Hold on. We'll deal with the guards first.
+mirePost2: Hold on. We'll burn this post, and its guards with it.
 mireFreed1: We're free! We thought the outsiders had taken everyone.
 mireFreed2: Rogash kept you for us. Pick up a spear and follow me.
 

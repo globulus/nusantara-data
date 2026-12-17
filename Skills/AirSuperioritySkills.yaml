@@ -7,3 +7,15 @@
   title: airTreetopTerrorTitle
   image: ../Factions/OnTheBanksOfDair/Images/alooq
   effect: AirTreetopTerror
+- id: alooqScreech
+  title: alooqScreechTitle
+  image: ../Factions/Neutral/Images/darkWhispers
+  effect: AlooqScreech
+- id: alooqFeast
+  title: alooqFeastTitle
+  image: ../Factions/Neutral/Images/feastOfFlesh
+  effect: AlooqFeast
+- id: alooqMoon
+  title: alooqMoonTitle
+  image: ../Factions/Neutral/Images/darkMoon
+  effect: AlooqMoon

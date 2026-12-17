@@ -143,9 +143,12 @@ ai MeleeAi is ValueAi {
     playableCards = player.hand.where(=> $0.downtime == 0)
     playableUnits = playableCards.where( => $0.type.type == "unit")
     visibleCells = Game.grid.visibleCells(player)
+    # (one pass for the cells with anything on them, and everything below looks through those: this runs before every
+    # single action, and on a big map going through all the cells each time made up most of a bot's turn)
+    occupiedCells = visibleCells.where(=> $0.content != null)
     influencedCells = visibleCells.where(=> $0.influencer == player.id)
     emptyInfluencedCells = influencedCells.where(=> $0.content == null)
-    knownGoldSources = visibleCells.where(fn (cell) => cell.content?.extras?.first(=> $0.id == "mineableGold")?.value ?? 0 > 0)
+    knownGoldSources = occupiedCells.where(fn (cell) => cell.content?.extras?.first(=> $0.id == "mineableGold")?.value ?? 0 > 0)
 
     miners = player.ownedUnits.where(=> $0.type.id == params.miner)
     minersThatCanMove = miners.where(=> !$0.movementRange.isEmpty)
@@ -163,9 +166,9 @@ ai MeleeAi is ValueAi {
 
     army = player.ownedUnits.where(=> $0.type.a > 0 && !$0.isBuilding)
     soldiers = army.where(=> $0.ap > 0)
-    creeps = visibleCells.where(=> $0.content != null && $0.content.owner.id == Game.nature.id \
+    creeps = occupiedCells.where(=> $0.content.owner.id == Game.nature.id \
       && $0.content.type.a > 0 && $0.content.type?.interactionEffect == null)
-    enemies = visibleCells.where(=> $0.content != null && $0.content.owner.id != Game.nature.id && !player.isAllyOf($0.content))
+    enemies = occupiedCells.where(=> $0.content.owner.id != Game.nature.id && !player.isAllyOf($0.content))
 
     home = @homeOf(player, minerProducers)
     objective = @objectiveFor(player, home, enemies)

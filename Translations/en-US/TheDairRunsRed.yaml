@@ -11,8 +11,10 @@ dairSpeakerElder: Clan elder
 dairBurnTitle: The Dair runs red
 dairBurnDescription: Burn Landfall. Destroy the outsiders' Colonial Hall at the mouth of the Dair, on the south bank.
 dairBurnDescriptionCrossed: Burn Landfall. Destroy the Colonial Hall at the mouth of the Dair. The camp at the ashes trains warriors on the south bank.
+dairPlantationsTitle: Burn the plantations
+dairPlantationsDescription: "The outsiders' plantations pay for their soldiers: every one burned, Landfall trains fewer. Burned: {0} of {1}."
 dairCrossTitle: Cross the Dair
-dairCrossDescription: Bring Kagaalu to the ashes of Pyracmon's war camp on the south bank. The clans hiding there will raise a camp for him. Kagaalu must live; the Runestone of Rogash can raise him if he falls.
+dairCrossDescription: Bring Kagaalu to the ashes of Pyracmon's war camp. They lie on the south bank, where the outsiders' road ends, halfway between their hall and the ford; a red cross marks the place. The clans hiding there will raise a camp for him. Kagaalu must live; the Runestone of Rogash can raise him if he falls.
 
 # Hints
 dairCanoeHint: "The canoes are moored up the creek, out of the ironclads' reach. Select a canoe next to a unit and use <b>Load</b>; cross, then <b>Unload</b> on the far bank. Far upstream, a sandbar ford crosses the river where the ironclads can't sail."
@@ -28,6 +30,9 @@ dairIntro4: Smoke over the north bank, Viceroy. More fires than last night.
 dairIntro5: Savages cooking their supper, Captain. This colony has a hall, cannon and the Emperor's flag. They have spears.
 dairIntro6: Their hall stands where Tonkaa's fishermen lived. We burn it, and we drive them into the sea.
 
+dairIntroAshes1: And over there, where their road ends in the jungle? That's black earth, great one. Nothing grows on it.
+dairIntroAshes2: Pyracmon's war camp stood there, until the outsiders burned it. His clans still hide around the ashes. Bring me to them, and we'll have a camp on that bank too.
+
 # The river
 dairRiverHint: The iron canoes fire on anything on the open river. Watch where they sail, and cross behind them.
 dairFirstShot: They have seen us on the water. Cross when the iron canoes have passed, or take the ford upstream.
@@ -36,6 +41,12 @@ dairCanoeSunkSwim: A canoe is sunk. Those aboard swim for it.
 dairIroncladSunk: An iron canoe goes down into the Dair! Rogash drinks deep tonight.
 dairFleetSunk: The last iron canoe is at the bottom of the river. The Dair is ours again.
 
+# The plantations
+dairPlantations1: The outsiders have cut fields into the jungle on the south bank, great one. Their gold pays for every rifle in the colony.
+dairPlantations2: Then the fields burn first. Every one we burn is a rifle they cannot buy.
+dairPlantationBurned: "A plantation burns. Landfall's purse grows thinner. Plantations left: {0}."
+dairPlantationsBurned: The last of their fields is smoke. Now they fight with what they have, and nothing more comes.
+
 # The crossing
 dairWarCamp1: Ashes. This is where Pyracmon's war camp burned, the day the outsiders landed.
 dairWarCamp2: Kagaalu! When the outsiders burned our camp we hid in the jungle, kept our fires low and waited. We are done waiting.
@@ -43,6 +54,9 @@ dairWarCamp3: Then raise the camp again. From here their hall is a short march, 
 
 # During the fight
 dairRaid: Outsiders on our bank! They have crossed the river to burn our camp.
+dairLandingParty1: Boats away. Put a landing party on the north bank and burn whatever the savages are building.
+dairLandingParty2: Boats on the river, great one! Outsiders are coming ashore below the camp.
+dairLandingPartyAgain: The Resolute's boats put another landing party ashore below the camp.
 dairWarCampFell: The outsiders have burned our camp at the ashes again! Bring Kagaalu back there, and we will raise it once more.
 dairWarCampAgain: Ashes again, and the clans still here. Raise the camp. Rogash likes a fire that won't go out.
 dairKagaaluFell: Kagaalu has fallen! Raise him at the Runestone of Rogash before the clans lose heart.
