@@ -38,6 +38,7 @@ scenario CalamityOnTheHorizon {
   KEY_LANDERS = "landers"
   KEY_PATROL = "patrol"
   KEY_PENDING = "pending"
+  KEY_TOLD_TONKAA = "toldTonkaa" # someone else reached the shore first and was told it's Tonkaa's errand
 
   # ------------------------------------------------------------------ setup
 
@@ -106,14 +107,14 @@ scenario CalamityOnTheHorizon {
     @bombardmentSound()
     @tonkaaSays("cothIntroTonkaa1")
     @tonkaaSays("cothIntroTonkaa2")
-    @startObjective(OBJ_SHORE, "cothShore", "tonkaa", null)
+    @startObjective(OBJ_SHORE, "cothShore", "tonkaa", null, @markerAt("westernShore"))
     Game.positionCamera(camp)
     @ormuSays("cothIntroOrmu2")
     @ormuSays("cothIntroOrmu3")
     @thrallSays("cothIntroThrall1")
     @ormuSays("cothIntroOrmu4")
     @thrallSays("cothIntroThrall2")
-    @startObjective(OBJ_MUSTER, "cothMuster", "warrior", @t("cothMusterDescription").format([WARRIORS_TO_TRAIN]))
+    @startObjective(OBJ_MUSTER, "cothMuster", "warrior", @t("cothMusterDescription").format([WARRIORS_TO_TRAIN]), null)
     @resumeTimer()
   }
 
@@ -131,8 +132,11 @@ scenario CalamityOnTheHorizon {
   onMove(unit, from, to) {
     if unit.owner.id == @human().id {
       typeId = unit.type.id
-      if @isActive(OBJ_SHORE) && typeId == "tonkaa" && @distance(to.coordinates, @markerAt("westernShore")) <= SHORE_TRIGGER_DISTANCE {
+      atShore = @distance(to.coordinates, @markerAt("westernShore")) <= SHORE_TRIGGER_DISTANCE
+      if @isActive(OBJ_SHORE) && typeId == "tonkaa" && atShore {
         @ambushAtTheShore()
+      } else if @isActive(OBJ_SHORE) && atShore {
+        @waitForTonkaa()
       } else if @isActive(OBJ_KAGAALU) && typeId == "ormu" && @inSight(to.coordinates, @unitOfType("kagaalu").coordinates, MEET_DISTANCE) {
         @meetKagaalu()
       }
@@ -144,6 +148,40 @@ scenario CalamityOnTheHorizon {
       }
       @checkArrival()
     }
+  }
+
+  # Tonkaa coming to blows with the outsiders on the beach has found the source of the thunder, however he got there.
+  # Anyone else who picks a fight with them first is told that it's Tonkaa's to see.
+  onAttack(attacker, defender) {
+    if !@isActive(OBJ_SHORE) || attacker == null || defender == null || Game.currentPlayerIndex != 0 {
+      return # (scenes only play on the human's own turn)
+    }
+    playerId = @human().id
+    outsidersId = Game.players.2.id
+    for pair in [[attacker, defender], [defender, attacker]] {
+      ours = pair.0
+      theirs = pair.1
+      if ours.owner?.id == playerId && theirs.owner?.id == outsidersId {
+        if ours.type.id == "tonkaa" && ours.coordinates != null {
+          @ambushAtTheShore()
+        } else {
+          @waitForTonkaa()
+        }
+        return
+      }
+    }
+  }
+
+  # Once: the warriors won't do the warchief's errand without him.
+  waitForTonkaa {
+    if @recall(KEY_TOLD_TONKAA) != null {
+      return
+    }
+    @remember(KEY_TOLD_TONKAA, "yes")
+    @pauseTimer()
+    @say("warrior", @human(), "cothSpeakerWarrior", "cothShoreWaitForTonkaa")
+    Game.showMessage(@t("cothShoreNeedsTonkaa"))
+    @resumeTimer()
   }
 
   onSkillCast(caster, skillId) {
@@ -235,7 +273,7 @@ scenario CalamityOnTheHorizon {
 
   sendForKagaalu {
     @ormuSays("cothShoreOrmu2")
-    @startObjective(OBJ_KAGAALU, "cothKagaalu", "kagaalu", null)
+    @startObjective(OBJ_KAGAALU, "cothKagaalu", "kagaalu", null, @unitOfType("kagaalu")?.coordinates)
     Game.showMessage(@t("cothOutsidersMarch"))
   }
 
@@ -275,9 +313,9 @@ scenario CalamityOnTheHorizon {
       Game.currentScenario.addRevealedCell(nearRefuge.coordinates)
     }
     Game.currentScenario.addRevealedCell(@markerAt("Boats"))
-    @startObjective(OBJ_SWAMP, "cothSwamp", "totem", null)
+    @startObjective(OBJ_SWAMP, "cothSwamp", "totem", null, @markerAt("swamp"))
     @kagaaluSays("cothMeetCanoes")
-    @startObjective(OBJ_CANOES, "cothCanoes", "canoe", null)
+    @startObjective(OBJ_CANOES, "cothCanoes", "canoe", null, null) # (hidden: they're there to be found)
     @launchPatrol()
     Game.positionCamera(kagaalu.coordinates)
     @resumeTimer()
@@ -618,13 +656,15 @@ scenario CalamityOnTheHorizon {
   kagaaluSays(lineKey) => @say("kagaalu", @human(), "kagaaluTitle", lineKey)
   thrallSays(lineKey) => @say("thrall", @human(), "cothSpeakerThrall", lineKey)
 
-  startObjective(objectiveId, keyBase, image, descriptionText) {
+  # where: the cell the objective is about, marked on the map with a red cross while it's active (or null)
+  startObjective(objectiveId, keyBase, image, descriptionText, where) {
     objective = [
       id: objectiveId,
       title: @t(keyBase + "Title"),
       description: descriptionText ?? @t(keyBase + "Description"),
       image: image,
-      state: ObjectiveStates.active
+      state: ObjectiveStates.active,
+      position: where
     ]
     Game.currentScenario.addObjective(objective)
     Game.refreshState()

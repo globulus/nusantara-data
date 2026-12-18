@@ -35,12 +35,13 @@ alooqFlavor: The crews of Skyfleet tell of a shadow that drinks the light from t
 # Speakers
 cothSpeakerThrall: Thrall
 cothSpeakerUim: Uim
+cothSpeakerWarrior: Warrior
 
 # Objectives
 cothMusterTitle: Muster for battle
 cothMusterDescription: "Train {0} warriors at the camp. Thralls can mine gold at the gold mine east of the camp."
 cothShoreTitle: Ominous rumbling
-cothShoreDescription: Lead Tonkaa to the western shore and find the source of the thunder.
+cothShoreDescription: Lead Tonkaa himself to the western shore, where the red cross is, and find the source of the thunder.
 cothKagaaluTitle: Rogash's favourite
 cothKagaaluDescription: Bring Ormu to the sarcomancer Kagaalu, north of the camp. Ormu must survive.
 cothSwampTitle: Safety in the bog
@@ -67,6 +68,8 @@ cothShore2: Down! Get down!
 cothShoreUim: Tonkaa! Waanru! ...They're gone. I have to warn the camp!
 cothShoreOrmu1: Thunder again, from the shore where Tonkaa went.
 cothShoreOrmu2: If the warchief has fallen, only Kagaalu can tell us what to do. His totem stands north of the camp, at the edge of the jungle.
+cothShoreWaitForTonkaa: This is the warchief's errand. Whatever thunders out there, Tonkaa has to see it with his own eyes.
+cothShoreNeedsTonkaa: "Only Tonkaa can find the source of the thunder: bring him to the shore."
 cothShoreTonkaaFell: Tonkaa has fallen before he even reached the shore. The tribe needs counsel, and fast.
 cothOutsidersMarch: The outsiders are coming ashore. In a few days they will reach the camp.
 
