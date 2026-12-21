@@ -1634,6 +1634,12 @@ ai MeleeAi is ValueAi {
     if Game.turn < 15 { # can't concede before round 15, to give it time to build up
       return REJECTED_ACTION
     }
+    # In a campaign chapter the mission's script decides how it ends. A bot that conceded ended it as a plain win, without
+    # the chapter's victory, which unlocks the next chapter: Landfall's Pyracmon gave up with a camp still standing, and
+    # chapter 3 stayed locked. (Most of the chapters' own bots already never concede; this covers the stock ones too.)
+    if Game.campaign != null {
+      return REJECTED_ACTION
+    }
     if hero?.coordinates != null \
         || soldiers.size > 3 \
         || (unitProducers.size > 1 && player.resources.g > 10) \
