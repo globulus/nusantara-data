@@ -324,6 +324,9 @@ units:
     title: bloodProwlerTitle
     description: bloodProwlerDescription
     image: Images/bloodProwler
+    sounds:
+      select: Sounds/Raider/Select
+      attack: Sounds/Raider/Attack
     flavor: bloodProwlerFlavor
     merit: 500
     h: 75
@@ -581,6 +584,9 @@ units:
     title: amalgamTitle
     description: amalgamDescription
     image: Images/amalgam
+    sounds:
+      attack: Sounds/Warrior/Attack
+      die: Sounds/Warrior/Die
     flavor: amalgamFlavor
     merit: 200
     h: 80

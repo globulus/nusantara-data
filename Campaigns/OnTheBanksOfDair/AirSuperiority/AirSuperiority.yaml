@@ -4,7 +4,7 @@ description: airSuperiorityDescription
 ruleset:
   id: AirSuperiorityRuleset
   inherits: DefaultCampaign
-  timeoutLength: 45 # cutscenes pause it (see the script)
+  timeoutLength: 70 # cutscenes pause it (see the script)
   factionData:
     frenza:
       startingData:
@@ -47,13 +47,14 @@ players:
     color: blue
     team: 1
     faction: frenza
+    heroLevelCap: 5 # the Denburhin can't outgrow the campaign
   - name: The brood
     color: red
     team: 2
     faction: sanghoy
     ai: TerritorialAi
-  - name: Alooq
+  - name: The canopy # (Alooq's side: his name on the turn panel would give him away)
     color: purple
     team: 2
     faction: sanghoy
-    ai: PassiveAi
+    ai: AirTerrorAi # spends his upgrades; the script flies him (Effects/AirSuperiorityEffects.ns)

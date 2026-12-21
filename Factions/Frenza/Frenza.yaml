@@ -255,6 +255,10 @@ units:
     title: colonialMilitiaTitle
     description: colonialMilitiaDescription
     image: Images/colonialMilitia
+    sounds:
+      select: Sounds/Rifleman/Select
+      attack: Sounds/Rifleman/Attack
+      die: Sounds/Rifleman/Die
     flavor: colonialMilitiaFlavor
     merit: 80
     h: 30

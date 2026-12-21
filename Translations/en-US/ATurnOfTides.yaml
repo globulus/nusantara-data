@@ -1,7 +1,20 @@
 # Mission 7: A Turn of Tides
 aTurnOfTidesTitle: A Turn of Tides
-aTurnOfTidesDescription: Pyracmon the Unshackled brings his horde into the Dair delta to kill Rogash's favourite. Kagaalu means to take his tribes from him instead.
+aTurnOfTidesDescription: Pyracmon the Unshackled fills the Dair delta with his clans to kill Rogash's favourite. Kagaalu means to take them from him, one by one, and then go for the Unshackled himself.
 aTurnOfTidesLoadingText: Every few days the sea climbs up the Dair and drowns the fords of the delta. Pyracmon's jungle clans have never had to count the tides. Kagaalu's people count nothing else.
+
+# Effects
+tidesScoutsTitle: Pyracmon's scouts
+tidesFearTitle: The clans' fear
+tidesTitheTitle: Hungry clans
+tidesAllegianceHeronTitle: Heron clan
+tidesAllegianceCrocodileTitle: Crocodile clan
+tidesAllegianceBoarTitle: Boar clan
+tidesAllegiancePyracmonTitle: Sworn to Pyracmon
+tidesAllegianceClanDescription: "Follows the clan's warchief. If he falls within {0} cells of Kagaalu, the whole warband joins Kagaalu."
+tidesAllegianceClanFlavor: We fight for the chief, and the chief fights for the Unshackled. For now.
+tidesAllegianceSwornDescription: From Pyracmon's war camp. Follows no warchief, and never turns.
+tidesAllegianceSwornFlavor: The clans threw us out. Pyracmon fed us. We owe him our bellies.
 
 # Speakers
 tidesSpeakerScout: Scout
@@ -16,9 +29,10 @@ tidesClanBoar: the Boar clan
 
 # Objectives
 tidesPyracmonTitle: The Unshackled
-tidesPyracmonDescription: Kill Pyracmon. Every warband that still follows him will turn to Kagaalu. Kagaalu must survive.
+tidesPyracmonDescription: Break the Runestone of Rogash in Pyracmon's stronghold, at the eastern end of the delta, and kill him. While the Runestone stands, it raises him again. Every clan that still fears him makes him stronger and pays him tribute. Kagaalu must survive.
+tidesPyracmonDescriptionMortal: The Runestone is broken. Kill Pyracmon, and this time he stays dead. Every clan that still fears him makes him stronger. Kagaalu must survive.
 tidesTribesTitle: Turn the tribes
-tidesTribesDescription: "(Optional) Kill each warchief within {0} cells of Kagaalu: his warband sees it and follows Kagaalu. Warbands turned: {1} of {2}."
+tidesTribesDescription: "(Optional) Kill each warchief within {0} cells of Kagaalu: his warband sees it and follows Kagaalu, and the clan's hearth comes with it. Warbands turned: {1} of {2}."
 tidesTideTitle: The tide
 tidesTideLow: "Low tide: the fords can be waded. The water rises in {0} turns."
 tidesTideLowSoon: "Low tide, but the water rises next turn. Anyone standing in a ford then is swept ashore and hurt."
@@ -26,12 +40,20 @@ tidesTideHigh: "High tide: the fords are deep water and the mudflats are flooded
 tidesTideHighSoon: "High tide. The water falls next turn, and the fords can be waded again."
 
 # Opening
-tidesIntro1: Great one! Pyracmon's clans are in the delta. Warbands on the north bank and on the south bank, and Pyracmon himself on the eastern island.
+tidesIntro1: Great one! Pyracmon's clans are in the delta, and they've taken every piece of it but this one.
+tidesIntro1Heron: The Heron clan holds the jungle on the north bank. They throw their spears from behind the trees, and they're gone before you reach them.
+tidesIntro1Crocodile: The Crocodile clan is in the southern swamp. Their shapers have made them into things that swim. The tide won't stop those.
+tidesIntro1Boar: The Boar clan sits on the island in the middle, astride every ford there is. Riders.
+tidesIntro1Pyracmon: And behind all of them, Pyracmon, with a war camp, a cyclops, and a Runestone of Rogash he dragged here from the jungle.
 tidesIntro2: Rogash's favourite hides on a mud island? Bring me his head. The clan that does will eat first.
-tidesIntro3: The Unshackled crushed his own shaper. He will not leave Rogash's favourite alive.
+tidesIntro3: The Unshackled crushed his own shaper, and now he wants Rogash's favourite. He thinks a stone will bring him back as often as he needs it.
 tidesIntro4: But his warriors don't love him; they fear him. Let a warchief fall where his men can see me, and they will know whom Rogash favours.
 tidesIntro5: And watch the water. When the sea climbs the Dair, the fords drown. The jungle clans have never had to count the tides.
-tidesHint: "Kill a warchief within 3 cells of Kagaalu and his warband joins you. Every few turns the tide floods the fords: the objective tells you when."
+tidesHint: "Kill a warchief within {0} cells of Kagaalu and his warband joins you, with the clan's hearth, and Pyracmon grows weaker. Point at one of his warriors to see whom he follows. Every few turns the tide floods the fords: the objective tells you when."
+tidesRunestoneHint: "Pyracmon's <b>Runestone of Rogash</b> raises him a few turns after he falls, again and again. Break it, and he stays dead. The red cross marks it."
+tidesBuildHint: "Your camp trains warriors and thralls. Thralls mine gold and build: a <b>War Council</b> trains raiders and shadespears, a <b>Totem</b> trains shapers. A clan that joins you brings a hearth of its own."
+
+tidesCampHint: "Kagaalu's camp tends the wounded: every turn, Kagaalu's warriors within {0} cells of it heal {1}."
 
 # The tide
 tidesFloodWarning: The tide is turning. Next turn the fords will be too deep to wade; anyone standing in one will be swept ashore.
@@ -47,13 +69,27 @@ tidesTurnedCrocodile: Our chief is dead, and Kagaalu stands. The Crocodile clan 
 tidesTurnedBoar: Pyracmon promised us Rogash's favour. It was never his to give. The Boar clan is yours, great one.
 tidesTurnedKagaaluFirst: Rogash sees you. Stand with us, and your children will not be fed to Pyracmon's shapers.
 tidesTurnedKagaalu: Welcome, brothers. There is room on this island for every clan that leaves him.
+tidesSwornStay: "Not everyone by the fallen chief came over: warriors from Pyracmon's war camp marched with his clan, and they fight on. Point at a warrior to see whom he follows."
 tidesTurnedTooLate: He fell where I could see him, but none of his warriors lived to see it.
 tidesLeaderlessFirst: That warchief fell where his men could not see me. They saw only a dead chief; they will fight on without him.
 tidesLeaderless: "The warchief of {0} fell out of Kagaalu's sight. His warriors fight on without him."
 
+tidesHearthHeron: "The Heron clan's War Council is yours. It trains shadespears and raiders."
+tidesHearthCrocodile: "The Crocodile clan's Totem is yours. It trains shapers, and shapers make warriors into kavouros that swim."
+tidesHearthBoar: "The Boar clan's camp is yours. It earns gold and trains warriors, halfway to Pyracmon's stronghold."
+tidesHearthBurned: "A clan's hearth burns. The tribe carries {0} gold out of it."
+
 # Pyracmon
+tidesBandMarches: "The warriors of {0} leave their camp and march on Kagaalu's island."
+tidesRaid: More warriors leave Pyracmon's war camp.
+tidesCampBurned: His war camp burns. No more warriors will come from it.
+tidesRunestoneBroken: The stone is broken. Rogash won't hand him back a second time. Now he's only a man with a club.
+tidesPyracmonDown1: The Unshackled falls. And his clans aren't cheering. They're looking east.
+tidesPyracmonDown2: The Runestone in his stronghold, great one! It's humming. You can hear it across the water.
+tidesPyracmonDown: "Pyracmon will rise at his Runestone in {0} turns, unless it's broken first."
+tidesPyracmonRises: Did you think one death would be enough? I've had better ones.
 tidesPyracmonComes: Enough! If my chiefs cannot bring me the sarcomancer's head, I will take it myself.
-tidesPyracmonComesKagaalu: He is coming himself. Kill him, and his clans are free to choose.
+tidesPyracmonComesKagaalu: He is coming himself. Good. That leaves nobody to guard his stone.
 
 # Ending
 tidesVictory1: The Unshackled is dead. Who still follows him?

@@ -1,50 +1,97 @@
 # On the Banks of Dair, mission 5: Shaping of Yon. The Sanghoy side again.
 #
-# Kagaalu holds the Well camp he woke in chapter 3. The Sacrificial Well wants Blood: the player pours it in with the
-# Well's Offer Blood skill (yonOfferBlood, see Effects/ShapingOfYonEffects.ns), which moves the player's Blood into the
-# Well's tally (scenario extra "bloodOffered"). Blood comes from fighting (collectBlood) and from the Well's own
-# Sacrifice of Blood; sarcomancy and shaping spend the same Blood. Meanwhile the outsiders' forward base, east along
-# the road, sends waves of mechs at the Well, an airship drops autoturrets at the edge of the camp, and MEVs patch up
-# the mechs around them.
-# When the tally reaches the goal (150 on normal, 200 on hard), Yon rises next to the Well and joins the player. The
-# last objective: destroy the forward base (its factory and barracks). Blood offered beyond the goal feeds Yon (and
-# makes him stronger in chapter 6: `bloodSurplus`).
+# Kagaalu holds the Well camp he woke in chapter 3. The Sacrificial Well wants Blood, and what it gets shapes Yon: the
+# Well has an offering each for his arms, his hide and his legs (yonOfferArms, yonOfferHide, yonOfferLegs, see
+# Effects/ShapingOfYonEffects.ns). Each keeps a tally (scenario extras "bloodArms", "bloodHide", "bloodLegs"; all of it
+# together is "bloodOffered"), and every 20 Blood makes that part a step stronger. From 100 Blood (110 on hard) he can be
+# woken (yonWake), or shaped further while the outsiders hurry. Blood comes from fighting (collectBlood) and from the
+# Well's own Sacrifice of Blood; sarcomancy and shaping spend the same Blood, and every warrior sacrificed is one fewer
+# on the line. Gold is short: the camp's own seam at its back (the script deepens it) and the camp's 5 a turn; the rich
+# mine lies out in the open, where the machines pass.
 #
-# Map markers (cell comments): well, base (the factory and the barracks), spawn (where the waves form), drop (where the
-# airship drops autoturrets, in order), freed (where chapter 3's freed captives gather).
+# The outsiders' forward base, east along the road (11 hexes from the Well), comes by three ways in turn, each a
+# different problem:
+#   - the road: golems and tanks for the Well, with an MEV patching them up;
+#   - the ridge trail in the north: riflemen from the barracks, who hunt Kagaalu, the thralls and the shapers;
+#   - the causeway through the southern swamp: a siege gun that shells the Well from out of reach until someone goes
+#     out to it, with an escort.
+# A depot stands on the ridge trail and another on the causeway (the optional objective): burn one, and nothing comes
+# that way again; those who would have take the road, one short or without their gun (see detour). The factory's fall
+# ends the machines, the barracks' the riflemen. An airship drops autoturrets at the
+# edge of the camp. The waves are the script's; the outsiders' bot (YonOutsidersAi, Effects/ShapingOfYonEffects.ns)
+# fights them: shooting from range, picking off the wounded, pulling its own wounded back. The base pays for concussive
+# grenades while its buildings stand. The bot can only path through cells it sees, so the lookouts' ground (the three
+# ways and the ground around the Well) is revealed for everyone.
+# When Yon is woken he rises next to the Well as he was shaped and joins the player, the tribe's warriors march at his
+# heels (SpeedBoost), and the machines fall back to hold the base (those already in a fight keep fighting), except one:
+# a Colossus Tank rolls out of the factory (if it still stands) and comes for him. The last objective: destroy the
+# forward base (its factory and barracks) and the Colossus. Blood offered after he has risen heals him. His shape is
+# kept for chapter 6, where the player has to face him (`yonArms`, `yonHide`, `yonLegs`, `bloodOffered`).
+#
+# Map markers (cell comments): well, base (the factory and the barracks), spawnRoad / spawnNorth / spawnSouth (where
+# the waves form), depotNorth / depotSouth, drop (where the airship drops autoturrets, in order), way (the three ways
+# in, watched by the lookouts), freed (where chapter 3's freed captives gather).
 # Everything that must survive a save is kept in objectives or in scenario extras (read back with recallNum: a loaded
 # save can return numbers as text). Dialogs only reach the human on their own turn, so anything that happens off-turn
 # is queued (see onStateChange).
 scenario ShapingOfYon {
-  GOAL_NORMAL = 150
-  GOAL_HARD = 200
-  FIRST_WAVE = 3
-  WAVE_EVERY_NORMAL = 4
-  WAVE_EVERY_HARD = 3
-  MAX_ALIVE_NORMAL = 5 # the base holds its next wave while this many of its machines are still in the field
-  MAX_ALIVE_HARD = 7
+  WAKE_AT_NORMAL = 100 # Yon can be woken once the Well holds this much
+  WAKE_AT_HARD = 110
+  PARTS = ["Arms", "Hide", "Legs"] # what the Well's offerings shape (extras "bloodArms"...; on Yon, "yonArms"...)
+  PART_STEP = 20 # Blood for a step (as in ShapingOfYonEffects)
+  PART_STEPS = 5
+  LATE_BLOOD = 40 # every this much Blood past waking him, each wave is one stronger, and so is the base's last stand
+  FIRST_WAVE = 2
+  WAVE_EVERY = [normal: 4, hard: 6] # turns between waves (hard's are bigger and better led, and its camp poorer)
+  WAVE_EVERY_LATE = [normal: 3, hard: 5] # once Yon can be woken, the outsiders hurry
+  REINFORCE_EVERY = [normal: 4, hard: 6] # once Yon is up, the factory adds to the base's guard every this many turns...
+  REINFORCEMENTS = [normal: ["steamGolem", "devilhornTank"], hard: ["steamGolem", "devilhornTank"]] # ...with these, until it burns
+  MAX_ALIVE_NORMAL = 9 # the base holds its next wave while this many of its machines are still in the field
+  MAX_ALIVE_HARD = 8
   RISE_RADIUS = 3 # Yon's rising shakes the ground: outsider machines this close to the Well take RISE_DAMAGE
   RISE_DAMAGE = 30
-  MARCH_STEPS = 3 # cells a wave advances along the road each round, before its own turn
-  BASE_GUARD_RANGE = 2 # once Yon has risen, the machines hold this close to their base
-  CHASE_RANGE = 3 # a mech goes for the nearest of the tribe this close, otherwise for the Well
+  MEV_STEPS = 3 # cells an MEV moves each round to keep up with its wave
   MEV_REPAIR = 10 # health an MEV restores to each mech next to it, every round
-  CREW_BLOOD = 5 # Blood the tribe gets when a mech is destroyed (its crew's), 8 for a devilhorn tank
-  CREW_BLOOD_TANK = 8
+  CREW_BLOOD = [normal: 6, hard: 5] # Blood the tribe gets when a mech is destroyed (its crew's)
+  CREW_BLOOD_TANK = [normal: 10, hard: 8] # ...a devilhorn tank's
+  SOLDIER_BLOOD = 3 # ...and a soldier's on foot
+  SOLDIERS = ["rifleman", "assassin", "colonialMilitia"]
+  HUNTERS = ["rifleman", "assassin"] # the waves' soldiers are after Kagaalu, the thralls and the shapers, by any way
+  GUN_RANGE = 6 # how far off the siege gun shells the Well from
+  GUN_DAMAGE = 6
+  GUN_STEPS = 2 # cells it's hauled each round
+  DEPOT_GOLD = 10 # what the tribe carries off from a burning depot
+  DEPOT_BLAST = 15 # ...and what the fire does to everyone next to it
+  GRENADE_GOLD_CAP = 6 # the base pays its crews for concussive grenades, up to this much in hand
   FEED_HEAL = 2 # Yon's health restored per Blood offered once he has risen
-  OPEN_GROUND = ["grass", "road", "forest", "hills", "beach", "desert"] # where the mechs march
+  YON_HEALTH_BASE = 120 # he climbs out with this much health and half of what the Well holds, up to his full 220
+  YON_FOREVER = 1_000_000_000
+  WATCHED_CAMP_RADIUS = 3 # the lookouts keep this much ground around the Well in sight (the camp behind it stays hidden)
+  CAMP_MINE_GOLD = [normal: 150, hard: 120] # the camp's own seam (a small mine holds 50): the tribe's steady gold
+  OPEN_GROUND = ["grass", "road", "forest", "hills", "beach", "desert"]
   WATER = ["river", "sea", "ocean"]
   PLAYER_TYPES = ["sacrificialWell", "kagaalu", "sanghoyCamp", "totem", "thrall", "shaper", "warrior"]
   OUTSIDER_TYPES = ["factory", "barracks", "autoturret"]
-  SKILL_OFFER = "yonOfferBlood"
+  SKILLS_SHAPE = ["yonOfferArms", "yonOfferHide", "yonOfferLegs", "yonWake"] # the Well's skills until Yon rises...
+  SKILLS_FEED = ["yonOfferBlood"] # ...and afterwards
 
   OBJ_WELL = "well"
   OBJ_BASE = "base"
+  OBJ_DEPOTS = "depots"
 
   # Scenario extras
   KEY_OFFERED = "bloodOffered" # the Well's tally (written by the Offer Blood effect)
   KEY_SEEN = "bloodSeen" # the tally the script last answered to
   KEY_BASE = "baseBuildings"
+  KEY_GUARDS = "baseGuards" # the base's own turrets: they hold their ground (read by YonOutsidersAi)
+  KEY_FACTORY = "factory"
+  KEY_BARRACKS = "barracks"
+  KEY_WAKE_AT = "wakeAt" # read by the Well's Wake Yon
+  KEY_DEPOT = "depot" # depotNorth / depotSouth: the depots' ids
+  KEY_DEPOTS_BURNED = "depotsBurned"
+  KEY_HUNTERS = "hunters" # the waves' riflemen and assassins (read by YonOutsidersAi)
+  KEY_GUNS = "guns"
+  KEY_COLOSSUS = "colossus" # read by YonOutsidersAi too
   KEY_WAVES = "waveUnits"
   KEY_WAVE_COUNT = "waves"
   KEY_NEXT_WAVE = "nextWave"
@@ -52,11 +99,13 @@ scenario ShapingOfYon {
   KEY_SEEN_MEV = "seenMev"
   KEY_WELL_HIT = "wellHit"
   KEY_SKILL_DONE = "offerSkillDone" # set once the Well's mission skill has been taken away again
-  KEY_RISEN = "yonRisen"
+  KEY_RISEN = "yonRisen" # read by YonOutsidersAi too
   KEY_YON = "yon"
   KEY_PENDING = "pending" # events waiting for the human's turn, as ",event,event,"
   # Queued events, in the order they're told to the human.
-  EVENTS = ["firstWave", "wave", "mev", "wellHit", "firstDrop", "drop", "lastStand", "wellLost", "baseHit", "victory"]
+  EVENTS = ["firstWave", "waveRoad", "waveDetour", "firstNorth", "waveNorth", "firstSouth", "waveSouth", "mev", "gunFires", "gunDown",
+    "wellHit", "firstDrop", "drop", "depotNorth", "depotSouth", "factoryFell", "barracksFell", "colossusDown", "wellLost",
+    "baseHit", "reinforced", "victory"]
 
   # ------------------------------------------------------------------ setup
 
@@ -77,20 +126,35 @@ scenario ShapingOfYon {
         unit.setOwner(player)
       } else if typeId in OUTSIDER_TYPES {
         unit.setOwner(outsiders)
+        if typeId == "autoturret" {
+          @addToSet(KEY_GUARDS, unit.id)
+        }
       }
     }
     kagaalu = @unitOf(player, "kagaalu")
     player.setHero(kagaalu)
     kagaalu.levelUpTo(@carriedLevel())
+    @remember(KEY_WAKE_AT, @wakeAt())
     @ensureOfferSkill()
     for building in outsiders.ownedUnits.where(=> $0.type.id in ["factory", "barracks"]) {
       @addToSet(KEY_BASE, building.id)
-      # Kagaalu's scouts have seen the outsiders' iron nest.
-      Game.currentScenario.addRevealedCell(building.coordinates)
-      for near in Game.grid.ringAround(building.coordinates, 1) {
-        Game.currentScenario.addRevealedCell(near.coordinates)
-      }
+      @remember(if building.type.id == "factory" KEY_FACTORY else KEY_BARRACKS, building.id)
+      # Kagaalu's scouts have seen the outsiders' iron nest...
+      @reveal(building.coordinates, 1)
     }
+    # ...and the lookouts watch the three ways in (the road, the ridge trail, the causeway) and the ground around the
+    # camp, and they have found the depots. Revealed cells are clear for everyone: the outsiders' bot, which can only path through cells it sees,
+    # finds its way to the Well along them.
+    for cell in Game.grid.cells.where(=> $0.comment != null && ($0.comment == "way" || $0.comment == "drop" \
+      || $0.comment.startsWith("spawn") || $0.comment.startsWith("depot"))) {
+      @reveal(cell.coordinates, 1)
+    }
+    @reveal(@markerAt("well"), WATCHED_CAMP_RADIUS)
+    @placeDepots()
+    # The camp's own mine (the small mine nearest the Well) runs deeper than most.
+    campMine = Game.grid.allUnits.where(=> $0.type.id == "smallGoldMine" && $0.coordinates != null) \
+      .minBy(=> Game.grid.elementAt(@markerAt("well")).distance($0.coordinates))
+    campMine?.updateExtra("mineableGold", CAMP_MINE_GOLD.(if @isHard() "hard" else "normal"))
     outsiders.addEffect("YonOutsiderScopes")
     if !@isHard() {
       player.addEffect("RogashsBlessing") # normal: Kagaalu takes less damage and heals between fights
@@ -108,6 +172,34 @@ scenario ShapingOfYon {
     Game.refreshState()
   }
 
+  # The depots on the ridge trail and the causeway, each with a militiaman on watch (a rifleman on hard): three warriors
+  # who go out between two waves can burn one.
+  placeDepots {
+    outsiders = @outsidersPlayer()
+    for side in ["North", "South"] {
+      depotAt = @marker("depot" + side)
+      if depotAt == null || depotAt.content != null {
+        continue
+      }
+      depot = depotAt.summon("yonDepot", outsiders)
+      @remember(KEY_DEPOT + side, depot.id)
+      guard = @freeCellToward(depotAt.coordinates, @markerAt("well"))?.summon(if @isHard() "rifleman" else "colonialMilitia", outsiders)
+      if guard != null {
+        @addToSet(KEY_GUARDS, guard.id)
+      }
+    }
+    @remember(KEY_DEPOTS_BURNED, 0)
+  }
+
+  reveal(center, radius) {
+    Game.currentScenario.addRevealedCell(center)
+    for ring in 1...radius {
+      for near in Game.grid.ringAround(center, ring) {
+        Game.currentScenario.addRevealedCell(near.coordinates)
+      }
+    }
+  }
+
   playIntro {
     @pauseTimer()
     wellAt = @markerAt("well")
@@ -116,13 +208,21 @@ scenario ShapingOfYon {
     Game.wait(0.5)
     @kagaaluSays("yonIntro1")
     @kagaaluSays("yonIntro2")
+    @kagaaluSays("yonIntro2b")
     Game.positionCamera(@markerAt("base"))
     @lookoutSays("yonIntro3")
+    Game.positionCamera(@markerAt("depotNorth"))
+    @lookoutSays("yonIntro3b")
+    Game.positionCamera(@markerAt("depotSouth"))
+    @lookoutSays("yonIntro3c")
     Game.positionCamera(wellAt)
     @kagaaluSays("yonIntro4")
     @startObjective(OBJ_WELL, "yonWell", "sacrificialWell", @wellDescription())
+    @startObjective(OBJ_DEPOTS, "yonDepots", "yonDepot", @depotsDescription())
     @say("sacrificialWell", @human(), "sacrificialWellTitle", "yonOfferHint")
+    @say("sacrificialWell", @human(), "sacrificialWellTitle", "yonWakeHint")
     @say("sacrificialWell", @human(), "sacrificialWellTitle", "yonSacrificeHint")
+    @say("thrall", @human(), "thrallTitle", "yonGoldHint")
     if @captivesFreed() {
       @kagaaluSays("yonCaptives")
     }
@@ -132,7 +232,14 @@ scenario ShapingOfYon {
   # ------------------------------------------------------------------ events
 
   onSkillCast(caster, skillId) {
-    if skillId == SKILL_OFFER && caster.owner?.id == @human().id {
+    if caster.owner?.id != @human().id {
+      return
+    }
+    if skillId == "yonWake" {
+      if !@isRisen() {
+        @raiseYon()
+      }
+    } else if skillId in SKILLS_SHAPE || skillId in SKILLS_FEED {
       @afterOffering()
     }
   }
@@ -160,16 +267,31 @@ scenario ShapingOfYon {
         @defeat("yonYonDied")
       }
     } else if @inSet(KEY_BASE, unit.id) {
+      if !@isRisen() {
+        @queue(if unit.id == @recall(KEY_FACTORY) "factoryFell" else "barracksFell")
+      }
       @queue("baseHit")
+    } else if unit.id == @recall(KEY_COLOSSUS) {
+      @remember(KEY_COLOSSUS, "down")
+      @queue("colossusDown")
+    } else if unit.id == @recall(KEY_DEPOT + "North") || unit.id == @recall(KEY_DEPOT + "South") {
+      @depotBurns(unit, if unit.id == @recall(KEY_DEPOT + "North") "North" else "South")
     } else if unit.owner.id == @outsidersPlayer().id && !unit.isBuilding {
       # Every mech has a crew, and the Well takes their blood too.
-      blood = if typeId == "devilhornTank" CREW_BLOOD_TANK else CREW_BLOOD
+      level = if @isHard() "hard" else "normal"
+      blood = if typeId in SOLDIERS SOLDIER_BLOOD else if typeId == "devilhornTank" CREW_BLOOD_TANK.(level) else CREW_BLOOD.(level)
       @human().addResources([u: blood])
-      Game.logEvent(@t("yonCrewBlood").format([blood]), LogLevels.positive, null)
+      Game.logEvent(@t(if typeId in SOLDIERS "yonSoldierBlood" else "yonCrewBlood").format([blood]), LogLevels.positive, null)
+      if typeId == "yonSiegeGun" && !@isRisen() {
+        @queue("gunDown")
+      }
     }
   }
 
   onStateChange {
+    if @recall(KEY_WAKE_AT) == null {
+      @adoptOldTally()
+    }
     @ensureOfferSkill()
     if Game.currentPlayerIndex == 0 && (@recall(KEY_PENDING) ?? "") != "" && @human().state == "active" {
       events = @recall(KEY_PENDING)
@@ -183,21 +305,47 @@ scenario ShapingOfYon {
   }
 
   onTurnStart {
+    @outsidersEarn()
     @repairMechs()
     @sendWave()
     @dropTurrets()
-    @marchWaves()
+    @escortMevs()
+    @workGuns()
   }
 
   checkVictory => null
 
   announce(event) {
     if event == "firstWave" {
-      Game.positionCamera(@markerAt("base"))
+      Game.positionCamera(@markerAt("spawnRoad"))
       @lookoutSays("yonFirstWave")
       Game.positionCamera(@markerAt("well"))
-    } else if event == "wave" {
-      Game.showMessage(@t("yonWave"))
+    } else if event == "waveRoad" {
+      Game.showMessage(@t("yonWaveRoad"))
+    } else if event == "reinforced" {
+      if @factory() != null {
+        Game.showMessage(@t("yonReinforced"))
+      }
+    } else if event == "waveDetour" {
+      Game.showMessage(@t("yonWaveDetour"))
+    } else if event == "firstNorth" {
+      Game.positionCamera(@markerAt("depotNorth"))
+      @lookoutSays("yonFirstNorth")
+      Game.positionCamera(@markerAt("well"))
+    } else if event == "waveNorth" {
+      Game.showMessage(@t("yonWaveNorth"))
+    } else if event == "firstSouth" {
+      Game.positionCamera(@markerAt("depotSouth"))
+      @lookoutSays("yonFirstSouth")
+      Game.positionCamera(@markerAt("well"))
+    } else if event == "waveSouth" {
+      Game.showMessage(@t("yonWaveSouth"))
+    } else if event == "gunFires" {
+      @kagaaluSays("yonGunFires")
+    } else if event == "gunDown" {
+      Game.showMessage(@t("yonGunDown"))
+    } else if event == "depotNorth" || event == "depotSouth" {
+      @depotNews(event)
     } else if event == "mev" {
       @kagaaluSays("yonMev")
     } else if event == "wellHit" {
@@ -207,10 +355,16 @@ scenario ShapingOfYon {
       @lookoutSays("yonFirstDrop")
     } else if event == "drop" {
       Game.showMessage(@t("yonDrop"))
+    } else if event == "factoryFell" {
+      @kagaaluSays("yonFactoryFell")
+    } else if event == "barracksFell" {
+      @kagaaluSays("yonBarracksFell")
+    } else if event == "colossusDown" {
+      @kagaaluSays("yonColossusDown")
+      @updateBaseObjective()
+      @checkBase()
     } else if event == "wellLost" {
       @kagaaluSays("yonWellLost")
-    } else if event == "lastStand" {
-      Game.showMessage(@t("yonLastStand"))
     } else if event == "baseHit" {
       @baseHit()
     } else if event == "victory" {
@@ -224,33 +378,67 @@ scenario ShapingOfYon {
     offered = @offeredBlood()
     seen = @recallNum(KEY_SEEN)
     @remember(KEY_SEEN, offered)
-    goal = @wellGoal()
+    wake = @wakeAt()
     if !@isRisen() {
-      Game.currentScenario.updateObjective(OBJ_WELL, [description: @wellDescription()])
-      Game.refreshState()
-      if offered >= goal {
-        @raiseYon()
-      } else if seen * 4 < goal * 3 && offered * 4 >= goal * 3 {
+      @updateWellObjective()
+      for part in PARTS {
+        grown = @partStep(part)
+        if grown > @recallNum("step" + part) {
+          @remember("step" + part, grown)
+          Game.logEvent(@t("yonGrown" + part).format([grown, PART_STEPS]), LogLevels.positive, @markerAt("well"))
+        }
+      }
+      if seen < wake && offered >= wake {
+        # He can be woken now. The outsiders see the glow, and the waves come faster (see waveEvery).
+        @kagaaluSays("yonReady")
+        if @baseLeft() > 0 {
+          @lookoutSays("yonHurry")
+        }
+        nextWave = @recallNum(KEY_NEXT_WAVE)
+        if nextWave > Game.turn + @lateEvery() {
+          @remember(KEY_NEXT_WAVE, Game.turn + @lateEvery())
+        }
+      } else if seen * 4 < wake * 3 && offered * 4 >= wake * 3 {
         @kagaaluSays("yonAlmost")
-      } else if seen * 2 < goal && offered * 2 >= goal {
+      } else if seen * 2 < wake && offered * 2 >= wake {
         @kagaaluSays("yonHalf")
       }
     } else if offered > seen {
-      # Blood beyond the goal: Yon drinks it.
-      yon = @yonUnit()
+      yon = @yonUnit() # the Well still feeds him
       if yon != null {
         yon.restoreHealth((offered - seen) * FEED_HEAL)
         Game.animateVisualFx([[type: "blood", coordinates: yon.coordinates]])
+        Game.refreshState()
+        Game.showMessage(@t("yonFeed").format([yon.hp, yon.health]))
       }
-      @updateBaseObjective()
-      Game.showMessage(@t("yonFeed").format([offered - goal]))
     }
+  }
+
+  # A game saved when the Well had one offering for everything: its Blood is shared out between Yon's parts.
+  adoptOldTally {
+    @remember(KEY_WAKE_AT, @wakeAt())
+    if !@isRisen() && @offeredBlood() > 0 {
+      for part in PARTS {
+        @remember("blood" + part, @offeredBlood() // PARTS.size)
+      }
+      @updateWellObjective()
+    }
+  }
+
+  # How many steps the Blood offered to a part is worth.
+  partStep(part) => Math.min(PART_STEPS, @recallNum("blood" + part) // PART_STEP)
+
+  # The line Kagaalu has for what came out of the Well: his strongest part, if it stands out.
+  shapeLine {
+    best = PARTS.maxBy(=> @partStep($0))
+    rivals = PARTS.where(=> $0 != best && @partStep($0) >= @partStep(best) - 1)
+    return if rivals.isEmpty "yonRise" + best else "yonRiseEven"
   }
 
   raiseYon {
     @pauseTimer()
     player = @human()
-    @remember(KEY_RISEN, "yes")
+    @remember(KEY_RISEN, "yes") # the outsiders' bot reads it: every machine falls back to the base
     Game.currentScenario.updateObjective(OBJ_WELL, [description: @wellDescription(), state: ObjectiveStates.completed])
     Game.refreshState()
     wellAt = @markerAt("well")
@@ -266,23 +454,43 @@ scenario ShapingOfYon {
     spot = @freeCellToward(wellAt, @markerAt("base"))
     yon = spot.summon("yon", player)
     @remember(KEY_YON, yon.id)
+    for part in PARTS {
+      yon.addOrUpdateExtra("yon" + part, "yonPart" + part, "", @partStep(part))
+    }
+    yon.addTempEffect(YonArmsModifier(), yon, YON_FOREVER)
+    yon.addTempEffect(YonHideModifier(), yon, YON_FOREVER)
+    yon.addTempEffect(YonLegsModifier(), yon, YON_FOREVER)
+    yon.setHealth(Math.min(yon.health, YON_HEALTH_BASE + @offeredBlood() // 2)) # woken early, he climbs out weak
     Game.animateVisualFx([[type: "aura", coordinates: yon.coordinates, color: "#FF0000"]])
+    @swapWellSkills()
     Game.refreshState()
     Game.positionCamera(yon.coordinates)
     @say("yon", player, "yonTitle", "yonRise2")
     @riseShock(wellAt, yon)
+    @silenceGuns(yon)
     @kagaaluSays("yonRise3")
-    @kagaaluSays("yonRise4")
+    @kagaaluSays(@shapeLine())
+    # The tribe marches at Yon's heels (the campaign's SpeedBoost: warriors and Kagaalu move faster): without it,
+    # warriors cross a cell of grass a turn and the march on the base took twice as long as Yon's.
+    player.addEffect("SpeedBoost")
+    baseStands = @baseLeft() > 0 # (or they burned it before they woke him)
+    if baseStands {
+      if !@unitsIn(KEY_WAVES).isEmpty {
+        @lookoutSays("yonFallBack")
+      }
+      @lastStand()
+    }
     @startObjective(OBJ_BASE, "yonBase", "factory", @baseDescription())
-    @say("yon", player, "yonTitle", "yonRockHint")
-    if !@unitsIn(KEY_WAVES).isEmpty {
-      @lookoutSays("yonFallBack")
+    if @isActive(OBJ_DEPOTS) { # nothing comes by the old ways any more
+      Game.currentScenario.updateObjective(OBJ_DEPOTS, [description: @t("yonDepotsOver").format([@recallNum(KEY_DEPOTS_BURNED)]), state: ObjectiveStates.failed])
+      Game.refreshState()
     }
-    @lastStand()
+    if baseStands {
+      @kagaaluSays("yonRise4")
+      @say("yon", player, "yonTitle", "yonRockHint")
+    }
     @resumeTimer()
-    if @baseLeft() == 0 { # they burned the base before the Well was full
-      @victory()
-    }
+    @checkBase()
   }
 
   # The ground heaves as Yon climbs out: the outsiders' machines near the Well are thrown about.
@@ -303,21 +511,43 @@ scenario ShapingOfYon {
     @kagaaluSays("yonRiseShock")
   }
 
-  # The Offer Blood skill isn't in the game data: the script gives it to the Well. It doesn't survive a save (and
-  # onStart doesn't run for a loaded game), so it's given again after every state change while the mission runs;
-  # addSkill does nothing if the Well already has it.
+  # The Well's mission skills aren't in the game data: the script gives them to the Well. They don't survive a save
+  # (and onStart doesn't run for a loaded game), so they're given again after every state change while the mission runs;
+  # addSkill does nothing if the Well already has them.
   ensureOfferSkill {
     if @recall(KEY_SKILL_DONE) == null {
-      @well()?.addSkill(SKILL_OFFER)
+      wellUnit = @well()
+      if wellUnit != null {
+        for skillId in (if @isRisen() SKILLS_FEED else SKILLS_SHAPE) {
+          wellUnit.addSkill(skillId)
+        }
+      }
     }
   }
 
-  # addSkill adds the skill to the unit type, which other games share: take it away again when the mission ends
+  swapWellSkills {
+    wellUnit = @well()
+    if wellUnit != null {
+      for skillId in SKILLS_SHAPE {
+        wellUnit.removeSkill(skillId)
+      }
+    }
+    @ensureOfferSkill()
+  }
+
+  # addSkill adds the skill to the unit type, which other games share: take them away again when the mission ends
   # (or the Well falls).
   releaseOfferSkill(wellUnit) {
     if @recall(KEY_SKILL_DONE) == null {
       @remember(KEY_SKILL_DONE, "yes")
-      wellUnit?.removeSkill(SKILL_OFFER)
+      if wellUnit != null {
+        for skillId in SKILLS_SHAPE {
+          wellUnit.removeSkill(skillId)
+        }
+        for skillId in SKILLS_FEED {
+          wellUnit.removeSkill(skillId)
+        }
+      }
     }
   }
 
@@ -326,13 +556,20 @@ scenario ShapingOfYon {
   baseHit {
     if @isActive(OBJ_BASE) {
       @updateBaseObjective()
-      if @baseLeft() == 0 {
-        @victory()
-      } else {
+      if @baseLeft() > 0 {
         @kagaaluSays("yonBaseHit")
       }
+      @checkBase()
     } else if @baseLeft() == 0 && @isActive(OBJ_WELL) {
       @kagaaluSays("yonBaseFellEarly")
+    }
+  }
+
+  colossusStands => (@recall(KEY_COLOSSUS) ?? "down") != "down"
+
+  checkBase {
+    if @isActive(OBJ_BASE) && @baseLeft() == 0 && !@colossusStands() {
+      @victory()
     }
   }
 
@@ -364,7 +601,10 @@ scenario ShapingOfYon {
         offered = @offeredBlood()
         progress.addOrUpdateExtra("kagaaluLevel", "kagaaluLevel", "", @unitOf(@human(), "kagaalu")?.level ?? @carriedLevel())
         progress.addOrUpdateExtra("bloodOffered", "bloodOffered", "", offered)
-        progress.addOrUpdateExtra("bloodSurplus", "bloodSurplus", "", Math.max(0, offered - @wellGoal()))
+        for part in PARTS { # chapter 6 meets the Yon that was made here
+          progress.addOrUpdateExtra("yon" + part, "yon" + part, "", @partStep(part))
+        }
+        progress.addOrUpdateExtra("depotsBurned", "depotsBurned", "", @recallNum(KEY_DEPOTS_BURNED))
         progress.addOrUpdateExtra("turns", "turns", "", Game.turn)
       }
       campaign.unlock("BattleOfBragi") # chapter 6
@@ -377,7 +617,7 @@ scenario ShapingOfYon {
       return
     }
     @remember("lost", "yes")
-    for objectiveId in [OBJ_WELL, OBJ_BASE].where(=> @isActive($0)) {
+    for objectiveId in [OBJ_WELL, OBJ_DEPOTS, OBJ_BASE].where(=> @isActive($0)) {
       @fail(objectiveId)
     }
     Game.showMessageToAll(@t(lineKey))
@@ -388,35 +628,104 @@ scenario ShapingOfYon {
 
   # ------------------------------------------------------------------ the outsiders
 
-  waveEvery => if @isHard() WAVE_EVERY_HARD else WAVE_EVERY_NORMAL
-  dropTurns => if @isHard() [6, 10, 14] else [8, 14]
-  turretsPerDrop => 1
+  waveEvery => if @canWake() @lateEvery() else WAVE_EVERY.(if @isHard() "hard" else "normal")
+  lateEvery => WAVE_EVERY_LATE.(if @isHard() "hard" else "normal")
+  dropTurns => if @isHard() [9, 15, 21, 27] else [10, 18, 26]
+  turretsPerDrop(drop) => if @isHard() && drop > 2 2 else 1
+  goldPerBuilding => if @isHard() 2 else 1
 
-  # What the forward base sends with its nth wave (G golem, D devilhorn tank, M MEV).
-  # Normal, every 4 turns: GG, GM, GD, GGM, GD, then GGD. Hard, every 3 turns: a golem more in every wave, and
-  # from the fifth wave a second devilhorn.
-  waveUnits(index) {
-    band = ["steamGolem"]
-    if index == 1 || index == 4 || index >= 6 {
-      band.add("steamGolem")
+  # The ways the waves take, in turn. Nothing comes when it's the turn of a way whose building at the base has burned;
+  # when only its depot has, its wave takes the road.
+  waveRoute(index) => ["Road", "North", "South"].((index - 1) % 3)
+
+  canSend(route) => @buildingStands(if route == "North" KEY_BARRACKS else KEY_FACTORY)
+  wayIsClosed(route) => route != "Road" && @depotBurned(route)
+
+  # A wave that has to go round by the road: without its siege gun, which only goes by the causeway, or else one short.
+  # (Sending nothing made two burned depots the end of two waves in three, and the rest of the mission a stroll.)
+  detour(band) {
+    if "yonSiegeGun" in band {
+      return band.where(=> $0 != "yonSiegeGun")
     }
-    if index == 3 || index >= 5 {
-      band.add("devilhornTank")
+    left = []
+    for i in 1..band.size {
+      left.add(band.(i))
     }
-    if index == 2 || index == 4 {
-      band.add("mev")
+    return left
+  }
+
+  # What comes by a way the nth time (from 0): G golem, D devilhorn tank, M MEV, R rifleman, A assassin, S siege gun.
+  # Road: GG, GGGDM, GGGD, GGGGDM...; ridge: RRRR, RRRRA, RRRRRA...; causeway: SGG, SGGM, SGGDM... From the second time
+  # on, hard sends one more (a golem, or a rifleman).
+  waveUnits(route, round) {
+    late = round >= 1
+    if route == "North" {
+      band = ["rifleman", "rifleman", "rifleman", "rifleman"]
+      if late {
+        band.add("assassin")
+      }
+      if round >= 2 {
+        band.add("rifleman")
+      }
+      if late && @isHard() {
+        band.add("rifleman")
+      }
+      return @withLate(band, "rifleman")
     }
-    if @isHard() {
-      band.add("steamGolem")
-      if index >= 5 {
+    if route == "South" {
+      band = ["yonSiegeGun", "steamGolem", "steamGolem"]
+      if late {
+        band.add("mev")
+      }
+      if round >= 2 {
         band.add("devilhornTank")
       }
+      if late && @isHard() {
+        band.add("steamGolem")
+      }
+      return @withLate(band, "steamGolem")
+    }
+    band = ["steamGolem", "steamGolem"]
+    if late {
+      band.addAll(["steamGolem", "devilhornTank"])
+    }
+    if round >= 3 {
+      band.add("steamGolem")
+    }
+    if round % 2 == 1 {
+      band.add("mev")
+    }
+    if late && @isHard() {
+      band.add("steamGolem")
+    }
+    return @withLate(band, "steamGolem")
+  }
+
+  # What letting Yon sleep on costs: the outsiders use the time too.
+  withLate(band, typeId) {
+    for extra in 0..(Math.max(0, @offeredBlood() - @wakeAt()) // LATE_BLOOD) {
+      band.add(typeId)
     }
     return band
   }
 
+  # The base pays its crews for concussive grenades (a gold each), per building still standing.
+  outsidersEarn {
+    outsiders = @outsidersPlayer()
+    if !@isRisen() && (outsiders.resources?.g ?? 0) < GRENADE_GOLD_CAP {
+      earned = @baseLeft() * @goldPerBuilding()
+      if earned > 0 {
+        outsiders.addResources([g: earned])
+      }
+    }
+  }
+
   sendWave {
-    if @isRisen() || Game.turn < @recallNum(KEY_NEXT_WAVE) {
+    if Game.turn < @recallNum(KEY_NEXT_WAVE) {
+      return
+    }
+    if @isRisen() {
+      @reinforceBase()
       return
     }
     if @unitsIn(KEY_WAVES).count(=> true) >= (if @isHard() MAX_ALIVE_HARD else MAX_ALIVE_NORMAL) {
@@ -426,32 +735,79 @@ scenario ShapingOfYon {
     waves = @recallNum(KEY_WAVE_COUNT) + 1
     @remember(KEY_WAVE_COUNT, waves)
     @remember(KEY_NEXT_WAVE, Game.turn + @waveEvery())
-    if @spawn(@waveUnits(waves)) {
-      @queue(if waves == 1 "firstWave" else "wave")
+    route = @waveRoute(waves)
+    if !@canSend(route) {
+      return
+    }
+    round = (waves - 1) // 3
+    if @wayIsClosed(route) {
+      if @spawn(@detour(@waveUnits(route, round)), "spawnRoad") {
+        @queue("waveDetour")
+      }
+      return
+    }
+    if @spawn(@waveUnits(route, round), "spawn" + route) {
+      @queue(if waves == 1 "firstWave" else if round == 0 "first" + route else "wave" + route)
+    }
+  }
+
+  # With Yon up, nobody marches on the Well any more, but the factory goes on building for the base's guard: the longer
+  # the tribe takes to get there, the more is waiting. (Without it, nothing hurried the player once he had risen.)
+  reinforceBase {
+    if @factory() == null || Game.players.0.state != "active" {
+      return
+    }
+    level = if @isHard() "hard" else "normal"
+    @remember(KEY_NEXT_WAVE, Game.turn + REINFORCE_EVERY.(level))
+    if @unitsIn(KEY_WAVES).count(=> true) < (if @isHard() MAX_ALIVE_HARD else MAX_ALIVE_NORMAL) + 3 && @spawn(REINFORCEMENTS.(level), "spawnRoad") {
+      @queue("reinforced")
     }
   }
 
   # Once Yon has risen, the base calls in what it has left to hold its ground (they gather there with the
-  # machines falling back from the camp: see marchWaves).
+  # machines falling back from the camp). And what the factory was building rolls out of it: a Colossus Tank, which
+  # doesn't wait for Yon (see YonOutsidersAi). If the factory has burned, so has the Colossus.
   lastStand {
-    band = ["devilhornTank", "steamGolem"]
-    if @isHard() {
-      band.add("devilhornTank")
-      band.add("steamGolem")
+    @spawn(@withLate(["devilhornTank", "steamGolem"], "steamGolem"), "spawnRoad")
+    @remember(KEY_NEXT_WAVE, Game.turn + REINFORCE_EVERY.(if @isHard() "hard" else "normal"))
+    home = @factory()
+    if home == null {
+      @lookoutSays("yonNoColossus")
+      return
     }
-    if @spawn(band) {
-      @queue("lastStand")
+    spot = @freeCellToward(home.coordinates, @markerAt("well"))
+    if spot == null {
+      return
     }
+    colossus = spot.summon("yonColossus", @outsidersPlayer())
+    @remember(KEY_COLOSSUS, colossus.id)
+    @reveal(spot.coordinates, 1)
+    Game.animateVisualFx([[type: "ripple", coordinates: spot.coordinates, color: "#D9D9D9"]])
+    Game.refreshState()
+    Game.positionCamera(spot.coordinates)
+    @lookoutSays("yonColossus1")
+    @say("yonColossus", @outsidersPlayer(), "colossusTankTitle", "yonColossus2")
+    yon = @yonUnit()
+    if yon != null {
+      Game.positionCamera(yon.coordinates)
+    }
+    @kagaaluSays("yonColossus3")
   }
 
-  spawn(band) {
+  spawn(band, markerName) {
     outsiders = @outsidersPlayer()
     sent = false
     for typeId in band {
-      spot = @markers("spawn").first(=> $0.content == null) ?? @freeCellNear(@markerAt("spawn"), true)
+      spot = @markers(markerName).first(=> $0.content == null) ?? @freeCellNear(@markerAt(markerName), true)
       if spot != null {
         mech = spot.summon(typeId, outsiders)
         @addToSet(KEY_WAVES, mech.id)
+        if typeId in HUNTERS {
+          @addToSet(KEY_HUNTERS, mech.id)
+        }
+        if typeId == "yonSiegeGun" {
+          @addToSet(KEY_GUNS, mech.id)
+        }
         sent = true
         if typeId == "mev" && @recall(KEY_SEEN_MEV) == null {
           @remember(KEY_SEEN_MEV, "yes")
@@ -463,7 +819,7 @@ scenario ShapingOfYon {
     return sent
   }
 
-  # The airship drops autoturrets at the edge of the camp (until Yon rises).
+  # The airship drops autoturrets at the edge of the camp (until Yon rises), on alternate flanks. They creep in.
   dropTurrets {
     drops = @recallNum(KEY_DROPS)
     turns = @dropTurns()
@@ -472,10 +828,11 @@ scenario ShapingOfYon {
     }
     @remember(KEY_DROPS, drops + 1)
     outsiders = @outsidersPlayer()
-    for i in 0..@turretsPerDrop() {
+    for i in 0..@turretsPerDrop(drops) {
       spot = @markers("drop").first(=> $0.content == null)
       if spot != null {
         turret = spot.summon("autoturret", outsiders)
+        @addToSet(KEY_WAVES, turret.id)
         Game.currentScenario.addRevealedCell(spot.coordinates)
         Game.animateVisualFx([[type: "explosion", coordinates: turret.coordinates]])
       }
@@ -498,47 +855,122 @@ scenario ShapingOfYon {
     }
   }
 
-  # Waves march by the script, not by sight, and keep to open ground (they'd bog down in the jungle): towards the
-  # nearest of the tribe in CHASE_RANGE, otherwise towards the Well. They close in until they stand next to one of
-  # the tribe (MEVs stay a cell further back); their own turn does the fighting, and the guns that could shoot from
-  # two cells away are in the warriors' reach: the fight spills blood for the Well.
-  # Once Yon has risen, the machines fall back to defend their base (and hold there): the last fight is at the base.
-  marchWaves {
-    baseAt = @markerAt("base")
-    for mech in @unitsIn(KEY_WAVES) {
-      at = mech.coordinates
-      if @isRisen() {
-        if Game.grid.elementAt(at).distance(baseAt) > BASE_GUARD_RANGE {
-          @march(mech, baseAt, MARCH_STEPS, 0)
-        }
-      } else {
-        reach = if mech.type.id == "mev" 2 else 1
-        if @nearestPlayerUnit(at, reach) == null {
-          prey = @nearestPlayerUnit(at, CHASE_RANGE)
-          goal = prey?.coordinates ?? @well()?.coordinates ?? @markerAt("well")
-          @march(mech, goal, MARCH_STEPS, reach)
-        }
+  # An MEV has no gun, so the bot leaves it be: it keeps up with the machines by the script, making for the most
+  # damaged one nearby (else the nearest), and keeps a cell clear of the tribe.
+  escortMevs {
+    outsidersId = @outsidersPlayer().id
+    for mev in Game.grid.allUnits.where(=> $0.owner.id == outsidersId && $0.type.id == "mev" && $0.coordinates != null) {
+      here = Game.grid.elementAt(mev.coordinates)
+      mechs = Game.grid.allUnits.where(=> $0.owner.id == outsidersId && $0.coordinates != null && !$0.isBuilding \
+        && $0.type.id != "mev" && here.distance($0.coordinates) <= 10)
+      if mechs.isEmpty {
+        continue
+      }
+      wounded = mechs.where(=> $0.hp < $0.health)
+      ward = if wounded.isEmpty mechs.minBy(=> here.distance($0.coordinates)) else wounded.minBy(=> $0.hp * 100 / $0.health)
+      if here.distance(ward.coordinates) > 1 {
+        @march(mev, ward.coordinates, MEV_STEPS)
       }
     }
   }
 
-  # Up to steps cells, each one closer to goal, over open ground if possible; stops early once a unit of the tribe
-  # is within reach.
-  march(walker, goal, steps, reach) {
+  # The siege guns: hauled along the causeway until the Well is in range, then they shell it, every round, until
+  # someone silences them.
+  workGuns {
+    wellUnit = @well()
+    if @isRisen() || wellUnit == null {
+      return
+    }
+    wellAt = wellUnit.coordinates
+    for gun in @unitsIn(KEY_GUNS) {
+      if Game.grid.elementAt(gun.coordinates).distance(wellAt) > GUN_RANGE {
+        @march(gun, wellAt, GUN_STEPS)
+        continue
+      }
+      Game.animateAttack(gun, wellUnit)
+      Game.animateVisualFx([[type: "explosion", coordinates: wellAt]])
+      Game.logEvent(@t("yonGunLog").format([GUN_DAMAGE]), LogLevels.warn, wellAt)
+      if @recall("gunFired") == null {
+        @remember("gunFired", "yes")
+        @queue("gunFires")
+      }
+      wellUnit.takeDamage(GUN_DAMAGE, gun)
+      if @well() == null {
+        return
+      }
+    }
+  }
+
+  # When Yon rises, the gun crews leave their guns and run.
+  silenceGuns(yon) {
+    guns = @unitsIn(KEY_GUNS)
+    for gun in guns {
+      Game.animateVisualFx([[type: "explosion", coordinates: gun.coordinates]])
+      gun.destroy(yon)
+    }
+    if !guns.isEmpty {
+      Game.logEvent(@t("yonGunsLeft"), LogLevels.positive, null)
+      Game.refreshState()
+    }
+  }
+
+  depotBurned(side) {
+    depotId = @recall(KEY_DEPOT + side)
+    return depotId != null && Game.grid.allUnits.first(=> $0.id == depotId && $0.coordinates != null) == null
+  }
+
+  buildingStands(key) {
+    buildingId = @recall(key)
+    if buildingId == null { # (a game saved before the barracks were remembered)
+      return @baseLeft() > 0
+    }
+    return Game.grid.allUnits.any(=> $0.id == buildingId && $0.coordinates != null)
+  }
+
+  # A depot goes up: whoever stands next to it is burned, the tribe carries off what it can, and that way is closed.
+  depotBurns(depot, side) {
+    @remember(KEY_DEPOTS_BURNED, @recallNum(KEY_DEPOTS_BURNED) + 1)
+    @queue("depot" + side)
+    depotAt = @markerAt("depot" + side)
+    Game.animateVisualFx([[type: "explosion", coordinates: depotAt]])
+    @human().addResources([g: DEPOT_GOLD])
+    for near in Game.grid.ringAround(depotAt, 1) {
+      burned = near.content
+      if burned != null && !burned.isBuilding && burned.hp != null {
+        Game.animateVisualFx([[type: "explosion", coordinates: near.coordinates]])
+        burned.takeDamage(DEPOT_BLAST, depot)
+      }
+    }
+    Game.refreshState()
+  }
+
+  depotNews(event) {
+    @lookoutSays(if event == "depotNorth" "yonDepotNorthBurned" else "yonDepotSouthBurned")
+    Game.showMessage(@t("yonDepotLoot").format([DEPOT_GOLD]))
+    if @isActive(OBJ_DEPOTS) {
+      burned = @recallNum(KEY_DEPOTS_BURNED)
+      Game.currentScenario.updateObjective(OBJ_DEPOTS, if burned >= 2 [description: @depotsDescription(), state: ObjectiveStates.completed] \
+        else [description: @depotsDescription()])
+      Game.refreshState()
+    }
+  }
+
+  # Up to steps cells, each one closer to goal, never next to one of the tribe; stops next to goal.
+  march(walker, goal, steps) {
     origin = walker.coordinates
     if origin == null || goal == null {
       return false
     }
     at = Game.grid.elementAt(origin)
     for i in 0..steps {
-      nextCell = @stepToward(at, goal, true) ?? @stepToward(at, goal, false)
+      if at.distance(goal) <= 1 {
+        break
+      }
+      nextCell = @stepToward(at, goal)
       if nextCell == null {
         break
       }
       at = nextCell
-      if reach > 0 && @nearestPlayerUnit(at.coordinates, reach) != null {
-        break
-      }
     }
     if at.distance(origin) == 0 {
       return false
@@ -547,11 +979,12 @@ scenario ShapingOfYon {
     return true
   }
 
-  stepToward(at, goal, openOnly) {
+  stepToward(at, goal) {
     best = null
     bestDistance = at.distance(goal)
     for cell in Game.grid.ringAround(at.coordinates, 1) {
-      if cell.content == null && !(cell.terrain in WATER) && (!openOnly || cell.terrain in OPEN_GROUND) && cell.distance(goal) < bestDistance {
+      if cell.content == null && cell.terrain in OPEN_GROUND && cell.distance(goal) < bestDistance \
+          && @nearestPlayerUnit(cell.coordinates, 1) == null {
         best = cell
         bestDistance = cell.distance(goal)
       }
@@ -568,7 +1001,8 @@ scenario ShapingOfYon {
   human => Game.players.0
   outsidersPlayer => Game.players.1
   isHard => Game.currentScenario.difficulty == "hard"
-  wellGoal => if @isHard() GOAL_HARD else GOAL_NORMAL
+  wakeAt => if @isHard() WAKE_AT_HARD else WAKE_AT_NORMAL
+  canWake => @offeredBlood() >= @wakeAt()
 
   # Kagaalu's level from the last Sanghoy chapter he was in (chapter 3, else chapter 1).
   carriedLevel {
@@ -596,8 +1030,16 @@ scenario ShapingOfYon {
 
   offeredBlood => @recallNum(KEY_OFFERED)
   isRisen => @recall(KEY_RISEN) == "yes"
-  wellDescription => @t("yonWellDescription").format([@offeredBlood(), @wellGoal()])
-  baseDescription => @t("yonBaseDescription").format([@baseLeft(), Math.max(0, @offeredBlood() - @wellGoal())])
+  wellDescription => @t(if @canWake() "yonWellReady" else "yonWellDescription").format([@offeredBlood(), @wakeAt(), \
+    @recallNum("bloodArms"), @recallNum("bloodHide"), @recallNum("bloodLegs")])
+  updateWellObjective {
+    if @isActive(OBJ_WELL) {
+      Game.currentScenario.updateObjective(OBJ_WELL, [description: @wellDescription()])
+      Game.refreshState()
+    }
+  }
+  depotsDescription => @t("yonDepotsDescription").format([@recallNum(KEY_DEPOTS_BURNED), 2])
+  baseDescription => @t(if @colossusStands() "yonBaseColossusDescription" else "yonBaseDescription").format([@baseLeft()])
   updateBaseObjective {
     if @isActive(OBJ_BASE) {
       Game.currentScenario.updateObjective(OBJ_BASE, [description: @baseDescription()])
@@ -605,6 +1047,13 @@ scenario ShapingOfYon {
     }
   }
   baseLeft => @unitsIn(KEY_BASE).count(=> true)
+  factory {
+    factoryId = @recall(KEY_FACTORY)
+    if factoryId == null {
+      return null
+    }
+    return Game.grid.allUnits.first(=> $0.id == factoryId && $0.coordinates != null)
+  }
 
   say(portrait, owner, titleKey, lineKey) {
     Game.showDialog(portrait, owner?.id, @t(titleKey), @t(lineKey))
@@ -669,7 +1118,7 @@ scenario ShapingOfYon {
     return Game.grid.allUnits.first(=> $0.id == yonId && $0.coordinates != null)
   }
 
-  # A free land cell near center (rings 1 to 3); landOnly: not in the jungle or the swamp either.
+  # A free land cell near center (rings 1 to 3); unless anyTerrain, on open ground only.
   freeCellNear(center, anyTerrain) {
     for radius in 1...3 {
       for candidate in Game.grid.ringAround(center, radius) {

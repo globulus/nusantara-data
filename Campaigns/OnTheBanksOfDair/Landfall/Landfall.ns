@@ -2,12 +2,14 @@
 # the mouth of the Dair, the morning after the tribe fled across the river.
 #
 # Act 1: a settler founds the Colonial Hall on the beach (lose every settler before that and the landing fails).
-# Act 2: the Hall builds a Barracks. Pyracmon's camps start sending warbands at the beach, and the flagship at anchor
-#        lands riflemen every few turns and shells whoever comes near the water.
-# Act 3: destroy the camps (2 on normal, 3 on hard); each one destroyed stops its warbands. Optional: kill the camps'
+# Act 2: the Hall builds a Barracks. Pyracmon's camps start sending warbands at the beach, bigger as time goes on, and
+#        the tribes train more warriors at their camps. The flagship lands riflemen twice (once on hard) and shells
+#        tribesmen near the water every other turn; after that the colony is on its own.
+# Act 3: destroy the camps (2 on normal, 3 on hard), the far ones a march through the jungle; each one destroyed stops
+#        its warbands (the last one keeps sending them until the outsiders close in). Optional: kill the camps'
 #        warchiefs with assassins.
 #
-# Map markers (cell comments): landing, anchorage, camp (one per camp on the map), farCamp (summoned on hard).
+# Map markers (cell comments): landing, anchorage, camp (one per camp on the map), hillCamp (summoned on hard).
 # Everything that must survive a save is kept in objectives or in scenario extras (strings and numbers only).
 # Dialogs only reach the human on their own turn, so anything that happens off-turn is queued (see onStateChange).
 scenario Landfall {
@@ -15,9 +17,12 @@ scenario Landfall {
   FIRST_WAVE_NORMAL = 6 # the warbands come by this turn even if there's no colony yet
   FIRST_WAVE_HARD = 5
   CHASE_RANGE = 3 # a warband goes for the nearest outsider this close, otherwise for the Colonial Hall
-  FLAGSHIP_REACH = 4
-  MAX_REINFORCEMENTS = 5
-  CAMP_HEALTH_NORMAL = 90
+  FLAGSHIP_REACH = 3
+  FIRST_REINFORCEMENT_NORMAL = 5
+  FIRST_REINFORCEMENT_HARD = 7
+  REINFORCE_EVERY = 6
+  CAMP_HEALTH_NORMAL = 120 # of 150: on normal the camps fall a little faster (hard keeps them whole)
+  LAST_CAMP_ALERT = 6 # the last camp stops sending warbands once outsiders are this close
   WATER = ["river", "sea"]
   TRIBE_TYPES = ["sanghoyCamp", "warchief", "warrior", "thrall", "raider"]
 
@@ -28,6 +33,7 @@ scenario Landfall {
 
   # Scenario extras
   KEY_CAMPS = "camps"
+  KEY_CAMP_COUNT = "campCount" # how many camps there were at the start
   KEY_WARCHIEFS = "warchiefs"
   KEY_WARBANDS = "warbands"
   KEY_NEXT_WAVE = "nextWave"
@@ -66,11 +72,12 @@ scenario Landfall {
       }
     }
     if @isHard() {
-      far = @marker("farCamp")
-      if far != null && far.content == null {
-        far.summon("sanghoyCamp", pyracmon)
-        @freeCellNear(far.coordinates).summon("warchief", pyracmon)
-        @freeCellNear(far.coordinates).summon("warrior", pyracmon)
+      hill = @marker("hillCamp")
+      if hill != null && hill.content == null {
+        hill.summon("sanghoyCamp", pyracmon)
+        @freeCellNear(hill.coordinates).summon("warchief", pyracmon)
+        @freeCellNear(hill.coordinates).summon("warrior", pyracmon)
+        @freeCellNear(hill.coordinates).summon("warrior", pyracmon)
       }
     }
     for camp in @tribeUnits("sanghoyCamp") {
@@ -86,6 +93,7 @@ scenario Landfall {
         Game.currentScenario.addRevealedCell(near.coordinates)
       }
     }
+    @remember(KEY_CAMP_COUNT, @unitsIn(KEY_CAMPS).count(=> true))
     index = 0
     for warchief in @tribeUnits("warchief") {
       @addToSet(KEY_WARCHIEFS, warchief.id)
@@ -96,7 +104,7 @@ scenario Landfall {
     @remember(KEY_ASSASSINATED, 0)
     @remember(KEY_WAVES, 0)
     @remember(KEY_REINFORCEMENTS, 0)
-    @remember(KEY_NEXT_REINFORCEMENT, 1 + @reinforceEvery())
+    @remember(KEY_NEXT_REINFORCEMENT, if @isHard() FIRST_REINFORCEMENT_HARD else FIRST_REINFORCEMENT_NORMAL)
     @remember(KEY_NEXT_WAVE, if @isHard() FIRST_WAVE_HARD else FIRST_WAVE_NORMAL)
     Game.refreshState()
   }
@@ -110,7 +118,7 @@ scenario Landfall {
     @captainSays("lfIntro1")
     Game.positionCamera(Game.grid.startingLocations.0)
     @captainSays(if @playedCalamity() "lfIntro2Fled" else "lfIntro2")
-    @navySays("lfIntro3")
+    @navySays(if @isHard() "lfIntro3" else "lfIntro3Normal")
     @captainSays("lfIntro4")
     @startObjective(OBJ_COLONY, "lfColony", "colonialHall", null)
     @say("settler", @human(), "settlerTitle", "lfColonyHint")
@@ -167,6 +175,7 @@ scenario Landfall {
 
   onTurnStart {
     @settleFallenWarchiefs()
+    @tribesEarn()
     @sendWarbands()
     @marchWarbands()
     @flagshipFires()
@@ -354,12 +363,34 @@ scenario Landfall {
 
   # ------------------------------------------------------------------ Pyracmon's tribes
 
-  waveEvery => if @isHard() 3 else 4
-  reinforceEvery => if @isHard() 4 else 3
+  waveEvery => if @isHard() 4 else 5
+  goldPerCamp => if @isHard() 4 else 2
+  maxReinforcements => if @isHard() 1 else 2
   marchSteps => if @isHard() 3 else 2
 
-  # Every few turns a warband leaves one of the camps still standing (they take turns) for the beach: two warriors
-  # on normal, three on hard, and a raider with every third warband.
+  # The camps feed the tribes' war: gold for every camp still standing, which their own turn spends on thralls and
+  # warriors. Every camp that burns makes them poorer. (The camps' own gold skill is banned in this mission.)
+  # Whether any of the human's units stands within `range` of the unit.
+  outsidersNear(unit, range) {
+    if unit == null || unit.coordinates == null {
+      return false
+    }
+    cell = Game.grid.elementAt(unit.coordinates)
+    return @human().ownedUnits.count(=> $0.coordinates != null && cell.distance($0.coordinates) <= range) > 0
+  }
+
+  tribesEarn {
+    camps = @unitsIn(KEY_CAMPS).count(=> true)
+    if camps > 0 {
+      @tribes().addResources([g: camps * @goldPerCamp()])
+    }
+  }
+
+  # Every few turns a warband leaves one of the camps still standing (they take turns) for the beach: on normal three
+  # warriors, four from the fourth wave on; on hard three, one more every third wave up to five. A raider comes with
+  # every second warband. Every camp that burns makes the bands one warrior smaller (two at least). The last camp keeps
+  # sending them until outsiders come within LAST_CAMP_ALERT of it: then it keeps its warriors home (bands summoned
+  # next to an army at its gates only made the siege a grinder).
   sendWarbands {
     nextWave = @recall(KEY_NEXT_WAVE)
     if nextWave == null || Game.turn < nextWave {
@@ -369,11 +400,18 @@ scenario Landfall {
     waves = (@recall(KEY_WAVES) ?? 0) + 1
     @remember(KEY_WAVES, waves)
     @remember(KEY_NEXT_WAVE, Game.turn + @waveEvery())
-    band = ["warrior", "warrior"]
-    if @isHard() {
+    campsLeft = @unitsIn(KEY_CAMPS).count(=> true)
+    if campsLeft == 0 || (campsLeft == 1 && @outsidersNear(@unitsIn(KEY_CAMPS).first(=> true), LAST_CAMP_ALERT)) {
+      return
+    }
+    burned = (@recall(KEY_CAMP_COUNT) ?? campsLeft) - campsLeft
+    warriors = if @isHard() Math.round(Math.min(3 + Math.floor(waves / 3), 5)) else (if waves >= 4 4 else 3) # round: a whole number
+    warriors = Math.max(2, warriors - burned)
+    band = []
+    for i in 0..warriors {
       band.add("warrior")
     }
-    if waves % 3 == 0 {
+    if waves % 2 == 0 {
       band.add("raider")
     }
     sent = false
@@ -411,10 +449,11 @@ scenario Landfall {
 
   # ------------------------------------------------------------------ the navy
 
-  # The flagship at anchor shells the tribesman nearest to death within reach of its guns.
+  # Every other turn the flagship at anchor shells the tribesman nearest to death within reach of its guns: cover for
+  # the beach, not for the colony inland.
   flagshipFires {
     flagship = @unitOf(Game.players.1, "ironclad")
-    if flagship == null || flagship.coordinates == null {
+    if flagship == null || flagship.coordinates == null || Game.turn % 2 == 1 {
       return
     }
     here = Game.grid.elementAt(flagship.coordinates)
@@ -427,28 +466,30 @@ scenario Landfall {
     target = inReach.minBy(=> $0.hp)
     Game.animateAttack(flagship, target)
     Game.animateVisualFx([[type: "explosion", coordinates: target.coordinates]])
-    target.takeDamage(if @isHard() 10 else 15, flagship)
+    target.takeDamage(if @isHard() 8 else 12, flagship)
   }
 
-  # Every few turns the flagship's boats land riflemen on the beach (and, the second time, a settler).
+  # The flagship's boats land what the ship can spare, twice on normal and once on hard: riflemen, and with the last
+  # boats a settler. Everything after that, the colony has to train itself.
   reinforce {
     count = @recall(KEY_REINFORCEMENTS) ?? 0
-    if count >= MAX_REINFORCEMENTS || Game.turn < (@recall(KEY_NEXT_REINFORCEMENT) ?? 99) || @unitsIn(KEY_CAMPS).isEmpty {
+    if count >= @maxReinforcements() || Game.turn < (@recall(KEY_NEXT_REINFORCEMENT) ?? 99) || @unitsIn(KEY_CAMPS).isEmpty {
       return
     }
     count += 1
     @remember(KEY_REINFORCEMENTS, count)
-    @remember(KEY_NEXT_REINFORCEMENT, Game.turn + @reinforceEvery())
+    @remember(KEY_NEXT_REINFORCEMENT, Game.turn + REINFORCE_EVERY)
     player = @human()
     landing = @markerAt("landing")
-    soldiers = if @isHard() 1 else 2
+    isLast = count == @maxReinforcements()
+    soldiers = if isLast 1 else 2
     for i in 0..soldiers {
       spot = @freeCellNear(landing)
       if spot != null {
         spot.summon("rifleman", player)
       }
     }
-    if count == 2 {
+    if isLast {
       spot = @freeCellNear(landing)
       if spot != null {
         spot.summon("settler", player)

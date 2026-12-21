@@ -4,7 +4,7 @@ description: battleOfBragiDescription
 ruleset:
   id: BattleOfBragiRuleset
   inherits: DefaultCampaign
-  timeoutLength: 60 # building takes longer than marching; cutscenes pause it (see the script)
+  timeoutLength: 90 # building takes longer than marching; cutscenes pause it (see the script)
   factionData:
     frenza:
       startingData:
@@ -21,7 +21,7 @@ ruleset:
     sanghoy:
       startingData:
         resources:
-          g: 0
+          g: 0 # Kagaalu's camp is paid by the script while it stands (see tribeEarns)
           u: 0
         cards: { }
         units: [ ]
@@ -31,12 +31,11 @@ ruleset:
     skills:
       - buildFactory
       - buildAirfield
-      - buildMagistratesCourt
+      - colonialHallGenerateGold # Bragi's treasury is paid by the script: more while the outposts stand (see treasury)
       - addMajorUpgrade
       - addMinorUpgrade
       - buildRoad
       - sendTribute # gold must not buy Favor: monuments and territory do
-      - riseToWarchief
       - pillage
       - trainAssassin
       - trainVitarron
@@ -47,6 +46,16 @@ ruleset:
       - shipAirSuperiority
       - shipEradicateThePest
       - shipEmperorsFist # replaced by the mission's dearer bragiShipEmperorsFist (see the script)
+      # Kagaalu's war camp fights with thralls and warriors: no shrines, war councils, new camps or heroes, and its
+      # gold comes from the script (and the mine next to it)
+      - riseToWarchief
+      - trainThrall # its two thralls mine; its gold goes into warriors
+      - sanghoyCampGenerateGold
+      - buildSanghoyCamp
+      - buildWarCouncil
+      - buildTotem
+      - buildRunestoneOfRogash
+      - buildSacrificialWell
 players:
   - name: Player
     color: blue
@@ -56,4 +65,9 @@ players:
     color: purple
     team: 2
     faction: sanghoy
-    ai: PassiveAi
+    ai: PassiveAi # the script walks him
+  - name: Kagaalu's warband
+    color: red
+    team: 2
+    faction: sanghoy
+    ai: HardAi

@@ -350,7 +350,8 @@ effect Trample {
   check(caster, target) => !target.isBuilding
 
   run(caster, target) {
-    destination = getVacantCell(target, 1)
+    # a blow that killed the target leaves nothing to knock back (finding its cell was a script error then)
+    destination = if Game.grid.locate(target) == null null else getVacantCell(target, 1)
     if destination != null {
       target.moveTo(destination.coordinates)
       animateHitOn(target)

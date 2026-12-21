@@ -4,7 +4,7 @@ description: throughTheMireDescription
 ruleset:
   id: ThroughTheMireRuleset
   inherits: DefaultCampaign
-  timeoutLength: 30 # cutscenes pause it (see the script)
+  timeoutLength: 60 # cutscenes pause it (see the script)
   factionData:
     sanghoy:
       startingData:
@@ -42,18 +42,20 @@ players:
     color: red
     team: 1
     faction: sanghoy
+    heroLevelCap: 4 # Kagaalu can't outgrow the campaign
   - name: Pyracmon's tribes
     color: purple
     team: 2
     faction: sanghoy
-    ai: TerritorialAi
+    ai: MireAi # hunts Kagaalu (see ThroughTheMireEffects)
   - name: Outcasts of Moheela
     color: green
     team: 3
     faction: sanghoy
-    ai: TerritorialAi
+    ai: MireAi # guards the Stitcher's causeway
   - name: Captives
     color: yellow
-    team: 2 # on Pyracmon's side until freed, so his guards leave them alone
+    team: 2
+    neutral: true # bystanders until freed: nobody can attack them, neither their guards nor the band
     faction: sanghoy
     ai: PassiveAi

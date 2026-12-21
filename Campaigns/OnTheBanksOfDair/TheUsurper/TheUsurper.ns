@@ -4,28 +4,31 @@
 # Act 1: until the punitive fleet arrives, Vitarron spends what the colonies earn, then raises the banner: his
 #        Insurrection turns every settler into militia and arms a soldier at every Barracks, Factory and Airfield, but
 #        burns the Colonial Halls and their income. If the fleet finds him still the Emperor's Viceroy, he is arrested.
-# Act 2: Denburhin's fleet lands at the ruins of the Landfall colony. Waves of soldiers (and Imperial Juggernauts)
-#        march on the colonies, ironclads patrol the Dair, Denburhin's flagship flies bombing runs at the front and
-#        breaks off to repair offshore when hurt, and the tribes raid both armies. A war chest replaces the Halls'
-#        gold; with no Halls to muster around, new troops march out of the Barracks and Factories that trained them.
+# Act 2: Denburhin's fleet lands at the ruins of the Landfall colony and builds a beachhead (a Colonial Hall and a
+#        Barracks, and a Factory on hard). Its army is a real one (the UsurpImperialAi bot, see TheUsurperEffects): it
+#        trains troops with the Hall's gold, gathers, and marches on the colonies in force. The fleet lands a wave of
+#        soldiers (and Imperial Juggernauts) every few turns, a few waves in all; every beachhead building that burns
+#        makes the waves smaller and the army's training slower. Ironclads patrol the Dair, Denburhin's flagship flies
+#        bombing runs at stragglers and unguarded buildings and breaks off to repair offshore when hurt, and the tribes
+#        raid both armies. A war chest replaces the Halls' gold; with no Halls to muster around, new troops march out
+#        of the Barracks and Factories that trained them.
 # Act 3: destroy the beachhead's Colonial Hall; Denburhin makes his last stand with the fleet's last marines. Bring
 #        him down too and Vitarron is the Usurper. Defeat: Vitarron falls, is arrested, or loses every building.
 #
 # Map markers (cell comments): parade, bragi, riverColony, beachhead, landing, anchorage, skyfleet, riverMouth (2),
-# riverEast (2), camp (2). Everything that must survive a save is kept in objectives or in scenario extras.
+# riverEast (2), camp (3). Everything that must survive a save is kept in objectives or in scenario extras.
 # Dialogs only reach the human on their own turn, so anything that happens off-turn is queued (see onStateChange).
 scenario TheUsurper {
   FLEET_TURN_NORMAL = 8 # the fleet arrives at the start of this turn
   FLEET_TURN_HARD = 7
   DENBURHIN_DEFAULT_LEVEL = 3 # if Air Superiority wasn't won in this campaign
-  CHASE_RANGE = 3 # a marching soldier goes for the nearest enemy this close, otherwise for its goal
-  SORTIE_REACH = 9 # how far Denburhin flies for a bombing run
+  SORTIE_REACH = 16 # how far Denburhin flies for a bombing run
   SORTIE_MIN_HEALTH = 70 # percent of his health he needs to fly a run (before his last stand)
   RETREAT_BELOW = 35 # percent of his health: below it he breaks off and flies back to the fleet (before his last stand)
   FLEET_REPAIR = 10 # health the fleet's crews patch on the flagship each round he's back over the sea
-  MAX_RAIDERS = 8
   FIRST_RAID = 3
   BANK_REACH = 2 # an ironclad fires on tribesmen this close
+  MARCH_ALERT = 5 # the captain warns when the Imperial army comes this close to a colony building
   WATER = ["river", "sea"]
   SEA = ["sea"]
   COLONY_TYPES = ["colonialHall", "barracks", "factory", "settler", "rifleman", "vitarron"]
@@ -51,6 +54,8 @@ scenario TheUsurper {
   KEY_VITARRON = "vitarron"
   KEY_DENBURHIN = "denburhinId"
   KEY_BEACHHEAD = "beachheadId"
+  KEY_BASE = "base" # the beachhead's buildings (the Hall among them), as ",id,id,"
+  KEY_BASE_COUNT = "baseCount" # how many there were when the fleet landed
   KEY_LAST_STAND = "lastStand"
   KEY_PATROL = "patrol"
   KEY_MARCHERS = "marchers"
@@ -62,9 +67,12 @@ scenario TheUsurper {
   KEY_NEXT_RAID = "nextRaid"
   KEY_RAIDERS = "raiders:" # + "usurper" or "empire": who the war band is after
   KEY_RAID_HITS = "raidHits:" # + side: attacks the tribes made on each side (for the record)
+  KEY_MARCH_SEEN = "marchSeen" # "yes" while the Imperial army is near the colonies (the captain warns once per march)
+  KEY_FLEET_SPENT = "fleetSpent" # "yes" once the fleet's last landing is ashore: the army's bot trains no more
   # Queued events, in the order they're told to the human.
-  EVENTS = ["fleetWarning", "arrested", "fleetArrived", "wave", "lastWave", "raidUsurper", "raidEmpire", "firstRaidOnEmpire",
-    "sortie", "denburhinBreaksOff", "campFell", "beachheadFell", "denburhinFell"]
+  EVENTS = ["fleetWarning", "arrested", "fleetArrived", "wave", "lastWave", "imperialMarch", "raidUsurper",
+    "raidEmpire", "firstRaidOnEmpire", "sortie", "denburhinBreaksOff", "campFell", "baseBurned", "beachheadFell",
+    "denburhinFell"]
 
   # ------------------------------------------------------------------ setup
 
@@ -179,6 +187,8 @@ scenario TheUsurper {
       @defeat("usurpColoniesLost")
     } else if unitId == @recall(KEY_BEACHHEAD) {
       @queue("beachheadFell")
+    } else if @inSet(KEY_BASE, unitId) {
+      @queue("baseBurned")
     } else if unitId == @recall(KEY_DENBURHIN) {
       @queue("denburhinFell")
     } else if @inSet(KEY_CAMPS, unitId) {
@@ -210,8 +220,8 @@ scenario TheUsurper {
     @marchOut()
     @marchRaiders()
     @sendRaids()
-    @marchWaves()
     @sendWaves()
+    @watchTheFront()
     @denburhinActs()
     @patrolRiver()
     Game.refreshState()
@@ -230,6 +240,10 @@ scenario TheUsurper {
       Game.showMessage(@t("usurpWave"))
     } else if event == "lastWave" {
       @captainSays("usurpLastWave")
+    } else if event == "imperialMarch" {
+      @captainSays("usurpImperialMarch")
+    } else if event == "baseBurned" {
+      Game.showMessage(@t("usurpBaseBurned"))
     } else if event == "raidUsurper" {
       Game.showMessage(@t("usurpRaidUsurper"))
     } else if event == "raidEmpire" {
@@ -341,31 +355,39 @@ scenario TheUsurper {
     }
     armyPlayer = @army()
     navyPlayer = @navy()
-    # The beachhead, on the ashes of the Landfall colony
+    # The beachhead, on the ashes of the Landfall colony: a Hall and a Barracks (and a Factory on hard). The army's
+    # own bot trains and fights from it; the fleet lands its waves there while the Hall stands.
     beach = @marker("beachhead")
     if beach.content == null {
       hall = beach.summon("colonialHall", armyPlayer)
       @remember(KEY_BEACHHEAD, hall.id)
+      @addToSet(KEY_BASE, hall.id)
     }
-    @freeCellNear(beach.coordinates, WATER)?.summon("barracks", armyPlayer)
-    # The garrison holds the beachhead (the army's own turn does its fighting)
+    for typeId in @baseTypes() {
+      building = @freeCellNear(beach.coordinates, WATER)?.summon(typeId, armyPlayer)
+      if building != null {
+        @addToSet(KEY_BASE, building.id)
+      }
+    }
+    @remember(KEY_BASE_COUNT, @unitsIn(KEY_BASE).count(=> true))
     for typeId in @garrisonTypes() {
       @freeCellNear(beach.coordinates, WATER)?.summon(typeId, armyPlayer)
     }
     for seen in Game.grid.cells.where(=> $0.distance(beach.coordinates) <= 2) {
       Game.currentScenario.addRevealedCell(seen.coordinates)
     }
-    # Skyfleet's flagship
+    # Skyfleet's flagship flies with the fleet (the navy's turn, driven by this script): the army's bot doesn't
+    # command him.
     sky = @marker("skyfleet")
-    flagship = sky.summon("denburhin", armyPlayer)
+    flagship = sky.summon("denburhin", navyPlayer)
     if flagship != null {
       @remember(KEY_DENBURHIN, flagship.id)
       flagship.levelUpTo(@carriedLevel("AirSuperiority", "denburhinLevel", DENBURHIN_DEFAULT_LEVEL))
       flagship.setHealth(flagship.health)
       @undermanned(flagship)
       # His upgrade cards stay unplayed: his level brings his strength, the mission keeps him beatable.
-      for card in armyPlayer.hand.where(=> $0.type.id == "heroUpgrade") {
-        armyPlayer.removeFromHand(card.id)
+      for card in navyPlayer.hand.where(=> $0.type.id == "heroUpgrade") {
+        navyPlayer.removeFromHand(card.id)
       }
     }
     @remember(KEY_NEXT_SORTIE, Game.turn + 1)
@@ -407,17 +429,24 @@ scenario TheUsurper {
     Game.positionCamera(@usurper()?.coordinates ?? @markerAt("parade"))
   }
 
-  garrisonTypes => if @isHard() ["rifleman", "rifleman", "rifleman", "rifleman", "imperialJuggernaut"] \
-    else ["rifleman", "rifleman", "rifleman", "imperialJuggernaut"]
+  baseTypes => if @isHard() ["barracks", "factory"] else ["barracks"]
+  # (An Imperial Juggernaut camping by the Hall is all but unbreakable for a few riflemen: on normal the first one
+  # comes with the third wave.)
+  garrisonTypes => if @isHard() ["rifleman", "rifleman", "rifleman", "imperialJuggernaut"] \
+    else ["rifleman", "rifleman", "rifleman"]
   lastLandingTypes => if @isHard() ["rifleman", "rifleman", "rifleman", "dragoon", "imperialJuggernaut"] \
     else ["rifleman", "rifleman", "imperialJuggernaut"]
   waveEvery => if @isHard() 4 else 5
-  maxWaves => 4
-  maxMarchers => if @isHard() 12 else 9
-  marchSteps => 1
+  maxWaves => if @isHard() 5 else 4
+  maxMarchers => if @isHard() 16 else 12 # landed soldiers still alive: no wave while this many are
+  baseLeft => @unitsIn(KEY_BASE).count(=> true)
+  baseBurned => Math.max(0, @recallNumber(KEY_BASE_COUNT, 0) - @baseLeft())
 
-  # Every few turns while the beachhead stands, the boats land a wave on the beach: a rifleman (two on hard) and a
-  # dragoon, and an Imperial Juggernaut with every third wave.
+  # Every few turns while the beachhead's Hall stands, the boats land a wave on the beach for the army's bot: two
+  # riflemen and a dragoon, and an Imperial Juggernaut with every third wave. Every other beachhead building that
+  # burns lands one rifleman fewer. The army trains more at the beachhead with the Hall's own gold, until the last
+  # wave is ashore (see UsurpImperialAi). The first wave lands with the fleet, and the last one leaves the fleet
+  # without men to spare: the war winds down instead of grinding on.
   sendWaves {
     if @recall(KEY_NEXT_WAVE) == null || Game.turn < @recallNumber(KEY_NEXT_WAVE, 99) || @beachheadHall() == null {
       return
@@ -428,15 +457,21 @@ scenario TheUsurper {
       return
     }
     @landWave()
-    @queue(if @recallNumber(KEY_WAVES, 0) >= @maxWaves() "lastWave" else "wave")
+    if @recallNumber(KEY_WAVES, 0) >= @maxWaves() {
+      @remember(KEY_FLEET_SPENT, "yes") # the army's bot trains no more (see UsurpImperialAi)
+      @queue("lastWave")
+    } else {
+      @queue("wave")
+    }
   }
 
   landWave {
     waves = @recallNumber(KEY_WAVES, 0) + 1
     @remember(KEY_WAVES, waves)
     armyPlayer = @army()
-    band = ["rifleman", "dragoon"]
-    if @isHard() {
+    riflemen = Math.max(1, 2 - @baseBurned())
+    band = ["dragoon"]
+    for i in 0..riflemen {
       band.add("rifleman")
     }
     if waves % 3 == 0 {
@@ -444,7 +479,7 @@ scenario TheUsurper {
     }
     landing = @markerAt("landing")
     for typeId in band {
-      spot = @freeCellNear(landing, WATER)
+      spot = @freeLandNear(landing, 4)
       if spot != null {
         @addToSet(KEY_MARCHERS, spot.summon(typeId, armyPlayer).id)
       }
@@ -452,37 +487,52 @@ scenario TheUsurper {
     Game.refreshState()
   }
 
-  # The waves march by the script, not by sight: towards the nearest of the Usurper's units in CHASE_RANGE, otherwise
-  # towards his nearest building (and Vitarron once there are none). Next to an enemy they stop; the army's own turn
-  # does the fighting.
-  marchWaves {
-    for soldier in @unitsIn(KEY_MARCHERS) {
-      at = soldier.coordinates
-      if at != null && @nearestEnemyOf(at, 1, @army()) == null {
-        prey = @nearestOf(@human(), at, CHASE_RANGE, false)
-        goal = prey?.coordinates ?? @nearestOf(@human(), at, 99, true)?.coordinates ?? @usurper()?.coordinates
-        @trek(soldier, goal, @marchSteps() + (if soldier.type.id == "dragoon" 1 else 0), WATER)
+  # The captain warns when the Imperial army comes near the colonies (once per march: again only after it has been
+  # driven off).
+  watchTheFront {
+    if @recall(KEY_ARRIVED) != "yes" {
+      return
+    }
+    armyId = @army().id
+    playerId = @human().id
+    buildings = Game.grid.allUnits.where(=> $0.owner.id == playerId && $0.coordinates != null && $0.isBuilding)
+    near = 0
+    for soldier in Game.grid.allUnits.where(=> $0.owner.id == armyId && $0.coordinates != null && !$0.isBuilding) {
+      at = Game.grid.elementAt(soldier.coordinates)
+      if buildings.any(=> at.distance($0.coordinates) <= MARCH_ALERT) {
+        near += 1
       }
+    }
+    if near >= 3 && @recall(KEY_MARCH_SEEN) != "yes" {
+      @remember(KEY_MARCH_SEEN, "yes")
+      @queue("imperialMarch")
+    } else if near == 0 && @recall(KEY_MARCH_SEEN) == "yes" {
+      @remember(KEY_MARCH_SEEN, "no")
     }
   }
 
   # ------------------------------------------------------------------ Denburhin
 
-  sortieEvery => 4
+  sortieEvery => if @isHard() 3 else 4
 
-  # While the beachhead stands, Denburhin flies bombing runs at the front every few turns. Once in a fight he stays
-  # in it until he's hurt; then he breaks off (at once, see onAttack) and flies back to the fleet offshore, out of
-  # reach of anything but airships, where the crews patch him up. Once the beachhead falls he has nothing to go back
-  # to: he fights to the end and goes for the Usurper's army.
+  # While the beachhead stands, Denburhin flies bombing runs every few turns: at the Usurper's stragglers, and at
+  # buildings left without a guard. He bombs at the start of the next round (after the human's turn, so a run can be
+  # answered), and stays in the fight, bombing the weakest of the Usurper's units next to him every round, until he's
+  # hurt; then he breaks off (at once, see onAttack) and flies back to the fleet offshore, out of reach of anything
+  # but airships, where the crews patch him up. Once the beachhead falls he has nothing to go back to: he fights to
+  # the end and goes for the Usurper's army.
   denburhinActs {
     flagship = @denburhin()
     if flagship == null || flagship.coordinates == null {
       return
     }
     @undermanned(flagship)
+    prey = @preyNextTo(flagship)
     inContact = @nearestEnemyOf(flagship.coordinates, 1, @army()) != null
     if @recall(KEY_LAST_STAND) == "yes" {
-      if !inContact {
+      if prey != null {
+        @bomb(flagship, prey)
+      } else if !inContact {
         target = @lastStandTarget()
         if target != null {
           @flyToward(flagship, target.coordinates, SORTIE_REACH)
@@ -502,8 +552,32 @@ scenario TheUsurper {
           @queue("sortie")
         }
       }
+    } else if prey != null && @healthPercent(flagship) >= RETREAT_BELOW {
+      @bomb(flagship, prey)
     } else if !inContact || @healthPercent(flagship) < RETREAT_BELOW {
       @flyToward(flagship, home, 99)
+    }
+  }
+
+  # The weakest of the Usurper's units next to the flagship (a building counts at half its health).
+  preyNextTo(flagship) {
+    playerId = @human().id
+    here = Game.grid.elementAt(flagship.coordinates)
+    near = Game.grid.allUnits.where(=> $0.owner.id == playerId && $0.coordinates != null \
+      && here.distance($0.coordinates) == 1)
+    if near.isEmpty {
+      return null
+    }
+    return near.minBy(=> if $0.isBuilding $0.hp // 2 else $0.hp)
+  }
+
+  bomb(flagship, target) {
+    flagship.setActions(1)
+    Game.combat(flagship, target)
+    if flagship.coordinates != null && @recall(KEY_LAST_STAND) != "yes" && @healthPercent(flagship) < RETREAT_BELOW {
+      if @flyToward(flagship, @markerAt("skyfleet"), 99) {
+        @queue("denburhinBreaksOff")
+      }
     }
   }
 
@@ -534,16 +608,29 @@ scenario TheUsurper {
     }
   }
 
-  # The weakest of the Usurper's soldiers within reach, the ones standing alone first.
+  # The weakest of the Usurper's units within reach, the ones standing alone first; a building nobody guards (no
+  # soldier of his within 2) counts at half its health.
   sortieTarget(flagship) {
     playerId = @human().id
     here = Game.grid.elementAt(flagship.coordinates)
-    candidates = Game.grid.allUnits.where(=> $0.owner.id == playerId && $0.coordinates != null && !$0.isBuilding \
+    candidates = Game.grid.allUnits.where(=> $0.owner.id == playerId && $0.coordinates != null \
       && here.distance($0.coordinates) <= SORTIE_REACH && @hasFreeNeighbour($0.coordinates))
-    if candidates.isEmpty {
+    soldiers = candidates.where(=> !$0.isBuilding)
+    unguarded = candidates.where(=> $0.isBuilding && @soldiersNear($0, 2) == 0)
+    options = []
+    options.addAll(soldiers)
+    options.addAll(unguarded)
+    if options.isEmpty {
       return null
     }
-    return candidates.minBy(=> $0.hp + 15 * @friendsNear($0, 2))
+    return options.minBy(=> if $0.isBuilding $0.hp // 2 else $0.hp + 15 * @friendsNear($0, 2))
+  }
+
+  soldiersNear(unit, radius) {
+    ownerId = unit.owner.id
+    here = Game.grid.elementAt(unit.coordinates)
+    return Game.grid.allUnits.count(=> $0.owner.id == ownerId && $0.id != unit.id && $0.coordinates != null \
+      && !$0.isBuilding && here.distance($0.coordinates) <= radius)
   }
 
   # In his last stand he goes for the Usurper's army: whoever stands nearest Vitarron.
@@ -617,7 +704,7 @@ scenario TheUsurper {
     armyPlayer = @army()
     landing = @markerAt("landing")
     for typeId in @lastLandingTypes() {
-      spot = @freeCellNear(landing, WATER)
+      spot = @freeLandNear(landing, 4)
       if spot != null {
         @addToSet(KEY_MARCHERS, spot.summon(typeId, armyPlayer).id)
       }
@@ -681,6 +768,7 @@ scenario TheUsurper {
   # ------------------------------------------------------------------ the tribes
 
   raidEvery => 4
+  maxRaiders => if @isHard() 8 else 6 # war-band warriors out at once
 
   # Every few turns a war band leaves one of the camps still standing (they take turns). Until the fleet lands they all
   # go for the colonies; then every second band goes for the Imperial army instead.
@@ -690,7 +778,7 @@ scenario TheUsurper {
     }
     @remember(KEY_NEXT_RAID, Game.turn + @raidEvery())
     camps = @unitsIn(KEY_CAMPS)
-    if camps.isEmpty || @raidersCount() >= MAX_RAIDERS {
+    if camps.isEmpty || @raidersCount() >= @maxRaiders() {
       return
     }
     raids = @recallNumber(KEY_RAIDS, 0) + 1
@@ -924,7 +1012,7 @@ scenario TheUsurper {
   }
   captainSays(lineKey) => @say("rifleman", @human(), "lfSpeakerCaptain", lineKey)
   resolveSays(lineKey) => @say("ironclad", @navy(), "lfSpeakerNavy", lineKey)
-  denburhinSays(lineKey) => @say("denburhin", @army(), "denburhinTitle", lineKey)
+  denburhinSays(lineKey) => @say("denburhin", @army(), "usurpSpeakerCaptain", lineKey)
   vitarronSays(lineKey) => @say("vitarron", @human(), "vitarronTitle", lineKey)
   usurperSays(lineKey) => @say("vitarron", @human(), "vitarronTheUsurperTitle", lineKey)
 
@@ -990,6 +1078,22 @@ scenario TheUsurper {
     for radius in 1...3 {
       for candidate in Game.grid.ringAround(center, radius) {
         if candidate.content == null && !(candidate.terrain in blocked) {
+          return candidate
+        }
+      }
+    }
+    return null
+  }
+
+  # A free land cell at most maxRadius from center (the center itself first).
+  freeLandNear(center, maxRadius) {
+    middle = Game.grid.elementAt(center)
+    if middle.content == null && !(middle.terrain in WATER) {
+      return middle
+    }
+    for radius in 1...maxRadius {
+      for candidate in Game.grid.ringAround(center, radius) {
+        if candidate.content == null && !(candidate.terrain in WATER) {
           return candidate
         }
       }

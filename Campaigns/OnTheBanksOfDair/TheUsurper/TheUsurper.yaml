@@ -4,7 +4,7 @@ description: theUsurperDescription
 ruleset:
   id: TheUsurperRuleset
   inherits: DefaultCampaign
-  timeoutLength: 60 # building takes longer than marching; cutscenes pause it (see the script)
+  timeoutLength: 100 # building takes longer than marching; cutscenes pause it (see the script)
   factionData:
     frenza:
       startingData:
@@ -35,7 +35,8 @@ ruleset:
       - buildRoad
       - riseToWarchief
       - pillage
-      - mountToDragoon # the Imperial garrison would mount every rifleman it lands; waves bring their own dragoons
+      - mountToDragoon # the Imperial army would mount every rifleman it lands; waves bring their own dragoons
+      - foundColony # nobody founds new colonies: the Imperial army came to take the old ones back
 players:
   - name: Player
     color: blue
@@ -45,7 +46,7 @@ players:
     color: orange
     team: 2
     faction: frenza
-    ai: TerritorialAi
+    ai: UsurpImperialAi # a Hard bot (Normal-like on normal) that marches on the colonies, see Effects/TheUsurperEffects.ns
   - name: Imperial Navy
     color: yellow
     team: 2

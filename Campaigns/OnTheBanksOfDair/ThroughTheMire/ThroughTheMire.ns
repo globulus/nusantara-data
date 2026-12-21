@@ -1,38 +1,52 @@
 # On the Banks of Dair, mission 3: Through the Mire. Kagaalu leads a small band from the tribe's hiding place in Moheela
 # swamp, north of the mouth of the Dair, to an abandoned camp whose Sacrificial Well can keep the tribe alive.
 #
-# The march: two ways north to the only dry crossing of the black mere. The causeway in the west is dry but long, and
-# Uzhaal the Stitcher holds it with his amalgams (they live only by his rites: kill him and they rot). The bog in the
-# middle is short but slow, and its beasts bite. At the crossing a shaper keeps a corral: kill him and his beasts
-# follow Rogash's favourite. Optional: free the captives at Pyracmon's slave post east of the bog. Pyracmon's men
-# ambush the band on the way: from the south bank (unless Landfall's assassins killed the clans' warchiefs), on the
-# jungle ridge north of the mere, and from the post if its captives are freed.
+# The march: three ways north to the only dry crossing of the black mere, about the same in movement points. The
+# causeway in the west is dry but long, and Uzhaal the Stitcher holds it with his amalgams (they live only by his rites:
+# kill him and they rot). The bog in the middle is short but slow, its beasts bite, and it's close to Pyracmon's slave
+# post in the east. A firm track runs to the post and on along the shore of the mere. At the crossing a shaper keeps a
+# corral: kill him and his beasts follow Rogash's favourite.
+# Pyracmon wants Kagaalu dead. His men (the MireAi bot, see ThroughTheMireEffects: they always know where Kagaalu is,
+# and go for him first) come from the south bank behind the band (unless Landfall's assassins killed the clans'
+# warchiefs); in hunting parties from the slave post every six turns while it stands, Kagaalu is within reach of it (not
+# out on the Stitcher's causeway) and south of the mere; out of the post's huts when the band reaches its gates; back to
+# the post if its captives are freed; and last from the jungle ridge north of the mere, as Kagaalu steps onto the
+# crossing. Optional: burn the slave post: its hunting parties stop, and its captives join the band.
+# Normal and hard: hard has no Swamp Remedies (nobody's wounds close), a bot that focuses its attacks, three south-bank
+# clansmen instead of two, a third amalgam, a fourth post guard, bigger final parties, a full-health shaper, one beast
+# more in the bog and in the camp, and its hunting parties start later and carry no shadespears.
 # The end: drive the beasts from the camp and bring Kagaalu to the Well. It answers him (it becomes the player's), and
 # one of the band is given to it with its own Sacrifice of Blood; then the camp is the tribe's. (If nobody of the band is
 # left, Kagaalu gives his own blood.) Lost if Kagaalu dies, or if the Well is destroyed.
 #
-# Map markers (cell comments): refuge, southBank, fork, lair, bogBeast, corral, corralGuard, slavePost,
-# postGuard, captive, pursuit, ridge, ridgeAmbush, well, roost. Everything that must survive a save is kept in
-# objectives or in scenario extras. Dialogs only reach the human on their own turn: anything that happens off-turn is
-# queued (see onStateChange).
+# Map markers (cell comments): refuge, southBank, fork, lair, lairGuard, bogBeast, corral, slavePost, postGuard,
+# warband, captive, pursuit, ridge, ridgeAmbush, well, roost. Everything that must survive a save is kept in objectives
+# or in scenario extras. Dialogs only reach the human on their own turn: anything that happens off-turn is queued (see
+# onStateChange).
 scenario ThroughTheMire {
   MAX_WARRIORS = 5
-  DEFAULT_SURVIVORS = 2 # Calamity on the Horizon's survivors, if it wasn't played
+  MIN_WARRIORS = 3 # however few made it across the Dair, the tribe gives Kagaalu three spears
+  # If Calamity on the Horizon wasn't played: what a typical win of it leaves (the march is no stroll any more)
+  DEFAULT_SURVIVORS = 4
+  DEFAULT_KAGAALU_LEVEL = 2
   SIGHT_RANGE = 3 # a unit of the band this close to a place has seen it
   CAMP_RANGE = 3 # Kagaalu this close to the Well has reached the camp
-  ROOST_RADIUS = 3 # beasts this close to the Well roost in the camp (as in ThroughTheMireEffects)
+  ROOST_RADIUS = 3 # beasts this close to the Well roost in the camp
   CORRAL_RADIUS = 2
   POST_RADIUS = 3
+  POST_BUSY_RANGE = 4 # no hunting party leaves the post while the band is this close to it: its men defend it
+  HUNTING_RANGE = 13 # nor while Kagaalu is further from it than this: out on the Stitcher's causeway
+  HUNTING_PARTIES = 4 # at most, and only while the band is south of the mere
   SOUTH_BANK_TURN = 4 # the south-bank clans cross by this turn even if the band dawdles
-  HUNT_KAGAALU_RANGE = 5 # on hard, Pyracmon's men go for Kagaalu when he's this close
   SHAPER_HEALTH_NORMAL = 25
-  AMALGAM_HEALTH_NORMAL = 55 # half-rotten already; his rites keep them at this, no more
+  AMALGAM_HEALTH_NORMAL = 55 # half-rotten already; his rites keep them from getting worse (see MireRites)
   AMALGAM_HEALTH_HARD = 70
-  BEAST_AGGRESSION_NORMAL = 0.4 # chance a beast attacks someone in reach each round
-  BEAST_AGGRESSION_HARD = 0.7
-  CORRAL_AGGRESSION_NORMAL = 0.6 # the shaper's beasts guard their pen more fiercely
-  CORRAL_AGGRESSION_HARD = 0.7
-  AMALGAM_DECAY = 10 # an amalgam's regeneration is -10; the Stitcher's rites make it up while he lives
+  AMALGAM_FALL = 0.5 # share of its health an amalgam has left when the Stitcher dies; the rest rots in two or three rounds
+  POST_HEALTH_NORMAL = 120
+  BEAST_AGGRESSION_NORMAL = 0.6 # chance a beast attacks someone in reach each round
+  BEAST_AGGRESSION_HARD = 0.6 # (as on normal: hard has one beast more in the bog and one in the camp)
+  CORRAL_AGGRESSION_NORMAL = 0.7 # the shaper's beasts guard their pen more fiercely
+  CORRAL_AGGRESSION_HARD = 0.8
   DEEP_WATER = ["sea", "ocean"]
   CORRAL_TYPES = ["shaper", "chironite", "kavouros"]
   GUARD_TYPES = ["warchief", "warrior", "raider", "shadespear"]
@@ -48,16 +62,20 @@ scenario ThroughTheMire {
   KEY_AMALGAMS = "amalgams"
   KEY_SHAPER = "shaper"
   KEY_CORRAL = "corralBeasts"
-  KEY_GUARDS = "guards"
+  KEY_POST = "post" # the slave post's camp
+  KEY_POST_STANDING = "postStanding" # yes/no (read by MireAi: the guards hold the post while it stands)
+  KEY_GUARDS = "guards" # (read by MireAi)
   KEY_CAPTIVES = "captives"
   KEY_FREED = "freed"
   KEY_ROOST = "roost"
   KEY_HUNTERS = "hunters"
+  KEY_WAVES = "waves"
+  KEY_NEXT_WAVE = "nextWave"
   KEY_FIRED = "fired" # ambushes and sightings already played, as ",southBank,lair,..."
   KEY_QUIET_SOUTH = "quietSouth" # Landfall's assassins left the south-bank clans without warchiefs
   KEY_PENDING = "pending" # events waiting for the human's turn, as ",event,event,"
   # Queued events, in the order they're told to the human.
-  EVENTS = ["southBank", "southBankQuiet", "ormuFell", "stitcherFell", "shaperFell", "guardFell", "freed", "pursuit", "roostCleared", "alone"]
+  EVENTS = ["southBank", "southBankQuiet", "huntingParty", "ormuFell", "stitcherFell", "shaperFell", "postFell", "freed", "pursuit", "roostCleared", "alone"]
 
   # ------------------------------------------------------------------ setup
 
@@ -80,7 +98,7 @@ scenario ThroughTheMire {
 
     if @isHard() {
       @summonAt("bogBeast", "ironBoar", null)
-      @summonAt("corralGuard", "chironite", null)
+      @summonAt("lairGuard", "amalgam", null)
       @summonAt("postGuard", "warrior", null)
       @summonAt("roost", "ironBoar", null) # (not a beast with a big bounty: its prize could be cards the band can't play)
     }
@@ -91,6 +109,12 @@ scenario ThroughTheMire {
       if cell.comment == "captive" {
         unit.setOwner(captivesPlayer)
         @addToSet(KEY_CAPTIVES, unit.id)
+      } else if typeId == "sanghoyCamp" {
+        unit.setOwner(pyracmon)
+        @addToSet(KEY_POST, unit.id)
+        if !@isHard() {
+          unit.setHealth(POST_HEALTH_NORMAL)
+        }
       } else if typeId in GUARD_TYPES && post.distance(unit.coordinates) <= POST_RADIUS {
         unit.setOwner(pyracmon)
         @addToSet(KEY_GUARDS, unit.id)
@@ -132,20 +156,26 @@ scenario ThroughTheMire {
     }
     player.addEffect("MireMarch")
     if !@isHard() {
-      player.addEffect("RogashsBlessing") # normal: Kagaalu and Ormu heal between fights
-      player.addEffect("MireRemedies") # and so does the rest of the band, more slowly
+      player.addEffect("MireRemedies") # normal: the band's wounds close slowly between fights
     }
     pyracmon.addEffect("TribalSenses")
     pyracmon.addEffect("TribalPaths")
+    pyracmon.addEffect("MireStalkers")
     outcastsPlayer.addEffect("TribalSenses")
+    outcastsPlayer.addEffect("MireRites")
 
     # Kagaalu saw the camp in his visions; the rest of the swamp is unknown.
     Game.currentScenario.addRevealedCell(wellAt.coordinates)
     for near in Game.grid.ringAround(wellAt.coordinates, 1) {
       Game.currentScenario.addRevealedCell(near.coordinates)
     }
+    # Everyone knows where the slave post's smoke rises.
+    Game.currentScenario.addRevealedCell(post.coordinates)
     @remember(KEY_STAGE, "march")
     @remember(KEY_FREED, 0)
+    @remember(KEY_WAVES, 0)
+    @remember(KEY_NEXT_WAVE, if @isHard() 8 else 6) # (on hard, well after the south-bank clans: they come three strong)
+    @remember(KEY_POST_STANDING, "yes")
     @remember(KEY_QUIET_SOUTH, if @priorAssassinations() >= 2 "yes" else "no")
     Game.refreshState()
   }
@@ -174,8 +204,11 @@ scenario ThroughTheMire {
     Game.positionCamera(leader.coordinates)
     @ormuSays("mireIntro5")
     @kagaaluSays("mireIntro6")
+    Game.positionCamera(@markerAt("slavePost"))
     @ormuSays("mireIntro7")
-    @startObjective(OBJ_CAPTIVES, "mireCaptives", "thrall", @captivesDescription())
+    @kagaaluSays("mireIntro8")
+    @startObjective(OBJ_CAPTIVES, "mireCaptives", "thrall", null)
+    Game.positionCamera(leader.coordinates)
     Game.showMessage(@t("mireHintSwamp"))
     @resumeTimer()
   }
@@ -189,7 +222,7 @@ scenario ThroughTheMire {
       if !@fired("southBank") && at.2 >= @markerAt("fork").2 {
         @southBankAmbush()
       }
-      if !@fired("ridge") && at.2 >= @markerAt("ridge").2 - 1 {
+      if !@fired("ridge") && at.2 >= @markerAt("ridge").2 - 1 && unit.type.id == "kagaalu" { # (they wait for him)
         @ridgeAmbush()
       }
       if unit.type.id == "kagaalu" {
@@ -225,15 +258,12 @@ scenario ThroughTheMire {
     } else if typeId == "sacrificialWell" {
       @defeat("mireWellBroken") # broken before it woke: the tribe has nothing to come to
     } else if @inSet(KEY_STITCHER, unit.id) {
+      @amalgamsFall()
       @queue("stitcherFell")
     } else if @inSet(KEY_SHAPER, unit.id) {
       @shaperFell()
-    } else if @inSet(KEY_GUARDS, unit.id) {
-      if @unitsIn(KEY_GUARDS).count(=> $0.id != unit.id) == 0 {
-        @freeCaptives()
-      } else {
-        @queue("guardFell")
-      }
+    } else if @inSet(KEY_POST, unit.id) {
+      @postFell()
     } else if @inSet(KEY_ROOST, unit.id) {
       if @unitsIn(KEY_ROOST).count(=> $0.id != unit.id) == 0 && @recall(KEY_STAGE) == "clear" {
         @remember(KEY_STAGE, "wake")
@@ -263,8 +293,7 @@ scenario ThroughTheMire {
     if !@fired("southBank") && Game.turn >= SOUTH_BANK_TURN {
       @southBankAmbush()
     }
-    @tendAmalgams()
-    @marchHunters()
+    @sendHuntingParty()
     @beastsBite()
   }
 
@@ -276,14 +305,17 @@ scenario ThroughTheMire {
     } else if event == "southBankQuiet" {
       @ormuOrKagaaluSays("mireSouthBankQuiet1")
       @kagaaluSays("mireSouthBankQuiet2")
+    } else if event == "huntingParty" {
+      @huntingPartyDialog()
     } else if event == "ormuFell" {
       @kagaaluSays("mireOrmuFell")
     } else if event == "stitcherFell" {
       @kagaaluSays("mireStitcherFell")
     } else if event == "shaperFell" {
       @shaperFellDialog()
-    } else if event == "guardFell" {
-      @updateCaptives()
+    } else if event == "postFell" {
+      Game.positionCamera(@markerAt("slavePost"))
+      @ormuOrKagaaluSays("mirePostFell")
     } else if event == "freed" {
       @freedDialog()
     } else if event == "pursuit" {
@@ -302,7 +334,7 @@ scenario ThroughTheMire {
   # ------------------------------------------------------------------ places along the way
 
   noticePlaces(at) {
-    if !@fired("lair") && @distance(at, @markerAt("lair")) <= SIGHT_RANGE {
+    if !@fired("lair") && @distance(at, @markerAt("lair")) <= SIGHT_RANGE + 1 {
       @fire("lair")
       @meetTheStitcher()
     }
@@ -310,7 +342,7 @@ scenario ThroughTheMire {
       @fire("corral")
       @findTheCorral()
     }
-    if !@fired("post") && @distance(at, @markerAt("slavePost")) <= SIGHT_RANGE {
+    if !@fired("post") && @distance(at, @markerAt("slavePost")) <= SIGHT_RANGE + 1 {
       @fire("post")
       @findThePost()
     }
@@ -331,18 +363,16 @@ scenario ThroughTheMire {
     @resumeTimer()
   }
 
-  # The amalgams come apart without the Stitcher: their regeneration is -10, and his rites make it up while he lives
-  # (up to what they started with: their wounds stay).
-  tendAmalgams {
-    if @unitsIn(KEY_STITCHER).isEmpty {
+  # The Stitcher is dead and his amalgams fall apart, for all to see: half of what they have left goes at once, and
+  # MireRites turns into MireRotModifier, which takes the rest within a few rounds.
+  amalgamsFall {
+    falling = @unitsIn(KEY_AMALGAMS)
+    if falling.isEmpty {
       return
     }
-    cap = if @isHard() AMALGAM_HEALTH_HARD else AMALGAM_HEALTH_NORMAL
-    for amalgam in @unitsIn(KEY_AMALGAMS) {
-      gap = cap - amalgam.hp
-      if gap > 0 {
-        amalgam.restoreHealth(if gap < AMALGAM_DECAY gap else AMALGAM_DECAY)
-      }
+    Game.animateVisualFx(falling.map(=> [type: "blood", coordinates: $0.coordinates]))
+    for amalgam in falling {
+      amalgam.setHealth(Math.max(1, Math.round(amalgam.hp * AMALGAM_FALL)))
     }
   }
 
@@ -386,15 +416,30 @@ scenario ThroughTheMire {
     }
   }
 
+  # The band at the slave post's gates: the hunting party gathering there turns out to defend it.
   findThePost {
     @pauseTimer()
     Game.positionCamera(@markerAt("slavePost"))
     @say("thrall", @captiveHolder(), "mireSpeakerCaptive", "mirePost1")
     @kagaaluSays("mirePost2")
+    if @recall(KEY_POST_STANDING) == "yes" && @num(KEY_WAVES) < @maxHuntingParties() {
+      @remember(KEY_WAVES, @num(KEY_WAVES) + 1)
+      @remember(KEY_NEXT_WAVE, Math.max(@num(KEY_NEXT_WAVE), Game.turn + @huntingPartyEvery()))
+      @spawnHunters("warband", @huntingParty(@num(KEY_WAVES)))
+      Game.refreshState()
+      @ormuOrKagaaluSays("mirePostAlarm")
+    }
     @resumeTimer()
   }
 
-  # The last guard of the slave post is dead: the captives join the band, and the post's hunters come back for them.
+  # The slave post burns: its hunting parties stop, its guards are on their own, the captives join the band, and the
+  # post's hunters come back for them.
+  postFell {
+    @remember(KEY_POST_STANDING, "no")
+    @queue("postFell")
+    @freeCaptives()
+  }
+
   freeCaptives {
     player = @human()
     freed = 0
@@ -410,7 +455,7 @@ scenario ThroughTheMire {
         @fail(OBJ_CAPTIVES)
       }
     }
-    @spawnHunters("pursuit", if @isHard() ["warrior", "warrior", "warrior", "raider"] else ["warrior", "warrior"])
+    @spawnHunters("pursuit", ["warrior", "warrior", "warrior", "raider"]) # (on hard too: the post's guards are a fourth stronger there)
     Game.refreshState()
     @queue("freed")
     @queue("pursuit")
@@ -425,16 +470,7 @@ scenario ThroughTheMire {
     @kagaaluSays("mireFreed2")
   }
 
-  updateCaptives {
-    if @isActive(OBJ_CAPTIVES) {
-      Game.currentScenario.updateObjective(OBJ_CAPTIVES, [description: @captivesDescription()])
-      Game.refreshState()
-    }
-  }
-
-  captivesDescription => @t("mireCaptivesDescription").format([@unitsIn(KEY_GUARDS).count(=> true)])
-
-  # ------------------------------------------------------------------ Pyracmon's ambushes
+  # ------------------------------------------------------------------ Pyracmon's men
 
   # The south-bank clans wade across the Dair behind the band, unless Landfall's assassins left them without warchiefs.
   southBankAmbush {
@@ -460,7 +496,8 @@ scenario ThroughTheMire {
   ridgeAmbush {
     @fire("ridge")
     @pauseTimer()
-    @spawnHunters("ridgeAmbush", if @isHard() ["warrior", "warrior", "warrior", "raider", "shadespear"] else ["warrior", "warrior", "raider"])
+    # (the last fight of the march, and the band has the shaper's beasts by now: Pyracmon's biggest party)
+    @spawnHunters("ridgeAmbush", if @isHard() ["warrior", "warrior", "warrior", "warrior", "warrior", "raider", "shadespear"] else ["warrior", "warrior", "warrior", "raider", "shadespear"])
     Game.refreshState()
     Game.positionCamera(@markerAt("ridge"))
     @ormuOrKagaaluSays("mireRidge1")
@@ -468,7 +505,61 @@ scenario ThroughTheMire {
     @resumeTimer()
   }
 
-  # Pyracmon's men come out of the reeds near the marker(s) and hunt the band from then on.
+  # While the slave post stands and Kagaalu is still south of the mere, a hunting party leaves it every six turns (four
+  # at most; the first on turn 6, on hard 8): two warriors and a shadespear (his spear reaches over the band's shields),
+  # then three warriors and a raider, three warriors and a shadespear, and last all of them. On hard there are no
+  # shadespears (nobody's wounds close there, and their spears over the shields wore down any band), and the last
+  # party has a fourth warrior. Not while the band is at the post's gates (then its men stay and defend it), nor while
+  # Kagaalu is out on the Stitcher's causeway in the west: even Pyracmon's men keep off it.
+  sendHuntingParty {
+    if @recall(KEY_POST_STANDING) != "yes" || @fired("ridge") || Game.turn < @num(KEY_NEXT_WAVE) || @num(KEY_WAVES) >= @maxHuntingParties() {
+      return
+    }
+    post = @markerAt("slavePost")
+    leader = @kagaaluUnit()
+    if @nearestBandUnit(post, POST_BUSY_RANGE) != null || leader == null || @distance(leader.coordinates, post) > HUNTING_RANGE {
+      return # (the party leaves as soon as the band is gone, or Kagaalu is back in reach)
+    }
+    waves = @num(KEY_WAVES) + 1
+    @remember(KEY_WAVES, waves)
+    @remember(KEY_NEXT_WAVE, Game.turn + @huntingPartyEvery())
+    @spawnHunters("warband", @huntingParty(waves))
+    Game.refreshState()
+    @queue("huntingParty")
+  }
+
+  maxHuntingParties => HUNTING_PARTIES
+  huntingPartyEvery => 6
+
+  huntingParty(waves) {
+    warriors = if waves >= 2 3 else 2
+    if @isHard() && waves >= 4 {
+      warriors += 1
+    }
+    party = []
+    for i in 0..warriors {
+      party.add("warrior")
+    }
+    if waves % 2 == 0 {
+      party.add("raider")
+    }
+    if (waves % 2 == 1 || waves >= 4) && !@isHard() {
+      party.add("shadespear")
+    }
+    return party
+  }
+
+  huntingPartyDialog {
+    Game.positionCamera(@markerAt("slavePost"))
+    if @num(KEY_WAVES) <= 1 {
+      @ormuOrKagaaluSays("mireHuntingParty1")
+      @kagaaluSays("mireHuntingParty2")
+    } else {
+      Game.showMessage(@t("mireHuntingParty"))
+    }
+  }
+
+  # Pyracmon's men come out of the reeds near the marker(s). From then on the tribes' bot (MireAi) hunts Kagaalu with them.
   spawnHunters(markerName, typeIds) {
     pyracmon = @tribesPlayer()
     spots = @markers(markerName)
@@ -480,26 +571,6 @@ scenario ThroughTheMire {
         @addToSet(KEY_HUNTERS, spot.summon(typeId, pyracmon).id)
       }
       index += 1
-    }
-  }
-
-  # Hunters march by the script, not by sight: towards the nearest of the band (on hard, Kagaalu when he's close), as
-  # far as a walker of the band would go in a turn and a bit more: they know the bog. Next to one of the band they stop,
-  # and the tribes' own turn does the fighting.
-  marchHunters {
-    budget = if @isHard() 10 else 8
-    for hunter in @unitsIn(KEY_HUNTERS) {
-      at = hunter.coordinates
-      if @nearestBandUnit(at, 1) == null {
-        prey = @nearestBandUnit(at, 99)
-        leader = @kagaaluUnit()
-        if @isHard() && leader != null && @distance(at, leader.coordinates) <= HUNT_KAGAALU_RANGE {
-          prey = leader
-        }
-        if prey != null {
-          @stalk(hunter, prey.coordinates, budget)
-        }
-      }
     }
   }
 
@@ -690,7 +761,7 @@ scenario ThroughTheMire {
   # ------------------------------------------------------------------ carry-over
 
   # (progress values may come back from the campaign file as strings or other number types: round them to integers)
-  priorKagaaluLevel => Math.round(Game.campaign?.progressFor("CalamityOnTheHorizon")?.getExtraValue("kagaaluLevel") ?? 1)
+  priorKagaaluLevel => Math.round(Game.campaign?.progressFor("CalamityOnTheHorizon")?.getExtraValue("kagaaluLevel") ?? DEFAULT_KAGAALU_LEVEL)
 
   # Calamity on the Horizon's survivors (everyone who made it across, Kagaalu and Ormu included) come as warriors.
   startingWarriors {
@@ -698,8 +769,8 @@ scenario ThroughTheMire {
     if survivors > MAX_WARRIORS {
       return MAX_WARRIORS
     }
-    if survivors < 1 {
-      return 1
+    if survivors < MIN_WARRIORS {
+      return MIN_WARRIORS
     }
     return survivors
   }
@@ -818,54 +889,5 @@ scenario ThroughTheMire {
       }
     }
     return best
-  }
-
-  # What a step onto this cell costs a walker.
-  stepCost(cell) {
-    terrainId = cell.terrain
-    if terrainId in DEEP_WATER {
-      return 1000
-    }
-    if terrainId in ["grass", "beach", "road"] {
-      return 2
-    }
-    if terrainId in ["forest", "river"] {
-      return 3
-    }
-    return 4
-  }
-
-  # Cell by cell towards goal, each step closer to it, while the budget lasts.
-  stalk(walker, goal, budget) {
-    origin = walker.coordinates
-    if origin == null || goal == null {
-      return false
-    }
-    at = Game.grid.elementAt(origin)
-    left = budget
-    for i in 0..6 {
-      nextCell = null
-      nextDistance = at.distance(goal)
-      nextCost = 1000
-      for land in Game.grid.ringAround(at.coordinates, 1) {
-        landDistance = land.distance(goal)
-        landCost = @stepCost(land)
-        if land.content == null && landCost <= left && (landDistance < nextDistance || (landDistance == nextDistance && nextCell != null && landCost < nextCost)) {
-          nextCell = land
-          nextDistance = landDistance
-          nextCost = landCost
-        }
-      }
-      if nextCell == null {
-        break
-      }
-      at = nextCell
-      left -= nextCost
-    }
-    if at.distance(origin) == 0 {
-      return false
-    }
-    Server.move(origin, at.coordinates, 0)
-    return true
   }
 }

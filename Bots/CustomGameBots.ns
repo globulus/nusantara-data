@@ -97,6 +97,9 @@ MAX_ATTACKERS_TO_ANALYZE = 10
 MAX_MOVERS_TO_ANALYZE = 6
 WOUNDED_RATIO = 0.35 # below this share of health, units in danger pull back
 HOME_RADIUS = 3 # the army gathers within this many cells of its base
+# Above every other action, so the banner (or a unit in its way) moves before the turn's action points go elsewhere:
+# the units next to it used to have spent theirs by the time it found itself boxed in.
+BANNER_MOVE_SCORE = 1.5
 
 # Naming note: inside a bot class, an identifier that matches one of its methods means `this.method`,
 # even for local variables. So locals here never reuse method names (attack, advance, retreat...).
@@ -143,9 +146,12 @@ ai MeleeAi is ValueAi {
     playableCards = player.hand.where(=> $0.downtime == 0)
     playableUnits = playableCards.where( => $0.type.type == "unit")
     visibleCells = Game.grid.visibleCells(player)
+    # (one pass for the cells with anything on them, and everything below looks through those: this runs before every
+    # single action, and on a big map going through all the cells each time made up most of a bot's turn)
+    occupiedCells = visibleCells.where(=> $0.content != null)
     influencedCells = visibleCells.where(=> $0.influencer == player.id)
     emptyInfluencedCells = influencedCells.where(=> $0.content == null)
-    knownGoldSources = visibleCells.where(fn (cell) => cell.content?.extras?.first(=> $0.id == "mineableGold")?.value ?? 0 > 0)
+    knownGoldSources = occupiedCells.where(fn (cell) => cell.content?.extras?.first(=> $0.id == "mineableGold")?.value ?? 0 > 0)
 
     miners = player.ownedUnits.where(=> $0.type.id == params.miner)
     minersThatCanMove = miners.where(=> !$0.movementRange.isEmpty)
@@ -163,9 +169,9 @@ ai MeleeAi is ValueAi {
 
     army = player.ownedUnits.where(=> $0.type.a > 0 && !$0.isBuilding)
     soldiers = army.where(=> $0.ap > 0)
-    creeps = visibleCells.where(=> $0.content != null && $0.content.owner.id == Game.nature.id \
+    creeps = occupiedCells.where(=> $0.content.owner.id == Game.nature.id \
       && $0.content.type.a > 0 && $0.content.type?.interactionEffect == null)
-    enemies = visibleCells.where(=> $0.content != null && $0.content.owner.id != Game.nature.id && !player.isAllyOf($0.content))
+    enemies = occupiedCells.where(=> $0.content.owner.id != Game.nature.id && !player.isAllyOf($0.content))
 
     home = @homeOf(player, minerProducers)
     objective = @objectiveFor(player, home, enemies)
@@ -192,6 +198,7 @@ ai MeleeAi is ValueAi {
       @playUnit(playableUnits, emptyInfluencedCells, knownGoldSources, params, objective),
       @makeRoom(player, playableUnits, emptyInfluencedCells, objective ?? home),
 
+      @keepBannerMoving(player, home),
       @explore(player),
       @attack(hero, soldiers, enemies, false, 0.6, "enemy"),
       @attack(hero, soldiers, creeps, true, 0.5, "creep"),
@@ -928,6 +935,66 @@ ai MeleeAi is ValueAi {
         Server.move(best.unit.coordinates, best.cell.coordinates, best.unit.movementCost(best.cell.coordinates))
       }
     ]
+  }
+
+  # Regicide's banner loses health on every turn it doesn't move, and its owner loses the game with it. It has no attack,
+  # so it was never one of the soldiers and bots left it where it was put: every bot's banner fell at the end of turn 5,
+  # the bot whose turn came last won, and a person playing against bots won on turn 5 by doing nothing. Now it takes a
+  # step every turn, first thing, to the safest cell it can reach (with the threat map) near home, and one with free
+  # ground around it: by a busy base the army and new buildings used to box it in for good.
+  keepBannerMoving(player, home) {
+    banner = player.ownedUnits.first(fn (unit) => unit.ap > 0 && unit.ap == unit.speed \
+      && unit.skills.any(=> $0.skillId == "takeDamageIfNotMoved"))
+    if banner == null {
+      return REJECTED_ACTION
+    }
+    reachable = banner.movementRange
+    if reachable.isEmpty {
+      return @makeRoomForBanner(player, banner)
+    }
+    threatened = usesThreatMap()
+    safest = reachable.minBy(fn (cell) => (if threatened Game.threatAt(player, cell.coordinates) * 100 else 0) \
+      + (if home == null 0 else cell.distance(home)) \
+      + 3 * Math.max(0, 3 - Game.grid.ringAround(cell.coordinates, 1).count(=> $0.content == null && !($0.terrain in ["sea", "ocean"]))))
+    bannerAt = banner.coordinates
+    return [
+      key: "move:$(banner.id)",
+      considerations: [
+        [condition: true, score: BANNER_MOVE_SCORE]
+      ],
+      run: fn {
+        Console.debug("Moving the banner")
+        Server.move(bannerAt, safest.coordinates, banner.movementCost(safest.coordinates))
+      }
+    ]
+  }
+
+  # The banner is boxed in by its own side: one of the units next to it steps out of the way.
+  makeRoomForBanner(player, banner) {
+    bannerAt = banner.coordinates
+    for cell in Game.grid.ringAround(bannerAt, 1) {
+      neighbour = cell.content
+      if neighbour == null || neighbour.owner.id != player.id || neighbour.isBuilding || neighbour.ap == 0 {
+        continue
+      }
+      aside = neighbour.movementRange.where(=> $0.distance(bannerAt) > 1)
+      if aside.isEmpty {
+        continue
+      }
+      spot = aside.minBy(=> $0.distance(bannerAt))
+      from = neighbour.coordinates
+      return [
+        key: "move:$(neighbour.id)",
+        considerations: [
+          [condition: true, score: BANNER_MOVE_SCORE]
+        ],
+        run: fn {
+          Console.debug("Making room for the banner")
+          Server.move(from, spot.coordinates, neighbour.movementCost(spot.coordinates))
+        }
+      ]
+    }
+    return REJECTED_ACTION
   }
 
   # Looks at a few casters and returns the best skill any of them can cast (it used to return the

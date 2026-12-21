@@ -5,7 +5,7 @@ industrialDevastationLoadingText: The jungle east of the Dair has no roads. The 
 
 # The shaping corral (shared campaign unit; its own keys, as test.yaml's shapingCorral* belong to the Sanghoy upgrade)
 indevCorralTitle: Shaping Corral
-indevCorralDescription: Where the Crimson Horde reshapes its captives into beastmen. While one stands, Alrood is reborn there.
+indevCorralDescription: Where the Crimson Horde reshapes its captives into beastmen, and mends its wounded. While one stands, Alrood is reborn there.
 indevCorralFlavor: Maalaki promised them rebirth. He did not say into what.
 # Alrood (unit elrood) had no description key; this belongs with alroodTitle/alroodFlavor in test.yaml
 alroodDescription: Chieftain of the Crimson Horde. Maalaki's spirit in a chironite's body, reborn at the shaping corrals.
@@ -17,9 +17,9 @@ indevSpeakerVarrenne: Captain Varrenne
 indevFactoryTitle: Smoke over the jungle
 indevFactoryDescription: Build a Factory near the Colonial Hall. Factories make Steam Golems, Devilhorn Tanks, MEVs and Autoturrets.
 indevCorralsTitle: Burn the corrals
-indevCorralsDescription: "Destroy the Crimson Horde's shaping corrals: {0} of {1} destroyed. Tanks can't cross the jungle: lay roads to the corrals. Vitarron and the Colonial Hall must survive."
+indevCorralsDescription: "Destroy the Crimson Horde's shaping corrals: {0} of {1} destroyed. Tanks can't cross the jungle: lay roads to the corrals. Each corral sends riders and mends the Horde's wounded. Vitarron and the Colonial Hall must survive."
 indevAlroodTitle: The undying chieftain
-indevAlroodDescription: "Kill Alrood. While a corral stands, he is reborn there. Reborn so far: {0}."
+indevAlroodDescription: "Kill Alrood. While a corral stands, he is reborn there, and forgets nothing he learned. Reborn so far: {0}."
 indevAlroodMortalDescription: "Kill Alrood. The corrals are gone: this time he stays dead. Reborn so far: {0}."
 
 # Opening
@@ -38,6 +38,7 @@ indevLandfallSettlers: "Settlers from Landfall, Viceroy: {0} of them. They know 
 indevFactoryHint: "The Colonial Hall can build a Factory. Keep Vitarron next to the Hall and the Factory: his Governance Aura gives settlers and buildings next to him an extra action."
 indevRoadHint: Tanks can't enter jungle, swamp or hills, and soldiers only enter jungle in March stance. Settlers and Devilhorn Tanks can lay a road on a cell next to them (Build Road), one turn on open ground, two in jungle. Hills can't take a road. A finished road also keeps the jungle along it in sight.
 indevTankHint: Devilhorn Tanks hit hard and lay roads, but they can't leave the road in the jungle. Steam Golems are cheaper; MEVs repair mechs; Autoturrets guard the colony.
+indevRaidHint: Mind the colony while the tanks are out, Viceroy. The Horde's riders cross the jungle faster than we do, and they go for the settlers and the Hall.
 
 # Events
 indevFactoryBuilt: There's your smoke, Captain. Now, tanks. Lots of tanks.
@@ -47,10 +48,12 @@ indevRaid: Crimson outriders ride out of the jungle.
 indevAlarm: Outriders ride out of a corral, after your road crews.
 indevAlroodFell: I have died before, outsider. I will be back before your smoke clears.
 indevAlroodFellAgain: Again? You only teach me patience.
+indevAlroodRevenge: You burn my corral, outsider? Then I will burn your hall. Ride!
 indevAlroodReborn: The scouts saw him walk out of a corral, Viceroy. Alive, and in a temper.
 indevAlroodReborn2: Then we burn every corral in this jungle, and see how he likes the ash.
 indevAlroodRebornAgain: Alrood walks out of a shaping corral again.
 indevCorralFell: One corral less. The smell is indescribable, Viceroy.
+indevLastCorral: One corral left, Viceroy. Its riders will stay home now. So will Alrood.
 indevAlroodMortal: The corrals! What have you done? There is nowhere left for me to return...
 indevAlroodMortal2: Then this time, Captain, we see to it he stays down.
 
@@ -60,3 +63,7 @@ indevVictory2: Excellent. Name it the Vitarron Road. And have the factories doub
 indevVictory3: He'll hear about the smoke first. It reaches the coast.
 indevHallFell: The Colonial Hall has fallen. The push inland is over.
 indevViceroyFell: The Viceroy is dead. The expedition falls apart without him.
+
+# The Horde (a player effect)
+indevHordeSensesTitle: Children of the green
+indevHordeSensesDescription: The Crimson Horde knows its jungle. Its riders see further than outsiders do.

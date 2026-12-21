@@ -1,572 +1,1454 @@
 id: BattleOfBragi
 title: Battle of Bragi
 description: Campaign06
-size: 9
+size: 14
 kind: Hexagonal
-maxPlayers: 2
+maxPlayers: 3
 defaultTerrain: grass
 hexes:
 - c:
-  - -8
+  - -13
   - 0
-  - 8
+  - 13
   t: jungle
 - c:
-  - -8
+  - -13
   - 1
-  - 7
-  t: jungle
-- c:
-  - -8
-  - 2
-  - 6
-  t: jungle
-- c:
-  - -8
-  - 3
-  - 5
-  t: sea
-- c:
-  - -8
-  - 4
-  - 4
-  t: sea
-- c:
-  - -8
-  - 5
-  - 3
-  t: sea
-- c:
-  - -8
-  - 6
-  - 2
-  t: sea
-- c:
-  - -8
-  - 7
-  - 1
-  t: sea
-- c:
-  - -8
-  - 8
-  - 0
-  t: sea
-- c:
-  - -7
-  - -1
-  - 8
+  - 12
   t: forest
 - c:
-  - -7
-  - 0
-  - 7
-  t: jungle
-- c:
-  - -7
-  - 1
-  - 6
-  t: jungle
-- c:
-  - -7
+  - -13
   - 2
-  - 5
-  t: river
-- c:
-  - -7
-  - 3
-  - 4
-  t: river
-- c:
-  - -7
-  - 4
-  - 3
-  t: sea
-- c:
-  - -7
-  - 5
-  - 2
-  t: beach
-- c:
-  - -7
-  - 6
-  - 1
-  t: sea
-- c:
-  - -7
-  - 7
-  - 0
-  t: sea
-- c:
-  - -7
-  - 8
-  - -1
-  t: sea
-- c:
-  - -6
-  - -2
-  - 8
-  t: jungle
-- c:
-  - -6
-  - -1
-  - 7
-  t: jungle
-- c:
-  - -6
-  - 0
-  - 6
+  - 11
   t: forest
 - c:
-  - -6
-  - 1
-  - 5
-  t: river
+  - -13
+  - 3
+  - 10
+  t: jungle
 - c:
-  - -6
-  - 2
+  - -13
   - 4
+  - 9
+  t: jungle
+- c:
+  - -13
+  - 5
+  - 8
   t: river
 - c:
-  - -6
-  - 5
-  - 1
-  t: beach
-- c:
-  - -6
+  - -13
   - 6
+  - 7
+  t: sea
+- c:
+  - -13
+  - 7
+  - 6
+  t: sea
+- c:
+  - -13
+  - 8
+  - 5
+  t: sea
+- c:
+  - -13
+  - 9
+  - 4
+  t: sea
+- c:
+  - -13
+  - 10
+  - 3
+  t: sea
+- c:
+  - -13
+  - 11
+  - 2
+  t: sea
+- c:
+  - -13
+  - 12
+  - 1
+  t: sea
+- c:
+  - -13
+  - 13
   - 0
+  t: sea
+- c:
+  - -12
+  - -1
+  - 13
+  t: forest
+- c:
+  - -12
+  - 0
+  - 12
+  t: jungle
+- c:
+  - -12
+  - 1
+  - 11
+  content: smallGoldMine
+- c:
+  - -12
+  - 2
+  - 10
+  t: jungle
+- c:
+  - -12
+  - 3
+  - 9
+  t: jungle
+- c:
+  - -12
+  - 4
+  - 8
+  t: river
+- c:
+  - -12
+  - 5
+  - 7
+  t: river
+- c:
+  - -12
+  - 8
+  - 4
   t: beach
 - c:
-  - -6
-  - 7
+  - -12
+  - 9
+  - 3
+  t: sea
+- c:
+  - -12
+  - 10
+  - 2
+  t: beach
+- c:
+  - -12
+  - 11
+  - 1
+  t: sea
+- c:
+  - -12
+  - 12
+  - 0
+  t: sea
+- c:
+  - -12
+  - 13
   - -1
   t: sea
 - c:
-  - -6
+  - -11
+  - -2
+  - 13
+  t: forest
+- c:
+  - -11
+  - -1
+  - 12
+  t: jungle
+- c:
+  - -11
+  - 0
+  - 11
+  content: thrall
+- c:
+  - -11
+  - 1
+  - 10
+  content: thrall
+- c:
+  - -11
+  - 2
+  - 9
+  t: forest
+- c:
+  - -11
+  - 3
   - 8
+  t: river
+- c:
+  - -11
+  - 4
+  - 7
+  t: river
+- c:
+  - -11
+  - 9
+  - 2
+  t: beach
+- c:
+  - -11
+  - 10
+  - 1
+  t: beach
+- c:
+  - -11
+  - 11
+  - 0
+  t: beach
+- c:
+  - -11
+  - 12
+  - -1
+  t: sea
+- c:
+  - -11
+  - 13
   - -2
   t: sea
 - c:
-  - -5
+  - -10
   - -3
-  - 8
+  - 13
   t: jungle
 - c:
-  - -5
+  - -10
   - -2
-  - 7
-  t: forest
+  - 12
+  t: jungle
 - c:
-  - -5
+  - -10
   - -1
-  - 6
-  t: forest
+  - 11
+  comment: campGuard
 - c:
-  - -5
+  - -10
   - 0
-  - 5
-  t: river
+  - 10
+  content: sanghoyCamp
+  startingLocation: 3
+  comment: camp
 - c:
-  - -5
+  - -10
   - 1
-  - 4
+  - 9
+  content: warrior
+- c:
+  - -10
+  - 2
+  - 8
   t: river
 - c:
-  - -5
-  - 5
-  - 0
+  - -10
+  - 3
+  - 7
+  t: river
+- c:
+  - -10
+  - 9
+  - 1
+  t: beach
   content: settler
 - c:
-  - -5
-  - 6
+  - -10
+  - 10
+  - 0
+  t: beach
+- c:
+  - -10
+  - 11
   - -1
   t: beach
 - c:
-  - -5
-  - 7
+  - -10
+  - 12
   - -2
   t: beach
 - c:
-  - -5
-  - 8
+  - -10
+  - 13
   - -3
   t: sea
 - c:
+  - -9
   - -4
-  - -4
-  - 8
-  t: jungle
-- c:
-  - -4
-  - -3
-  - 7
-  t: jungle
-- c:
-  - -4
-  - -2
-  - 6
+  - 13
   t: forest
 - c:
-  - -4
+  - -9
+  - -3
+  - 12
+  t: jungle
+- c:
+  - -9
+  - -2
+  - 11
+  t: jungle
+- c:
+  - -9
   - -1
-  - 5
-  t: river
+  - 10
+  content: warrior
 - c:
-  - -4
-  - 0
-  - 4
-  t: river
-- c:
-  - -4
-  - 3
+  - -9
   - 1
-  content: rifleman
+  - 8
+  t: river
 - c:
-  - -4
-  - 4
-  - 0
+  - -9
+  - 2
+  - 7
+  t: river
+- c:
+  - -9
+  - 8
+  - 1
   content: magistratesCourt
 - c:
-  - -4
-  - 5
-  - -1
+  - -9
+  - 9
+  - 0
   content: colonialHall
   startingLocation: 1
   comment: bragi
 - c:
-  - -4
-  - 6
-  - -2
+  - -9
+  - 10
+  - -1
+  t: beach
   content: barracks
 - c:
-  - -4
-  - 7
-  - -3
-  t: beach
-- c:
-  - -4
-  - 8
-  - -4
-  t: beach
-- c:
-  - -3
-  - -5
-  - 8
-  t: jungle
-- c:
-  - -3
-  - -4
-  - 7
-  t: jungle
-- c:
-  - -3
-  - -3
-  - 6
-  t: jungle
-- c:
-  - -3
+  - -9
+  - 11
   - -2
-  - 5
-  t: river
+  t: beach
 - c:
+  - -9
+  - 12
   - -3
+  t: beach
+- c:
+  - -9
+  - 13
+  - -4
+  t: beach
+- c:
+  - -8
+  - -5
+  - 13
+  t: jungle
+- c:
+  - -8
+  - -4
+  - 12
+  t: jungle
+- c:
+  - -8
+  - -3
+  - 11
+  t: jungle
+- c:
+  - -8
+  - -2
+  - 10
+  t: jungle
+- c:
+  - -8
   - -1
-  - 4
+  - 9
+  t: jungle
+- c:
+  - -8
+  - 0
+  - 8
+  t: road
+- c:
+  - -8
+  - 1
+  - 7
   t: river
 - c:
-  - -3
-  - 3
+  - -8
+  - 7
+  - 1
+  content: rifleman
+- c:
+  - -8
+  - 8
   - 0
   content: rifleman
 - c:
-  - -3
-  - 4
+  - -8
+  - 9
   - -1
-  content: settler
-- c:
-  - -3
-  - 5
-  - -2
   content: rifleman
 - c:
+  - -8
+  - 11
   - -3
-  - 8
+  t: beach
+- c:
+  - -8
+  - 12
+  - -4
+  t: beach
+- c:
+  - -8
+  - 13
   - -5
   t: beach
 - c:
-  - -2
+  - -7
   - -6
-  - 8
-  t: jungle
-- c:
-  - -2
-  - -5
-  - 7
+  - 13
   t: forest
 - c:
-  - -2
-  - -4
-  - 6
+  - -7
+  - -5
+  - 12
   t: jungle
 - c:
-  - -2
+  - -7
+  - -4
+  - 11
+  t: jungle
+- c:
+  - -7
   - -3
-  - 5
+  - 10
+  t: forest
+- c:
+  - -7
+  - -2
+  - 9
+  t: jungle
+- c:
+  - -7
+  - -1
+  - 8
   t: river
 - c:
-  - -2
-  - -2
-  - 4
-  t: river
-- c:
-  - -2
+  - -7
   - 0
-  - 2
+  - 7
+  t: road
+- c:
+  - -7
+  - 9
+  - -2
+  content: settler
+- c:
+  - -7
+  - 12
+  - -5
+  t: beach
+- c:
+  - -7
+  - 13
+  - -6
+  t: beach
+- c:
+  - -6
+  - -7
+  - 13
+  t: jungle
+- c:
+  - -6
+  - -6
+  - 12
+  t: jungle
+- c:
+  - -6
+  - -5
+  - 11
+  t: jungle
+- c:
+  - -6
+  - -4
+  - 10
+  t: jungle
+- c:
+  - -6
+  - -3
+  - 9
+  t: jungle
+- c:
+  - -6
+  - -2
+  - 8
+  t: river
+- c:
+  - -6
+  - -1
+  - 7
+  t: river
+- c:
+  - -6
+  - 0
+  - 6
   content: colonialHall
   comment: outpost3
 - c:
+  - -6
+  - 1
+  - 5
+  content: settler
+- c:
+  - -6
+  - 4
+  - 2
+  t: forest
+- c:
+  - -6
+  - 9
+  - -3
+  content: smallGoldMine
+- c:
+  - -6
+  - 13
+  - -7
+  t: beach
+- c:
+  - -5
+  - -8
+  - 13
+  t: jungle
+- c:
+  - -5
+  - -7
+  - 12
+  t: jungle
+- c:
+  - -5
+  - -6
+  - 11
+  t: jungle
+- c:
+  - -5
+  - -5
+  - 10
+  t: jungle
+- c:
+  - -5
+  - -4
+  - 9
+  t: jungle
+- c:
+  - -5
+  - -3
+  - 8
+  t: river
+- c:
+  - -5
+  - -2
+  - 7
+  t: river
+- c:
+  - -5
+  - 0
+  - 5
+  content: rifleman
+- c:
+  - -5
+  - 7
+  - -2
+  t: forest
+- c:
+  - -4
+  - -9
+  - 13
+  t: forest
+- c:
+  - -4
+  - -8
+  - 12
+  t: forest
+- c:
+  - -4
+  - -7
+  - 11
+  t: jungle
+- c:
+  - -4
+  - -6
+  - 10
+  t: jungle
+- c:
+  - -4
+  - -5
+  - 9
+  t: jungle
+- c:
+  - -4
+  - -4
+  - 8
+  t: river
+- c:
+  - -4
+  - -3
+  - 7
+  t: river
+- c:
+  - -3
+  - -10
+  - 13
+  t: jungle
+- c:
+  - -3
+  - -9
+  - 12
+  t: jungle
+- c:
+  - -3
+  - -8
+  - 11
+  t: jungle
+- c:
+  - -3
+  - -7
+  - 10
+  t: jungle
+- c:
+  - -3
+  - -6
+  - 9
+  t: jungle
+- c:
+  - -3
+  - -5
+  - 8
+  t: river
+- c:
+  - -3
+  - -4
+  - 7
+  t: river
+- c:
+  - -3
+  - -2
+  - 5
+  t: forest
+- c:
+  - -3
+  - 0
+  - 3
+  t: jungle
+- c:
+  - -2
+  - -11
+  - 13
+  t: jungle
+- c:
+  - -2
+  - -10
+  - 12
+  t: jungle
+- c:
+  - -2
+  - -9
+  - 11
+  t: jungle
+- c:
+  - -2
+  - -8
+  - 10
+  t: jungle
+- c:
+  - -2
+  - -7
+  - 9
+  t: jungle
+- c:
+  - -2
+  - -6
+  - 8
+  t: river
+- c:
+  - -2
+  - -5
+  - 7
+  t: river
+- c:
+  - -2
+  - -3
+  - 5
+  t: jungle
+- c:
+  - -2
+  - -2
+  - 4
+  t: forest
+- c:
+  - -2
+  - 0
+  - 2
+  t: jungle
+- c:
   - -2
   - 1
   - 1
-  content: settler
+  t: forest
 - c:
   - -2
   - 2
   - 0
+  t: jungle
+- c:
+  - -2
+  - 8
+  - -6
+  t: hills
+- c:
+  - -2
+  - 9
+  - -7
   t: forest
 - c:
   - -2
-  - 4
-  - -2
-  content: smallGoldMine
+  - 13
+  - -11
+  t: forest
+- c:
+  - -1
+  - -12
+  - 13
+  t: forest
+- c:
+  - -1
+  - -11
+  - 12
+  t: jungle
+- c:
+  - -1
+  - -10
+  - 11
+  t: forest
+- c:
+  - -1
+  - -9
+  - 10
+  t: jungle
+- c:
+  - -1
+  - -8
+  - 9
+  t: jungle
 - c:
   - -1
   - -7
   - 8
-  t: jungle
+  t: river
 - c:
   - -1
   - -6
   - 7
-  t: jungle
-- c:
-  - -1
-  - -5
-  - 6
-  t: jungle
+  t: river
 - c:
   - -1
   - -4
   - 5
-  t: river
+  t: jungle
 - c:
   - -1
-  - -3
-  - 4
-  t: river
+  - 0
+  - 1
+  t: forest
+- c:
+  - -1
+  - 1
+  - 0
+  t: jungle
+- c:
+  - -1
+  - 2
+  - -1
+  t: forest
+- c:
+  - -1
+  - 7
+  - -6
+  t: forest
+- c:
+  - -1
+  - 8
+  - -7
+  t: hills
+- c:
+  - -1
+  - 13
+  - -12
+  t: jungle
+- c:
+  - 0
+  - -13
+  - 13
+  t: forest
+- c:
+  - 0
+  - -12
+  - 12
+  t: jungle
+- c:
+  - 0
+  - -11
+  - 11
+  t: forest
+- c:
+  - 0
+  - -10
+  - 10
+  t: jungle
+- c:
+  - 0
+  - -9
+  - 9
+  t: jungle
 - c:
   - 0
   - -8
   - 8
-  t: forest
-  comment: escort
+  t: river
 - c:
   - 0
   - -7
   - 7
-  t: jungle
-  comment: escort
-- c:
-  - 0
-  - -6
-  - 6
-  t: forest
+  t: river
 - c:
   - 0
   - -5
   - 5
-  t: river
+  t: jungle
 - c:
   - 0
   - -4
   - 4
+  t: forest
+- c:
+  - 0
+  - 0
+  - 0
+  t: jungle
+- c:
+  - 0
+  - 1
+  - -1
+  t: jungle
+- c:
+  - 0
+  - 4
+  - -4
+  content: smallGoldMine
+- c:
+  - 0
+  - 6
+  - -6
+  t: jungle
+- c:
+  - 0
+  - 7
+  - -7
+  t: forest
+- c:
+  - 0
+  - 12
+  - -12
+  t: jungle
+- c:
+  - 0
+  - 13
+  - -13
+  t: forest
+- c:
+  - 1
+  - -13
+  - 12
+  t: jungle
+- c:
+  - 1
+  - -12
+  - 11
+  t: jungle
+- c:
+  - 1
+  - -11
+  - 10
+  t: forest
+- c:
+  - 1
+  - -10
+  - 9
+  t: jungle
+- c:
+  - 1
+  - -9
+  - 8
   t: river
 - c:
   - 1
   - -8
   - 7
+  t: river
+- c:
+  - 1
+  - -2
+  - 1
+  t: jungle
+- c:
+  - 1
+  - -1
+  - 0
+  t: jungle
+- c:
+  - 1
+  - 0
+  - -1
+  t: jungle
+- c:
+  - 1
+  - 8
+  - -9
+  t: forest
+- c:
+  - 1
+  - 10
+  - -11
+  t: forest
+- c:
+  - 2
+  - -13
+  - 11
+  t: forest
+- c:
+  - 2
+  - -12
+  - 10
+  t: jungle
+- c:
+  - 2
+  - -11
+  - 9
+  t: jungle
+- c:
+  - 2
+  - -10
+  - 8
+  t: swamp
+- c:
+  - 2
+  - -9
+  - 7
+  t: river
+- c:
+  - 2
+  - -5
+  - 3
+  t: forest
+- c:
+  - 2
+  - -2
+  - 0
+  t: forest
+- c:
+  - 2
+  - -1
+  - -1
+  t: jungle
+- c:
+  - 2
+  - 0
+  - -2
+  t: jungle
+- c:
+  - 2
+  - 3
+  - -5
+  t: forest
+- c:
+  - 2
+  - 6
+  - -8
+  t: forest
+- c:
+  - 2
+  - 9
+  - -11
+  t: forest
+- c:
+  - 2
+  - 10
+  - -12
+  t: forest
+- c:
+  - 2
+  - 11
+  - -13
+  t: forest
+- c:
+  - 3
+  - -13
+  - 10
   t: jungle
   startingLocation: 2
   comment: yonSpawn
 - c:
-  - 1
-  - -7
-  - 6
-  t: jungle
+  - 3
+  - -12
+  - 9
+  t: forest
 - c:
-  - 1
-  - -6
-  - 5
+  - 3
+  - -11
+  - 8
   t: swamp
 - c:
-  - 1
+  - 3
+  - -10
+  - 7
+  t: swamp
+- c:
+  - 3
   - -5
-  - 4
-  t: swamp
-- c:
-  - 1
-  - -2
-  - 1
-  t: jungle
-- c:
-  - 1
-  - -1
-  - 0
-  t: jungle
-- c:
-  - 1
-  - 1
-  - -2
-  t: jungle
-- c:
-  - 1
-  - 5
-  - -6
+  - 2
   t: hills
 - c:
-  - 2
-  - -8
-  - 6
+  - 3
+  - -1
+  - -2
   t: jungle
 - c:
-  - 2
-  - -7
-  - 5
-  t: swamp
-- c:
-  - 2
-  - -6
-  - 4
-  t: swamp
-- c:
-  - 2
-  - -5
   - 3
+  - 3
+  - -6
+  t: jungle
+- c:
+  - 3
+  - 4
+  - -7
+  t: jungle
+- c:
+  - 3
+  - 7
+  - -10
+  t: forest
+- c:
+  - 3
+  - 9
+  - -12
+  t: forest
+- c:
+  - 3
+  - 10
+  - -13
+  t: forest
+- c:
+  - 4
+  - -13
+  - 9
+  t: jungle
+- c:
+  - 4
+  - -12
+  - 8
+  t: swamp
+- c:
+  - 4
+  - -11
+  - 7
+  t: swamp
+- c:
+  - 4
+  - -10
+  - 6
+  t: forest
+- c:
+  - 4
+  - -9
+  - 5
   content: rifleman
 - c:
+  - 4
+  - -6
   - 2
-  - -2
-  - 0
+  t: forest
+- c:
+  - 4
+  - -1
+  - -3
+  t: forest
+- c:
+  - 4
+  - 2
+  - -6
   t: jungle
 - c:
-  - 2
-  - 0
-  - -2
-  t: hills
-- c:
-  - 2
-  - 1
-  - -3
-  t: hills
-- c:
-  - 3
-  - -8
-  - 5
-  t: swamp
-- c:
+  - 4
   - 3
   - -7
+  t: jungle
+- c:
   - 4
+  - 4
+  - -8
+  t: forest
+- c:
+  - 4
+  - 5
+  - -9
+  t: forest
+- c:
+  - 4
+  - 7
+  - -11
+  t: forest
+- c:
+  - 4
+  - 8
+  - -12
+  t: jungle
+- c:
+  - 5
+  - -13
+  - 8
   t: swamp
 - c:
-  - 3
-  - -5
-  - 2
+  - 5
+  - -12
+  - 7
+  t: swamp
+- c:
+  - 5
+  - -9
+  - 4
   content: colonialHall
   comment: outpost1
 - c:
+  - 5
+  - -8
   - 3
-  - -4
-  - 1
   content: settler
 - c:
-  - 3
-  - -2
+  - 5
+  - -5
+  - 0
+  t: forest
+- c:
+  - 5
+  - -4
   - -1
   t: forest
 - c:
-  - 3
-  - 0
+  - 5
   - -3
+  - -2
   t: forest
 - c:
-  - 3
-  - 3
+  - 5
+  - 1
   - -6
-  t: jungle
+  t: forest
 - c:
-  - 4
-  - -8
-  - 4
-  t: river
-- c:
-  - 4
-  - -5
-  - 1
-  content: settler
-- c:
-  - 4
-  - 1
-  - -5
-  content: smallGoldMine
-- c:
-  - 4
-  - 3
+  - 5
+  - 2
   - -7
   t: jungle
 - c:
   - 5
-  - -1
-  - -4
-  content: colonialHall
-  comment: outpost2
+  - 3
+  - -8
+  t: jungle
 - c:
   - 5
-  - 0
-  - -5
-  content: settler
+  - 4
+  - -9
+  t: forest
 - c:
+  - 5
+  - 5
+  - -10
+  t: forest
+- c:
+  - 5
   - 6
-  - -6
-  - 0
+  - -11
+  t: jungle
+- c:
+  - 5
+  - 7
+  - -12
+  t: forest
+- c:
+  - 5
+  - 8
+  - -13
   t: jungle
 - c:
   - 6
+  - -13
+  - 7
+  t: swamp
+- c:
+  - 6
+  - -9
+  - 3
+  content: settler
+- c:
+  - 6
   - -4
+  - -2
+  t: jungle
+- c:
+  - 6
+  - -1
+  - -5
+  t: hills
+- c:
+  - 6
+  - 0
+  - -6
+  t: hills
+- c:
+  - 6
+  - 1
+  - -7
+  t: forest
+- c:
+  - 6
+  - 2
+  - -8
+  t: jungle
+- c:
+  - 6
+  - 3
+  - -9
+  t: forest
+- c:
+  - 6
+  - 4
+  - -10
+  t: jungle
+- c:
+  - 6
+  - 5
+  - -11
+  t: jungle
+- c:
+  - 6
+  - 6
+  - -12
+  t: jungle
+- c:
+  - 6
+  - 7
+  - -13
+  t: forest
+- c:
+  - 7
+  - -13
+  - 6
+  t: forest
+- c:
+  - 7
+  - -9
+  - 2
+  t: forest
+- c:
+  - 7
+  - -8
+  - 1
+  t: forest
+- c:
+  - 7
+  - 0
+  - -7
+  t: forest
+- c:
+  - 7
+  - 3
+  - -10
+  t: forest
+- c:
+  - 7
+  - 4
+  - -11
+  t: jungle
+- c:
+  - 7
+  - 5
+  - -12
+  t: jungle
+- c:
+  - 8
+  - -12
+  - 4
+  t: forest
+- c:
+  - 8
+  - -7
+  - -1
+  t: forest
+- c:
+  - 8
+  - -4
+  - -4
+  t: hills
+- c:
+  - 8
+  - 1
+  - -9
+  t: forest
+- c:
+  - 8
+  - 2
+  - -10
+  content: smallGoldMine
+- c:
+  - 8
+  - 3
+  - -11
+  t: jungle
+- c:
+  - 8
+  - 4
+  - -12
+  t: hills
+- c:
+  - 8
+  - 5
+  - -13
+  t: forest
+- c:
+  - 9
+  - -12
+  - 3
+  t: forest
+- c:
+  - 9
+  - -11
+  - 2
+  t: forest
+- c:
+  - 9
+  - -10
+  - 1
+  t: forest
+- c:
+  - 9
+  - -1
+  - -8
+  content: colonialHall
+  comment: outpost2
+- c:
+  - 9
+  - 0
+  - -9
+  content: settler
+- c:
+  - 9
+  - 3
+  - -12
+  t: forest
+- c:
+  - 9
+  - 4
+  - -13
+  t: jungle
+- c:
+  - 10
+  - -12
+  - 2
+  t: forest
+- c:
+  - 10
+  - -6
+  - -4
+  t: jungle
+- c:
+  - 10
+  - 2
+  - -12
+  t: forest
+- c:
+  - 11
+  - -12
+  - 1
+  t: forest
+- c:
+  - 11
+  - -9
   - -2
   t: hills
 - c:
-  - 7
-  - -5
-  - -2
-  t: forest
-- c:
-  - 7
-  - -4
+  - 11
+  - -8
   - -3
   t: forest
 - c:
-  - 7
-  - 1
+  - 11
+  - -7
+  - -4
+  t: forest
+- c:
+  - 11
+  - -5
+  - -6
+  t: forest
+- c:
+  - 11
+  - -4
+  - -7
+  t: hills
+- c:
+  - 11
+  - 2
+  - -13
+  t: forest
+- c:
+  - 12
+  - -12
+  - 0
+  t: jungle
+- c:
+  - 12
+  - -8
+  - -4
+  t: forest
+- c:
+  - 12
+  - -7
+  - -5
+  t: forest
+- c:
+  - 12
+  - -4
   - -8
   t: forest
 - c:
-  - 8
-  - -5
+  - 12
+  - -1
+  - -11
+  t: hills
+- c:
+  - 12
+  - 0
+  - -12
+  t: forest
+- c:
+  - 12
+  - 1
+  - -13
+  t: jungle
+- c:
+  - 13
+  - -11
+  - -2
+  t: jungle
+- c:
+  - 13
+  - -10
   - -3
   t: forest
 - c:
-  - 8
+  - 13
   - -2
-  - -6
+  - -11
   t: forest
+- c:
+  - 13
+  - -1
+  - -12
+  t: jungle

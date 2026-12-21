@@ -4,7 +4,7 @@ description: theDairRunsRedDescription
 ruleset:
   id: TheDairRunsRedRuleset
   inherits: DefaultCampaign
-  timeoutLength: 90 # a base to run and a big map; cutscenes pause it (see the script)
+  timeoutLength: 120 # a base to run and a big map; cutscenes pause it (see the script)
   factionData:
     sanghoy:
       startingData:
@@ -44,10 +44,10 @@ ruleset:
     frenza:
       startingData:
         resources:
-          g: 15
+          g: 20
           u: 0
         cards: { }
-        units: [ ] # the colony is on the map; its gold mines are small, and nearly worked out
+        units: [ ] # the colony is on the map; its gold mines are small, and its plantations pay for its army
       upgradeTree:
         nodes:
           - type: taxCollectors
@@ -84,6 +84,7 @@ ruleset:
     skills:
       - foundColony # Landfall has one Colonial Hall, the one that must burn
       - foundPlantation
+      - plantationGenerateGold # the plantations pay the colony through the script, by difficulty
       - buildMonument
       - buildRoad
       - shipEndlessExpansion # it ships in more Colonial Halls

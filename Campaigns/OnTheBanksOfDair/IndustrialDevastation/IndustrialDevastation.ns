@@ -3,10 +3,18 @@
 #
 # Act 1: the colony builds a Factory. The Viceroy's industrial program is slotted at the start: tanks (a major
 #        upgrade), tanks that lay roads (Combat engineers) and autoturrets (Automated defenses).
-# Act 2: lay roads through the jungle (tanks can't enter it at all) and destroy the shaping corrals. Outriders raid
-#        the road crews; Alrood leads the first raid himself.
-# Alrood: when he dies he walks out of a surviving corral REBIRTH_DELAY rounds later. Once every corral is gone he
-#        stays dead. Victory: no corrals left and Alrood dead. Defeat: the Colonial Hall falls, or Vitarron dies.
+# Act 2: lay roads through the jungle (tanks can't enter it at all) and destroy the shaping corrals (three; four on
+#        hard), 10, 11 and 14 cells from the Hall (16). Each corral keeps guards and shapes new ones. Outriders ride out
+#        after the road crews that come near a corral, and every few rounds a raid rides out of a corral at the colony:
+#        its settlers and its Hall. Alrood leads the first raid himself, and another when the first corral burns; that
+#        corral's guards ride for the colony too. Every corral that burns makes the raids smaller; the last one sends
+#        none. Wounded riders (and Alrood) ride home to a corral, which mends them unless outsiders are at it.
+# Alrood: when he dies he walks out of a surviving corral REBIRTH_DELAY rounds later, with the champion experience he
+#        died with. Once every corral is gone he stays dead, and comes for the outsiders himself. Victory: no corrals left and Alrood dead. Defeat: the
+#        Colonial Hall falls, or Vitarron dies.
+#
+# The Horde's own turn is played by IndevHordeAi (IndustrialDevastationEffects.ns): the stock bot's fighting brain,
+# NormalAi on normal and HardAi on hard, while this script decides where its riders go (onTurnStart).
 #
 # Map markers (cell comments): hall, corral (the forward corrals), lair (Alrood's corral), farCorral (summoned on
 # hard), landfallRoad (where the settlers from Landfall arrive).
@@ -14,17 +22,21 @@
 # Dialogs only reach the human on their own turn, so anything that happens off-turn is queued (see onStateChange).
 scenario IndustrialDevastation {
   REBIRTH_DELAY = 2 # rounds between Alrood's death and his rebirth
-  REBORN_HEALTH_NORMAL = 0.5 # share of his health he comes back with on normal (all of it on hard)
-  FIRST_RAID_NORMAL = 6 # Alrood rides out at the colony on this round
-  FIRST_RAID_HARD = 4
+  REBORN_HEALTH_NORMAL = 0.75 # share of his health he comes back with on normal (all of it on hard)
+  FIRST_RAID = 5 # Alrood rides out of his lair at the colony on this round
   RAID_STEPS = 3 # cells a rider covers in a round, whatever the terrain: the Horde knows its jungle
-  CHASE_RANGE = 3 # a rider goes for an outsider this close rather than for its quarry
-  CORRAL_HEALTH_NORMAL = 75 # three tank shells
-  RAID_TURNS = 7 # Alrood heads home if his raid hasn't found a fight by then
+  GUARD_STEPS = 2
+  CHASE_RANGE = 3 # a rider after a road crew goes for a soft outsider this close rather than for the crew
+  CORRAL_HEALTH_NORMAL = 80 # four tank shells (hard: all 120)
+  RAID_TURNS = 12 # Alrood heads home if his raid hasn't found a fight by then
+  SIEGE_RANGE = 4 # an outsider this close to a corral stops it mending and shaping
+  WOUNDED = 0.4 # below this share of health a rider rides home to a corral to be mended
+  MENDED = 0.9 # and leaves it again (to guard it, or on a new raid) once it's back to this
   WATER = ["river", "sea"]
   PLAYER_TYPES = ["colonialHall", "settler", "rifleman", "devilhornTank"]
   PLAYER_UPGRADES = ["intensiveIndustrialization", "engineKits", "combatEngineers", "automatedDefenses"]
   ROAD_SKILLS = ["buildRoad", "buildRoadDevilhornTank"]
+  SOFT_TYPES = ["settler", "mev", "autoturret"] # what a rider after a road crew goes for first, and stops for on its way
   CLEARED = "indevCleared" # cell extra: a road whose surroundings are revealed
 
   OBJ_FACTORY = "factory"
@@ -35,15 +47,17 @@ scenario IndustrialDevastation {
   KEY_CORRALS = "corrals" # the corrals, as ",id,id,"
   KEY_CORRAL_COUNT = "corralCount"
   KEY_DESTROYED = "corralsDestroyed"
-  KEY_GUARDS = "guards" # chironites shaped at the corrals
-  KEY_RAIDERS = "raiders" # outriders out on a raid; each one's quarry is "quarry:<id>"
+  KEY_GUARDS = "guards" # chironites shaped at the corrals; each one's corral is "home:<id>"
+  KEY_RAIDERS = "raiders" # outriders sent on a raid; each one's quarry is "quarry:<id>"
   KEY_ALROOD = "alrood" # Alrood's current unit id (a new one every rebirth)
-  KEY_ALROOD_MODE = "alroodMode" # guard (his corral), raid (the first raid) or berserk (no corrals left)
+  KEY_ALROOD_MODE = "alroodMode" # guard (his corral), raid (the first raid), mend (at a corral) or berserk (no corrals left)
   KEY_ALROOD_HOME = "alroodHome" # the corral he guards
   KEY_RAID_UNTIL = "raidUntil"
   KEY_REBIRTH_DUE = "rebirthDue" # the round he's reborn; 0 while he's alive, or dead for good
   KEY_REBIRTHS = "rebirths"
   KEY_DEATHS = "deaths"
+  CHAMPION_XP = "championXp" # the unit extra that holds a champion's experience (see CommonEffects)
+  KEY_ALROOD_XP = "alroodXp" # his champion experience: death doesn't take it
   KEY_NEXT_RAID = "nextRaid"
   KEY_RAIDS = "raids"
   KEY_NEXT_SHAPING = "nextShaping"
@@ -52,9 +66,11 @@ scenario IndustrialDevastation {
   KEY_ALARMS = "alarms" # corrals that saw a road crew this round, as ",id,id,"
   KEY_LANDFALL_SETTLERS = "landfallSettlers"
   KEY_PENDING = "pending" # events waiting for the human's turn, as ",event,event,"
+  KEY_REVENGE = "revenge" # due once the first corral burns, done once Alrood has ridden out for it
   KEY_OVER = "over"
   # Queued events, in the order they're told to the human.
-  EVENTS = ["firstRoad", "alroodRides", "raid", "alarm", "alroodFell", "corralFell", "alroodReborn", "alroodMortal", "victory"]
+  EVENTS = ["firstRoad", "alroodRides", "raid", "alarm", "alroodFell", "corralFell", "alroodRevenge", "alroodReborn", "alroodMortal",
+    "victory"]
 
   # ------------------------------------------------------------------ setup
 
@@ -84,6 +100,7 @@ scenario IndustrialDevastation {
       }
       @slot(crimson.upgradeTree, "tasteOfManflesh", crimson) # the riders drain their prey
     }
+    crimson.addEffect("IndevHordeSenses") # the Horde sees further in its jungle
     corralCount = 0
     for corral in @hordeUnits("crimsonCorral") {
       corralCount += 1
@@ -103,7 +120,7 @@ scenario IndustrialDevastation {
     @remember(KEY_REBIRTH_DUE, 0)
     @remember(KEY_RAIDS, 0)
     @remember(KEY_ROADS, 0)
-    @remember(KEY_NEXT_RAID, if @isHard() FIRST_RAID_HARD else FIRST_RAID_NORMAL)
+    @remember(KEY_NEXT_RAID, FIRST_RAID)
     @remember(KEY_NEXT_SHAPING, 1 + @shapeEvery())
     @summonAlrood(@marker("lair").content)
 
@@ -114,12 +131,6 @@ scenario IndustrialDevastation {
     @slot(vitarron.upgradeTree, "governanceAuraL1", player)
     for upgradeId in PLAYER_UPGRADES {
       @slot(player.upgradeTree, upgradeId, player)
-    }
-    if !@isHard() { # normal: a second tank came up the road from Landfall with the Viceroy
-      spot = @freeCellNear(@markerAt("landfallRoad"))
-      if spot != null {
-        spot.summon("devilhornTank", player)
-      }
     }
     # Settlers from Landfall, if the colony there did well
     bonus = @landfallBonus()
@@ -166,6 +177,7 @@ scenario IndustrialDevastation {
     @startObjective(OBJ_ALROOD, "indevAlrood", "elrood", @alroodDescription())
     @say("vitarron", @human(), "vitarronTitle", "indevFactoryHint", null)
     @say("settler", @human(), "settlerTitle", "indevRoadHint", null)
+    @varrenneSays("indevRaidHint")
     @resumeTimer()
   }
 
@@ -201,7 +213,7 @@ scenario IndustrialDevastation {
     } else if @inSet(KEY_CORRALS, unit.id) {
       @corralDestroyed(unit)
     } else if unit.id == @recall(KEY_ALROOD) {
-      @alroodDied()
+      @alroodDied(unit)
     }
   }
 
@@ -222,9 +234,11 @@ scenario IndustrialDevastation {
       return
     }
     @rebirth()
+    @mendAtCorrals()
     @shapeGuards()
     @sendRaids()
     @marchRaiders()
+    @marchGuards()
     @alroodRides()
   }
 
@@ -239,6 +253,13 @@ scenario IndustrialDevastation {
         Game.positionCamera(chief.coordinates)
       }
       Game.showMessage(@t("indevAlroodRides"))
+    } else if event == "alroodRevenge" {
+      chief = @alrood()
+      if chief != null {
+        Game.positionCamera(chief.coordinates)
+      }
+      @alroodSays("indevAlroodRevenge")
+      Game.showMessage(@t("indevAlroodRides"))
     } else if event == "raid" {
       Game.showMessage(@t("indevRaid"))
     } else if event == "alarm" {
@@ -248,7 +269,10 @@ scenario IndustrialDevastation {
       @updateAlroodObjective()
     } else if event == "corralFell" {
       @updateCorralsObjective()
-      if !@corralsStanding().isEmpty {
+      standingNow = @corralsStanding().count(=> true)
+      if standingNow == 1 {
+        @varrenneSays("indevLastCorral")
+      } else if standingNow > 1 {
         @varrenneSays("indevCorralFell")
       }
     } else if event == "alroodReborn" {
@@ -277,6 +301,9 @@ scenario IndustrialDevastation {
   corralDestroyed(corral) {
     @remember(KEY_DESTROYED, @num(KEY_DESTROYED) + 1)
     @queue("corralFell")
+    if @num(KEY_DESTROYED) == 1 && @corralsStanding().count(=> true) >= 2 {
+      @remember(KEY_REVENGE, "due") # Alrood answers the first fire with one of his own (see sendRaids)
+    }
     if @corralsStanding().isEmpty {
       @remember(KEY_REBIRTH_DUE, 0) # nowhere left to be reborn
       if @alrood() == null {
@@ -288,8 +315,9 @@ scenario IndustrialDevastation {
     }
   }
 
-  alroodDied {
+  alroodDied(chief) {
     @remember(KEY_DEATHS, @num(KEY_DEATHS) + 1)
+    @remember(KEY_ALROOD_XP, chief.getExtraValue(CHAMPION_XP) ?? 0)
     if @corralsStanding().isEmpty {
       @remember(KEY_REBIRTH_DUE, 0)
       @queue("victory")
@@ -299,7 +327,7 @@ scenario IndustrialDevastation {
     }
   }
 
-  # Alrood walks out of the corral furthest from the outsiders, whole again.
+  # Alrood walks out of the corral furthest from the outsiders.
   rebirth {
     due = @num(KEY_REBIRTH_DUE)
     if due <= 0 || Game.turn < due {
@@ -331,6 +359,9 @@ scenario IndustrialDevastation {
       return false # every cell around is taken: he tries again next round
     }
     chief = spot.summon("elrood", @horde())
+    if @num(KEY_ALROOD_XP) > 0 && chief.getExtraValue(CHAMPION_XP) != null {
+      chief.updateExtra(CHAMPION_XP, @num(KEY_ALROOD_XP)) # the corrals remember his shape, and he remembers the fights
+    }
     @remember(KEY_ALROOD, chief.id)
     @remember(KEY_ALROOD_HOME, corral.id)
     @remember(KEY_ALROOD_MODE, "guard")
@@ -359,6 +390,34 @@ scenario IndustrialDevastation {
     }
   }
 
+  # The corrals reshape the Horde's wounded: every rider next to one gets some of its flesh back each round, as long
+  # as no outsider is at the corral (a corral under attack has other things to do: it neither mends nor shapes).
+  mendAtCorrals {
+    standing = @corralsStanding()
+    if standing.isEmpty {
+      return
+    }
+    hordeId = @horde().id
+    chiefId = @recall(KEY_ALROOD) ?? ""
+    peaceful = []
+    for corral in standing {
+      if !@underSiege(corral) {
+        peaceful.add(corral)
+      }
+    }
+    for unit in Game.grid.allUnits.where(=> $0.owner.id == hordeId && $0.coordinates != null && !$0.isBuilding && $0.hp < $0.health) {
+      nearCorral = false
+      for corral in peaceful {
+        if @distance(unit.coordinates, corral.coordinates) <= 1 {
+          nearCorral = true
+        }
+      }
+      if nearCorral {
+        unit.restoreHealth(if unit.id == chiefId @mend() * 2 else @mend())
+      }
+    }
+  }
+
   # Every few rounds each corral shapes a chironite to guard it, up to a few each.
   shapeGuards {
     if Game.turn < @num(KEY_NEXT_SHAPING) {
@@ -367,7 +426,7 @@ scenario IndustrialDevastation {
     @remember(KEY_NEXT_SHAPING, Game.turn + @shapeEvery())
     shaped = false
     for corral in @corralsStanding() {
-      if @guardsNear(corral.coordinates) < @guardCap() {
+      if @guardsOf(corral) < @guardCap() && !@underSiege(corral) {
         shaped = @shapeGuard(corral) || shaped
       }
     }
@@ -381,8 +440,57 @@ scenario IndustrialDevastation {
     if spot == null {
       return false
     }
-    @addToSet(KEY_GUARDS, spot.summon("chironite", @horde()).id)
+    guard = spot.summon("chironite", @horde())
+    @addToSet(KEY_GUARDS, guard.id)
+    @remember("home:" + guard.id, corral.id)
     return true
+  }
+
+  underSiege(corral) => @nearestPlayerUnit(corral.coordinates, SIEGE_RANGE) != null
+
+  guardsOf(corral) {
+    count = 0
+    for guard in @unitsIn(KEY_GUARDS) {
+      if @recall("home:" + guard.id) == corral.id {
+        count += 1
+      }
+    }
+    return count
+  }
+
+  # A guard stays in its clearing: it rides out at outsiders who come close to its corral, rides back to be mended
+  # when badly hurt, and goes home otherwise. The guards of a corral that burned ride for the colony, for revenge: they
+  # join the raids (and the next corral doesn't get any stronger).
+  marchGuards {
+    for guard in @unitsIn(KEY_GUARDS) {
+      guardAt = guard.coordinates
+      if @recall("home:" + guard.id) == "raid" {
+        continue # one of the raiders now
+      }
+      home = @unitById(@recall("home:" + guard.id) ?? "")
+      if home == null || !@inSet(KEY_CORRALS, home.id) {
+        @remember("home:" + guard.id, "raid")
+        @remember("retired:" + guard.id, "no")
+        @addToSet(KEY_RAIDERS, guard.id)
+        continue
+      }
+      homeAt = home.coordinates
+      if @nearestPlayerUnit(guardAt, 1) != null {
+        continue # in a fight: the Horde's own turn does the fighting
+      }
+      if guard.hp < guard.health * WOUNDED {
+        if @distance(guardAt, homeAt) > 1 {
+          @trek(guard, homeAt, GUARD_STEPS)
+        }
+        continue
+      }
+      intruder = @nearestPlayerUnit(homeAt, @guardReach())
+      if intruder != null {
+        @trek(guard, intruder.coordinates, GUARD_STEPS)
+      } else if @distance(guardAt, homeAt) > 2 {
+        @trek(guard, homeAt, GUARD_STEPS)
+      }
+    }
   }
 
   # ------------------------------------------------------------------ the raids
@@ -408,7 +516,9 @@ scenario IndustrialDevastation {
   }
 
   # Corrals that saw a road crew send outriders after it; every few rounds a corral (they take turns) sends a raid
-  # at the colony. The first raid is Alrood's own.
+  # at the colony. The first raid is Alrood's own, and he leads another, bigger one when the first corral burns. Each
+  # corral that burns makes the raids smaller, and the last one sends none: it keeps its riders home. The longer the
+  # corrals stand, the bigger the raids (see raidSize).
   sendRaids {
     standing = @corralsStanding()
     alarms = @recall(KEY_ALARMS) ?? ""
@@ -424,20 +534,30 @@ scenario IndustrialDevastation {
         }
       }
     }
+    chief = @alrood()
+    if @recall(KEY_REVENGE) == "due" && chief != null && standing.size >= 2 {
+      # the first corral burned: Alrood leads a raid at the colony himself, the Hall his mark
+      @remember(KEY_REVENGE, "done")
+      @raid(@homeCorral() ?? standing.0, @raidSize(standing.size) + 1, null)
+      @remember(KEY_ALROOD_MODE, "raid")
+      @remember(KEY_RAID_UNTIL, Game.turn + RAID_TURNS)
+      @remember(KEY_NEXT_RAID, Math.max(@num(KEY_NEXT_RAID), Game.turn + @raidEvery()))
+      @queue("alroodRevenge")
+      return
+    }
     if Game.turn < @num(KEY_NEXT_RAID) {
       return
     }
     raidCount = @num(KEY_RAIDS) + 1
     @remember(KEY_RAIDS, raidCount)
     @remember(KEY_NEXT_RAID, Game.turn + @raidEvery())
-    chief = @alrood()
     if raidCount == 1 && chief != null {
       home = @homeCorral() ?? standing.0
       @raid(home, @firstRaidSize(), null)
       @remember(KEY_ALROOD_MODE, "raid")
       @remember(KEY_RAID_UNTIL, Game.turn + RAID_TURNS)
       @queue("alroodRides")
-    } else if @raid(standing.(raidCount % standing.size), @raidSize(), null) { # at the colony
+    } else if standing.size > 1 && @raid(standing.(raidCount % standing.size), @raidSize(standing.size), null) { # at the colony
       @queue("raid")
     }
   }
@@ -462,54 +582,112 @@ scenario IndustrialDevastation {
     return sent
   }
 
-  # Riders ride by the script, not by sight, and through the jungle as if it were open ground: after their quarry
-  # (a road crew), or the outsider nearest them, or the colony. Next to an outsider they stop; the Horde's own turn
-  # does the fighting.
+  # Riders ride by the script, not by sight, and through the jungle as if it were open ground. A badly hurt rider
+  # rides home to the nearest corral to be mended (and stays to guard it if it's short of guards). A rider sent after
+  # a road crew goes for the softest outsider around it (a settler, an MEV, a turret, anything badly hurt), then the
+  # crew itself; a raid at the colony rides for the Colonial Hall, round the tanks. Next to its prey, or to anything
+  # soft on the way, it stops: the Horde's own turn does the fighting (and won't waste blows on a sound tank).
   marchRaiders {
-    for rider in @unitsIn(KEY_RAIDERS) {
+    standing = @corralsStanding()
+    for rider in @raiders() {
       riderAt = rider.coordinates
-      if @nearestPlayerUnit(riderAt, 1) == null {
-        quarry = @unitById(@recall("quarry:" + rider.id) ?? "")
-        prey = @nearestPlayerUnit(riderAt, CHASE_RANGE)
-        goal = quarry?.coordinates ?? prey?.coordinates ?? @hallAt()
-        @trek(rider, goal, RAID_STEPS)
+      if !standing.isEmpty && (rider.hp < rider.health * WOUNDED || @recall("mending:" + rider.id) == "yes") {
+        @rideHome(rider, standing)
+        continue
+      }
+      quarry = @unitById(@recall("quarry:" + rider.id) ?? "")
+      prey = null
+      if quarry != null { # after a road crew: its settlers and MEVs before its tanks
+        prey = @softPrey(riderAt, CHASE_RANGE) ?? @softPrey(quarry.coordinates, 2)
+      }
+      goal = prey ?? quarry ?? @hallUnit() ?? @nearestPlayerUnit(riderAt, 99)
+      if goal == null {
+        continue
+      }
+      if @distance(riderAt, goal.coordinates) > 1 && !@nextToSoftPrey(riderAt) {
+        @ride(rider, goal.coordinates, RAID_STEPS)
       }
     }
   }
 
-  # Alrood leads the first raid, then guards his corral (the one he was last reborn at; the nearest one if it falls)
-  # and rides out at outsiders who come near it. With no corral left he goes for the outsiders himself.
+  # To the nearest corral, and stays by it until mended.
+  rideHome(rider, standing) {
+    riderAt = rider.coordinates
+    if standing.isEmpty {
+      return
+    }
+    corral = @nearestOf(standing, riderAt)
+    if rider.hp >= rider.health * MENDED {
+      # mended: it stays to guard the corral if the corral is short of guards, or rides out again
+      @remember("mending:" + rider.id, "no")
+      if @guardsOf(corral) < @guardCap() {
+        @remember("retired:" + rider.id, "yes")
+        @addToSet(KEY_GUARDS, rider.id)
+        @remember("home:" + rider.id, corral.id)
+      }
+      return
+    }
+    @remember("mending:" + rider.id, "yes")
+    if @distance(riderAt, corral.coordinates) > 1 && @nearestPlayerUnit(riderAt, 1) == null {
+      @trek(rider, corral.coordinates, RAID_STEPS)
+    }
+  }
+
+  # Alrood leads the first raid (and the one after the first corral burns), then guards his corral (the one he was
+  # last reborn at; the nearest one if it falls) and rides out at outsiders who come near it. Badly hurt, he rides back to a corral to be mended. With no corral
+  # left he comes for the outsiders himself, the Viceroy first.
   alroodRides {
     chief = @alrood()
     if chief == null {
       return
     }
     alroodAt = chief.coordinates
-    if @nearestPlayerUnit(alroodAt, 1) != null {
-      return # already in a fight
-    }
     mode = @recall(KEY_ALROOD_MODE) ?? "guard"
     if mode == "raid" && Game.turn >= @num(KEY_RAID_UNTIL) {
       mode = "guard"
-      @remember(KEY_ALROOD_MODE, mode)
     }
+    if mode != "berserk" && mode != "mend" && chief.hp < chief.health * WOUNDED {
+      mode = "mend"
+    }
+    if mode == "mend" && chief.hp >= chief.health * MENDED {
+      mode = "guard"
+    }
+    @remember(KEY_ALROOD_MODE, mode)
     if mode == "berserk" {
-      prey = @nearestPlayerUnit(alroodAt, 99)
-      if prey != null {
-        @trek(chief, prey.coordinates, RAID_STEPS)
+      if @nearestPlayerUnit(alroodAt, 1) == null {
+        prey = @unitOf(@human(), "vitarron") ?? @nearestPlayerUnit(alroodAt, 99)
+        if prey != null {
+          @trek(chief, prey.coordinates, RAID_STEPS)
+        }
       }
-    } else if mode == "raid" {
-      prey = @nearestPlayerUnit(alroodAt, CHASE_RANGE)
-      quarry = @unitById(@recall(KEY_CREW) ?? "")
-      @trek(chief, prey?.coordinates ?? quarry?.coordinates ?? @hallAt(), RAID_STEPS)
-    } else {
-      home = @homeCorral()
-      intruder = if home == null null else @nearestPlayerUnit(home.coordinates, @guardAlert())
-      if intruder != null {
-        @trek(chief, intruder.coordinates, RAID_STEPS)
-      } else if home != null && @distance(alroodAt, home.coordinates) > 1 {
+      return
+    }
+    home = @homeCorral()
+    if mode == "mend" {
+      if home != null && @distance(alroodAt, home.coordinates) > 1 {
         @trek(chief, home.coordinates, RAID_STEPS)
       }
+      return
+    }
+    if @nextToSoftPrey(alroodAt) {
+      return # already at a kill
+    }
+    if mode == "raid" {
+      prey = @softPrey(alroodAt, 2)
+      goal = prey ?? @hallUnit()
+      if goal != null && @distance(alroodAt, goal.coordinates) > 1 {
+        @ride(chief, goal.coordinates, RAID_STEPS)
+      }
+      return
+    }
+    if @nearestPlayerUnit(alroodAt, 1) != null {
+      return # in a fight
+    }
+    intruder = if home == null null else (@softPrey(home.coordinates, @guardAlert()) ?? @nearestPlayerUnit(home.coordinates, @guardAlert()))
+    if intruder != null {
+      @trek(chief, intruder.coordinates, RAID_STEPS)
+    } else if home != null && @distance(alroodAt, home.coordinates) > 1 {
+      @trek(chief, home.coordinates, RAID_STEPS)
     }
   }
 
@@ -527,6 +705,28 @@ scenario IndustrialDevastation {
     @remember(KEY_ALROOD_HOME, home.id)
     return home
   }
+
+  # The outsider a rider here would rather hit: settlers, MEVs and turrets, or anyone badly hurt.
+  softPrey(origin, maxRange) {
+    if origin == null {
+      return null
+    }
+    playerId = @human().id
+    here = Game.grid.elementAt(origin)
+    best = null
+    bestDistance = maxRange + 1
+    for candidate in Game.grid.allUnits.where(=> $0.owner.id == playerId && $0.coordinates != null && !$0.isBuilding) {
+      if candidate.type.id in SOFT_TYPES || candidate.hp < candidate.health * WOUNDED {
+        candidateDistance = here.distance(candidate.coordinates)
+        if candidateDistance < bestDistance {
+          best = candidate
+          bestDistance = candidateDistance
+        }
+      }
+    }
+    return best
+  }
+  nextToSoftPrey(origin) => @softPrey(origin, 1) != null
 
   # ------------------------------------------------------------------ the end
 
@@ -600,18 +800,23 @@ scenario IndustrialDevastation {
 
   # ------------------------------------------------------------------ difficulty
 
-  guardsAtStart => if @isHard() 2 else 1
-  guardCap => if @isHard() 2 else 1
+  guardsAtStart => 2
+  guardCap => if @isHard() 3 else 2
   shapeEvery => if @isHard() 4 else 6
-  raidEvery => if @isHard() 4 else 7
-  guardAlert => if @isHard() 4 else 2 # Alrood rides out at outsiders this close to his corral
-  raidSize => if @isHard() 3 else 2
-  firstRaidSize => if @isHard() 2 else 1
+  guardReach => 3 # guards ride out at outsiders this close to their corral
+  guardAlert => if @isHard() 4 else 3 # Alrood rides out at outsiders this close to his corral
+  mend => if @isHard() 10 else 8 # health a rider next to a corral gets back each round (Alrood twice that)
+  raidEvery => 7
+  # riders in a raid at the colony: one more than the corrals still standing (the last one sends none), and one more
+  # for every few rounds the corrals have stood, so that a colony that sits tight is not safe either
+  raidSize(standingCount) => Math.min(@maxRaiders(), standingCount + 1 + @grownBy())
+  grownBy => Math.round(Math.floor(Game.turn / (if @isHard() 18 else 20)))
+  firstRaidSize => 3
   alarmSize => if @isHard() 2 else 1
-  alarmCooldown => if @isHard() 3 else 6
-  alarmRange => if @isHard() 5 else 4
-  maxRaiders => if @isHard() 6 else 3
-  raiderRoom => @maxRaiders() - @unitsIn(KEY_RAIDERS).count(=> true)
+  alarmCooldown => if @isHard() 4 else 6
+  alarmRange => if @isHard() 6 else 5
+  maxRaiders => if @isHard() 8 else 6
+  raiderRoom => @maxRaiders() - @raiders().count(=> true)
 
   # ------------------------------------------------------------------ Landfall
 
@@ -692,9 +897,10 @@ scenario IndustrialDevastation {
     return Game.grid.allUnits.where(=> $0.coordinates != null && ("," + $0.id + ",") in members)
   }
   corralsStanding => @unitsIn(KEY_CORRALS)
+  # riders still out on a raid (a mended one stays home to guard, "retired:<id>")
+  raiders => @unitsIn(KEY_RAIDERS).where(=> @recall("retired:" + $0.id) != "yes")
   # (Lambdas only capture parameters here: a lambda that captures a local of a loop or of a function that returns
   # early fails with "Unable to read upvalue from stack".)
-  guardsNear(center) => @unitsIn(KEY_GUARDS).count(=> @distance($0.coordinates, center) <= 2)
   nearestOf(units, center) => units.minBy(=> @distance($0.coordinates, center))
   alrood => @unitById(@recall(KEY_ALROOD) ?? "")
   unitById(unitId) => Game.grid.allUnits.first(=> $0.id == unitId && $0.coordinates != null)
@@ -720,7 +926,8 @@ scenario IndustrialDevastation {
   marker(comment) => Game.grid.cells.first(=> $0.comment == comment)
   markerAt(comment) => @marker(comment).coordinates
   distance(a, b) => Game.grid.elementAt(a).distance(b)
-  hallAt => @unitOf(@human(), "colonialHall")?.coordinates ?? Game.grid.startingLocations.0
+  hallUnit => @unitOf(@human(), "colonialHall")
+  hallAt => @hallUnit()?.coordinates ?? Game.grid.startingLocations.0
   unitOf(player, typeId) => player.ownedUnits.first(=> $0.type.id == typeId && $0.coordinates != null)
   hordeUnits(typeId) {
     hordeId = @horde().id
@@ -761,30 +968,67 @@ scenario IndustrialDevastation {
     return if nearest == null 99 else @distance(origin, nearest.coordinates)
   }
 
-  # Up to steps cells over land, each one closer to goal (whatever the terrain: the Horde knows the jungle).
-  trek(walker, goal, steps) {
+  # Up to steps cells over land towards goal, whatever the terrain (the Horde knows the jungle): to the free cell
+  # closest to goal it can get to that way, riding past (not through) its own riders, round outsiders and buildings.
+  trek(walker, goal, steps) => @march(walker, goal, steps, false)
+  # The same for a raid, which gives the outsiders' tanks a wide berth on its way: it won't stop next to a sound tank
+  # unless that's where its prey is.
+  ride(walker, goal, steps) => @march(walker, goal, steps, true)
+
+  march(walker, goal, steps, wary) {
     origin = walker.coordinates
     if origin == null || goal == null {
       return false
     }
-    at = Game.grid.elementAt(origin)
+    hordeId = @horde().id
+    tankCells = []
+    if wary {
+      for tank in @human().ownedUnits.where(=> $0.type.id == "devilhornTank" && $0.coordinates != null && $0.hp * 2 >= $0.health) {
+        tankCells.add(Game.grid.elementAt(tank.coordinates))
+      }
+    }
+    start = Game.grid.elementAt(origin)
+    best = start
+    bestDistance = start.distance(goal)
+    seen = [:]
+    seen.(@cellKey(origin)) = true
+    frontier = [start]
     for i in 0..steps {
-      nextCell = null
-      nextDistance = at.distance(goal)
-      for land in Game.grid.ringAround(at.coordinates, 1) {
-        if land.content == null && !(land.terrain in WATER) && land.distance(goal) < nextDistance {
-          nextCell = land
-          nextDistance = land.distance(goal)
+      nextFrontier = []
+      for cell in frontier {
+        for land in Game.grid.ringAround(cell.coordinates, 1) {
+          key = @cellKey(land.coordinates)
+          if seen.(key) != null || land.terrain in WATER {
+            continue
+          }
+          seen.(key) = true
+          occupant = land.content
+          if occupant != null && (occupant.owner.id != hordeId || occupant.isBuilding) {
+            continue
+          }
+          nextFrontier.add(land)
+          landDistance = land.distance(goal)
+          if occupant == null && landDistance < bestDistance && (landDistance <= 1 || !@nextToAny(land, tankCells)) {
+            best = land
+            bestDistance = landDistance
+          }
         }
       }
-      if nextCell != null {
-        at = nextCell
-      }
+      frontier = nextFrontier
     }
-    if at.distance(origin) == 0 {
+    if best.distance(origin) == 0 {
       return false
     }
-    Server.move(origin, at.coordinates, 0)
+    Server.move(origin, best.coordinates, 0)
     return true
+  }
+  cellKey(c) => "" + c.0 + "," + c.1 + "," + c.2
+  nextToAny(cell, others) {
+    for other in others {
+      if other.distance(cell.coordinates) <= 1 {
+        return true
+      }
+    }
+    return false
   }
 }

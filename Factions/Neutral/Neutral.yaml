@@ -175,6 +175,9 @@ units:
     title: rogueWarriorTitle
     description: warriorDescription
     image: ../Sanghoy/Images/Warrior/warrior
+    sounds:
+      attack: ../Sanghoy/Sounds/Warrior/Attack
+      die: ../Sanghoy/Sounds/Warrior/Die
     flavor: warriorFlavor
     merit: 100
     h: 50
@@ -196,6 +199,8 @@ units:
     title: rogueShadespearTitle
     description: shadespearDescription
     image: ../Sanghoy/Images/shadespear
+    sounds:
+      attack: ../Sanghoy/Sounds/Shadespear/Attack
     flavor: shadespearFlavor
     merit: 120
     h: 40
@@ -260,6 +265,9 @@ units:
     title: deserterSquadTitle
     description: deserterSquadDescription
     image: ../Frenza/Images/Rifleman/rifleman
+    sounds:
+      attack: ../Frenza/Sounds/Rifleman/Attack
+      die: ../Frenza/Sounds/Rifleman/Die
     flavor: deserterSquadFlavor
     merit: 300
     h: 80
@@ -282,6 +290,8 @@ units:
     title: raiderWarbandTitle
     description: raiderDescription
     image: ../Sanghoy/Images/raider
+    sounds:
+      attack: ../Sanghoy/Sounds/Raider/Attack
     flavor: raiderFlavor
     merit: 300
     h: 75
@@ -325,6 +335,8 @@ units:
     title: dementedBeastlordTitle
     description: beastlordDescription
     image: ../Sanghoy/Images/beastlord
+    sounds:
+      attack: ../Sanghoy/Sounds/Beastlord/Attack
     flavor: dementedBeastlordFlavor
     merit: 500
     h: 90
@@ -350,6 +362,8 @@ units:
     title: hermitCyclopsTitle
     description: cyclopsDescription
     image: ../Sanghoy/Images/cyclops
+    sounds:
+      attack: ../Sanghoy/Sounds/Cyclops/Attack
     flavor: hermitCyclopsFlavor
     merit: 500
     h: 110
@@ -461,6 +475,8 @@ units:
     title: alroodTitle
     description: alroodDescription
     image: Images/alrood
+    sounds:
+      attack: ../Sanghoy/Sounds/Warchief/Attack
     projectile: slash
     flavor: alroodFlavor
     merit: 800
@@ -489,6 +505,8 @@ units:
     title: crimsonOutriderTitle
     description: crimsonOutriderDescription
     image: Images/crimsonOutrider
+    sounds:
+      attack: ../Sanghoy/Sounds/Raider/Attack
     projectile: slash
     flavor: crimsonOutriderFlavor
     merit: 180

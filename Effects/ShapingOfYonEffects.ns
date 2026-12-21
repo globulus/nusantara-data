@@ -1,11 +1,141 @@
 import "CommonEffects"
 import "OnTheBanksOfDairEffects"
+import "../Bots/CustomGameBots"
 
 # Mission 5 of On the Banks of Dair: Shaping of Yon.
 
 YON_SCENARIO = "ShapingOfYon"
+
+# The outsiders' commander. The mission script sends the machines (waves from the forward base, down the ridge trail
+# and along the causeway, and the airship's turrets); this bot fights them: the stock bot's attacks (worth weighed
+# against losses), threat map and retreat of the wounded, NormalAi's tier on normal and HardAi's on hard (focus fire).
+# What's different:
+#   - No gathering at home: a wave marches as soon as it's sent (advanceRatio 0), straight for the Sacrificial Well
+#     (what the outsiders came to destroy), fighting whatever it meets on the way.
+#   - A shot at the Well counts double (until Yon has risen).
+#   - The ridge riflemen (scenario extra "hunters") are after Kagaalu, the thralls and the shapers: they march on the
+#     nearest one they can see, and a shot at one of them counts double. With none in sight they make for the Well too.
+#   - Once Yon has risen, every machine falls back to hold the base, except the Colossus Tank (extra "colossus"): it
+#     goes for Yon, and doesn't pull back.
+#   - The base's own turrets (scenario extra "baseGuards") hold their ground; it doesn't explore, research or concede
+#     (it has no hero or miners, so the stock bot would concede on a quiet turn and leave the game).
+YON_WELL_BIAS = 2
+YON_PREY_BIAS = 2
+YON_HUNTER_WALLS = 0.2 # what the riflemen make of a shot at a building
+YON_PREY = ["kagaalu", "thrall", "shaper", "sarcomancer"]
+
+ai YonOutsidersAi is MeleeAi {
+  init {
+    @maxMoves = 50
+  }
+
+  awake {
+    super.awake()
+    @maxMoves = if @yonIsHard() 80 else 50 # HardAi : NormalAi
+  }
+
+  yonIsHard => Game.currentScenario?.difficulty == "hard"
+
+  plansAttacks => @yonIsHard()
+  advanceRatio => 0
+
+  # (its depots are buildings too, but the base is where it falls back to)
+  homeOf(player, minerProducers) {
+    base = player.ownedUnits.first(=> $0.type.id in ["factory", "barracks"] && $0.coordinates != null)
+    return base?.coordinates ?? super.homeOf(player, minerProducers)
+  }
+
+  objectiveFor(player, home, enemies) {
+    live = Game.currentScenario
+    if (live?.getExtraValue("yonRisen") ?? "") == "yes" && home != null {
+      return home
+    }
+    well = Game.grid.allUnits.first(=> $0.type.id == "sacrificialWell" && $0.coordinates != null && !player.isAllyOf($0))
+    if well != null {
+      return well.coordinates
+    }
+    return super.objectiveFor(player, home, enemies)
+  }
+
+  # The Well is what they came for: a shot at it is worth twice what the stock bot makes of it (a building, so no
+  # retaliation; without this the machines traded shots with the warriors in front of it instead).
+  attackValue(option, options) {
+    value = super.attackValue(option, options)
+    if option.soldier.type.id == "yonColossus" {
+      # the duel: it trades blows with Yon whatever they cost
+      return if option.target.type.id == "yon" Math.max(value, 1) * 4 + 100 else value
+    }
+    if value <= 0 {
+      return value
+    }
+    if @inExtra("hunters", option.soldier) {
+      if option.target.type.id in YON_PREY {
+        return value * YON_PREY_BIAS
+      }
+      return if option.target.isBuilding value * YON_HUNTER_WALLS else value
+    } else if option.target.type.id == "sacrificialWell" && (Game.currentScenario?.getExtraValue("yonRisen") ?? "") != "yes" {
+      return value * YON_WELL_BIAS
+    }
+    return value
+  }
+
+  inExtra(key, unit) => ("," + unit.id + ",") in (Game.currentScenario?.getExtraValue(key) ?? "")
+
+  advance(player, soldiers, objective, home, ready) {
+    movers = soldiers.where(=> !@inExtra("baseGuards", $0))
+    yonRisen = (Game.currentScenario?.getExtraValue("yonRisen") ?? "") == "yes"
+    if yonRisen {
+      duelist = movers.where(=> $0.type.id == "yonColossus")
+      yon = Game.grid.allUnits.first(=> $0.type.id == "yon" && $0.coordinates != null)
+      if !duelist.isEmpty && yon != null {
+        chase = super.advance(player, duelist, yon.coordinates, home, true)
+        if chase != REJECTED_ACTION {
+          return chase
+        }
+      }
+      return super.advance(player, movers.where(=> $0.type.id != "yonColossus"), objective, home, ready)
+    }
+    hunters = movers.where(=> @inExtra("hunters", $0))
+    if !hunters.isEmpty {
+      prey = @preyInSight(player, hunters)
+      if prey != null {
+        hunt = super.advance(player, hunters, prey, home, ready)
+        if hunt != REJECTED_ACTION {
+          return hunt
+        }
+        movers = movers.where(=> !@inExtra("hunters", $0))
+      }
+    }
+    return super.advance(player, movers, objective, home, ready)
+  }
+
+  # Where the quarry nearest to the hunters is, among what the outsiders can see; null if they see none.
+  preyInSight(player, hunters) {
+    seen = Game.grid.visibleCells(player).where(=> $0.content != null && $0.content.type.id in YON_PREY && !player.isAllyOf($0.content))
+    if seen.isEmpty {
+      return null
+    }
+    lead = hunters.0.coordinates
+    return seen.minBy(=> $0.distance(lead)).coordinates
+  }
+
+  # (the Colossus fights on, however hurt)
+  retreat(player, soldiers, home) => super.retreat(player, soldiers.where(=> $0.type.id != "yonColossus"), home)
+
+  explore(player) => REJECTED_ACTION
+  researchUpgrade(majorProducerIds, minorProducerIds) => REJECTED_ACTION
+  playUpgrade(playableCards) => REJECTED_ACTION
+  concede(player, playableCards, miners, hero, heroProducer, unitProducers, soldiers) => REJECTED_ACTION
+}
 YON_OFFER_CHUNK = 10 # Blood poured into the Well with each offering
 YON_KEY_OFFERED = "bloodOffered" # the Well's tally, a scenario extra (the mission script reads it too)
+YON_KEY_RISEN = "yonRisen"
+YON_KEY_WAKE_AT = "wakeAt" # the Blood it takes to wake him (set by the mission script)
+
+# Yon is shaped by what he's offered: the Well keeps a tally for his arms, his hide and his legs (scenario extras
+# "bloodArms", "bloodHide", "bloodLegs"). Every YON_PART_STEP Blood makes that part a step stronger, up to five steps.
+YON_PART_STEP = 20
+YON_PART_MAX = 100
 
 # Scenario extras can come back from a saved game as text: this reads them as a number either way.
 fn yonNumber(value) => if value == null 0 else Math.round(value)
@@ -23,8 +153,133 @@ fn yonBloodOf(player, upTo) {
   return blood
 }
 
-# Moves the player's Blood into the Well's tally. Costs no action, so it can be offered any time, as often as the
-# player likes: the choice is what to keep for sarcomancy and shaping.
+fn yonIsMission() => Game.currentScenario.scriptId == YON_SCENARIO
+
+# Takes up to `limit` of the caster's Blood and adds it to the Well's tally; how much it was.
+fn yonPour(caster, limit) {
+  player = caster.owner
+  amount = yonBloodOf(player, limit)
+  if amount <= 0 {
+    return 0
+  }
+  player.pay([u: amount])
+  live = Game.currentScenario
+  live.addOrUpdateExtra(YON_KEY_OFFERED, YON_KEY_OFFERED, "", yonNumber(live.getExtraValue(YON_KEY_OFFERED)) + amount)
+  Game.animateVisualFx([
+    [
+      type: "blood",
+      coordinates: caster.coordinates
+    ],
+    [
+      type: "aura",
+      coordinates: caster.coordinates,
+      color: "#8B0000"
+    ]
+  ])
+  return amount
+}
+
+# Moves the player's Blood into the Well, for one part of Yon. Costs no action, so it can be offered any time, as
+# often as the player likes: the choices are what to keep for sarcomancy and shaping, and what Yon should become.
+effect YonOfferPart {
+  trigger = Triggers.cast
+
+  targets => Targets.none
+
+  cost(caster) => [ap: 0]
+
+  key => "bloodArms"
+
+  tally => yonNumber(Game.currentScenario.getExtraValue(@key()))
+
+  isEnabled(caster) => [
+    [yonIsMission(), "Only the Well of the Mire answers."],
+    [@tally() < YON_PART_MAX, "The Well takes no more for this."],
+    [caster.owner.canPay([u: 1]), "You have no Blood to offer."]
+  ]
+
+  run(caster, target) {
+    amount = yonPour(caster, Math.min(YON_OFFER_CHUNK, YON_PART_MAX - @tally()))
+    if amount > 0 {
+      Game.currentScenario.addOrUpdateExtra(@key(), @key(), "", @tally() + amount)
+      Game.logEvent("$amount Blood is poured into the Sacrificial Well.", LogLevels.positive, caster.coordinates)
+    }
+  }
+
+  gift(step) => ""
+
+  description(caster) {
+    if !yonIsMission() {
+      return ""
+    }
+    held = @tally()
+    step = held // YON_PART_STEP
+    text = "Pour up to $YON_OFFER_CHUNK Blood into the Well. Costs no action.\nOffered: $held of $YON_PART_MAX. Every $YON_PART_STEP is a step.\nNow: $(@gift(step))"
+    return if step >= YON_PART_MAX // YON_PART_STEP text else text + "\nNext step: $(@gift(step + 1))"
+  }
+}
+
+# What each step is worth. (Yon's own numbers, in OnTheBanksOfDair.yaml, are those of a Yon with two steps of arms and
+# two or three of hide: the modifiers below move him up or down from there.)
+fn yonArmsAttack(step) => 32 + 4 * step
+fn yonArmsLob(step) => 30 + 5 * step
+fn yonArmsRange(step) => if step >= 4 4 else 3
+fn yonHideDefense(step) => 3 + (step + 1) // 2
+fn yonHideRegeneration(step) => 2 + 2 * step
+fn yonLegsSpeed(step) => [4, 5, 6, 6, 8, 8].(step)
+
+fn yonArmsGift(step) => "attack $(yonArmsAttack(step)), and boulders for $(yonArmsLob(step)) damage at range $(yonArmsRange(step))."
+fn yonHideGift(step) => "defense $(yonHideDefense(step)), and $(yonHideRegeneration(step)) health back a turn."
+fn yonLegsGift(step) => if step == 0 "$(yonLegsSpeed(step)) actions a turn; swamp, jungle and hills slow him." \
+  else "$(yonLegsSpeed(step)) actions a turn, and no ground slows him."
+
+effect YonOfferArms is YonOfferPart {
+  key => "bloodArms"
+
+  gift(step) => yonArmsGift(step)
+}
+
+effect YonOfferHide is YonOfferPart {
+  key => "bloodHide"
+
+  gift(step) => yonHideGift(step)
+}
+
+effect YonOfferLegs is YonOfferPart {
+  key => "bloodLegs"
+
+  gift(step) => yonLegsGift(step)
+}
+
+# Wakes Yon as he is (the mission script raises him, see onSkillCast).
+effect YonWake {
+  trigger = Triggers.cast
+
+  targets => Targets.none
+
+  cost(caster) => [ap: 0]
+
+  needed => yonNumber(Game.currentScenario.getExtraValue(YON_KEY_WAKE_AT))
+
+  isEnabled(caster) => [
+    [yonIsMission(), "Only the Well of the Mire answers."],
+    [yonNumber(Game.currentScenario.getExtraValue(YON_KEY_OFFERED)) >= @needed(), "He can't be woken before the Well holds $(@needed()) Blood."]
+  ]
+
+  run(caster, target) {
+    Game.animateVisualFx([
+      [
+        type: "ripple",
+        coordinates: caster.coordinates,
+        color: "#8B0000"
+      ]
+    ])
+  }
+
+  description(caster) => if yonIsMission() "Wake Yon as he is now. He keeps the shape he wakes with: Blood offered afterwards only heals him. Costs no action." else ""
+}
+
+# Once Yon has risen, the Blood poured into the Well feeds him (the mission script heals him, see afterOffering).
 effect YonOfferBlood {
   trigger = Triggers.cast
 
@@ -33,43 +288,91 @@ effect YonOfferBlood {
   cost(caster) => [ap: 0]
 
   isEnabled(caster) => [
-    [Game.currentScenario.scriptId == YON_SCENARIO, "Only the Well of the Mire answers."],
+    [yonIsMission(), "Only the Well of the Mire answers."],
     [caster.owner.canPay([u: 1]), "You have no Blood to offer."]
   ]
 
   run(caster, target) {
-    player = caster.owner
-    amount = yonBloodOf(player, YON_OFFER_CHUNK)
-    if amount <= 0 {
-      return
+    amount = yonPour(caster, YON_OFFER_CHUNK)
+    if amount > 0 {
+      Game.logEvent("$amount Blood is poured into the Sacrificial Well.", LogLevels.positive, caster.coordinates)
     }
-    player.pay([u: amount])
-    live = Game.currentScenario
-    offered = yonNumber(live.getExtraValue(YON_KEY_OFFERED)) + amount
-    live.addOrUpdateExtra(YON_KEY_OFFERED, YON_KEY_OFFERED, "", offered)
-    Game.animateVisualFx([
-      [
-        type: "blood",
-        coordinates: caster.coordinates
-      ],
-      [
-        type: "aura",
-        coordinates: caster.coordinates,
-        color: "#8B0000"
-      ]
-    ])
-    Game.logEvent("$amount Blood is poured into the Sacrificial Well. It holds $offered.", LogLevels.positive, caster.coordinates)
   }
 
-  description(caster) => "Pour up to $YON_OFFER_CHUNK of your Blood into the Well. Costs no action."
+  description(caster) => "Pour up to $YON_OFFER_CHUNK of your Blood into the Well: Yon drinks it, wherever he is, and heals. Costs no action."
 }
 
-# Yon's rock lob: the campaign's RockLob, with a cost, so Yon throws once a turn. (RockLob's own run calls
-# Game.animateProjectile, which the engine doesn't have: the boulder never landed.)
+# Yon's shape, as modifiers he wears from the moment he rises (the mission script gives him the steps, in the unit
+# extras "yonArms", "yonHide" and "yonLegs").
+YON_TYPE_ATTACK = 40
+YON_TYPE_DEFENSE = 5
+YON_TYPE_REGENERATION = 4
+YON_TYPE_SPEED = 4
+
+fn yonStep(unit, part) => yonNumber(unit?.getExtraValue(part))
+
+effect YonArmsModifier is AuraModifier {
+  run(caster, target) => [attack: ["+", yonArmsAttack(yonStep(caster, "yonArms")) - YON_TYPE_ATTACK]]
+
+  description(caster) => "Step $(yonStep(caster, "yonArms")): $(yonArmsGift(yonStep(caster, "yonArms")))"
+
+  sprite => "groundSlam"
+
+  title => "yonArmsTitle"
+}
+
+effect YonHideModifier is AuraModifier {
+  run(caster, target) {
+    step = yonStep(caster, "yonHide")
+    return [
+      defense: ["+", yonHideDefense(step) - YON_TYPE_DEFENSE],
+      regeneration: ["+", yonHideRegeneration(step) - YON_TYPE_REGENERATION]
+    ]
+  }
+
+  description(caster) => "Step $(yonStep(caster, "yonHide")): $(yonHideGift(yonStep(caster, "yonHide")))"
+
+  sprite => "horribleMisshaping"
+
+  title => "yonHideTitle"
+}
+
+effect YonLegsModifier is AuraModifier {
+  run(caster, target) {
+    step = yonStep(caster, "yonLegs")
+    if step == 0 {
+      return [speed: ["+", yonLegsSpeed(step) - YON_TYPE_SPEED]]
+    }
+    return [
+      speed: ["+", yonLegsSpeed(step) - YON_TYPE_SPEED],
+      movementType: "yonStride"
+    ]
+  }
+
+  description(caster) => "Step $(yonStep(caster, "yonLegs")): $(yonLegsGift(yonStep(caster, "yonLegs")))"
+
+  sprite => "leapAttack"
+
+  title => "yonLegsTitle"
+}
+
+# Yon's rock lob: the campaign's RockLob, once a turn, as hard and as far as his arms allow (the unit extra "yonArms";
+# a Yon without one, as in chapter 6, lobs like the campaign's RockLob).
 effect YonRockLob is RockLob {
+  step(caster) => caster?.getExtraValue("yonArms")
+
+  damage(caster) => if @step(caster) == null DAMAGE else yonArmsLob(yonNumber(@step(caster)))
+
+  range(caster) => if @step(caster) == null RANGE else yonArmsRange(yonNumber(@step(caster)))
+
   cost(caster) => [ap: 3]
 
+  isEnabled(caster) => [
+    [yonNumber(Game.currentScenario?.getExtraValue("yonLobbedOn")) != Game.turn, "He has thrown his boulder this turn."]
+  ]
+
   run(caster, target) {
+    Game.currentScenario?.addOrUpdateExtra("yonLobbedOn", "yonLobbedOn", "", Game.turn)
     Game.animateAttack(caster, target)
     Game.animateVisualFx([
       [
@@ -77,18 +380,25 @@ effect YonRockLob is RockLob {
         coordinates: target.coordinates
       ]
     ])
-    target.takeDamage(DAMAGE, caster)
+    target.takeDamage(@damage(caster), caster)
     Game.logEvent(Game.localizedStr(caster.type.title) + " hurls a boulder at " + Game.localizedStr(target.type.title) \
-      + " for $DAMAGE damage!", LogLevels.info, caster.coordinates)
+      + " for $(@damage(caster)) damage!", LogLevels.info, caster.coordinates)
   }
 
-  description(caster) => "Deal $DAMAGE damage to an enemy in range $RANGE. Uses 3 actions."
+  description(caster) => "Deal $(@damage(caster)) damage to an enemy in range $(@range(caster)). Uses 3 actions, once a turn."
 }
 
 # The outsiders' mechs see a cell further (a player effect on the outsiders). Without it a steam golem (range 2,
 # sight 1) marched to within range of the tribe couldn't see its target, and its turn passed without a shot.
+# Steam golems also get a point of speed: at 3 they crossed one cell of grass a turn and took ten turns to reach the
+# camp; at 4 they keep up with the devilhorns on the road (two cells a turn).
+YON_GOLEM_SPEED = 1
+
 effect YonOutsiderScopesModifier is AuraModifier {
-  run(caster, target) => [
+  run(caster, target) => if target.type.id == "steamGolem" [
+    sight: ["+", 1],
+    speed: ["+", YON_GOLEM_SPEED]
+  ] else [
     sight: ["+", 1]
   ]
 
@@ -112,5 +422,5 @@ effect YonOutsiderScopes is Aura {
 
   title => "yonScopesTitle"
 
-  description(caster) => "The outsiders' machines see a cell further."
+  description(caster) => "The outsiders' machines see a cell further, and their steam golems move faster."
 }

@@ -1,0 +1,629 @@
+import "CommonEffects"
+import "../Bots/CustomGameBots"
+
+# Pyracmon's scouts watch the whole delta: his units see every cell. Without this the horde's bot couldn't find a
+# path to Kagaalu at all (nobody can step into a cell they can't see), and the delta is all fog from the banks.
+# And his clans know the delta's paths: marching doesn't wear them down (March costs everyone else 5% health a turn,
+# which bled the horde white on the long way round).
+TIDES_SCOUTS_SIGHT = 12
+
+# What the clans' fear is worth to Pyracmon (the mission script keeps the number of clans still loyal in the scenario extra
+# "fear", and gives him this anew whenever it changes).
+TIDES_FEAR_DEFENSE = 1
+TIDES_FEAR_ATTACK = 2
+TIDES_FEAR_REGENERATION = 3
+
+fn tidesFear() {
+  clans = Game.currentScenario?.getExtraValue("fear")
+  return if clans == null 0 else Math.round(clans)
+}
+
+effect TidesFearModifier is AuraModifier {
+  run(caster, target) => [
+    defense: ["+", tidesFear() * TIDES_FEAR_DEFENSE],
+    attack: ["+", tidesFear() * TIDES_FEAR_ATTACK],
+    regeneration: ["+", tidesFear() * TIDES_FEAR_REGENERATION]
+  ]
+
+  sprite => "bloodlust"
+
+  title => "tidesFearTitle"
+
+  description(caster) => "Clans that still fear him: $(tidesFear()). For each, +$TIDES_FEAR_DEFENSE defense, +$TIDES_FEAR_ATTACK attack and +$TIDES_FEAR_REGENERATION health a turn."
+}
+
+# What the horde's camps earn at the start of its turn never reaches the war camp (the hungry clans eat it): Pyracmon pays
+# his warriors with the clans' tribute, and only with that.
+TIDES_CAMP_GOLD = 5
+
+effect TidesTithe {
+  trigger => Triggers.startOfTurn
+
+  run(caster, target) {
+    camps = caster.ownedUnits.count(=> $0.type.id == "sanghoyCamp" && $0.coordinates != null)
+    eaten = Math.min(camps * TIDES_CAMP_GOLD, Math.round(caster.resources?.g ?? 0))
+    if eaten > 0 {
+      caster.addResources([g: 0 - eaten])
+    }
+  }
+
+  sprite => "sanghoyCamp"
+
+  title => "tidesTitheTitle"
+
+  description(caster) => "Pyracmon's camps earn nothing for him: he lives on the clans' tribute."
+}
+
+# Whom one of Pyracmon's warriors follows, shown among his modifiers (the mission script marks them all and takes it off
+# whoever comes over to Kagaalu): his clan, which turns with its warchief, or Pyracmon himself, whose own never turn. It
+# changes nothing about him.
+effect TidesAllegiance is AuraModifier {
+  init(@clan)
+
+  run(caster, target) => [sight: ["+", 0]]
+
+  sworn => clan == "Pyracmon"
+
+  sprite => if @sworn() "pyracmon" else "warchief"
+
+  title => "tidesAllegiance" + clan + "Title"
+
+  description(caster) {
+    if @sworn() {
+      return Game.localizedStr("tidesAllegianceSwornDescription")
+    }
+    distance = Game.currentScenario?.getExtraValue("turnDistance") ?? 4
+    return Game.localizedStr("tidesAllegianceClanDescription").format([Math.round(distance)])
+  }
+
+  flavor(caster) => Game.localizedStr(if @sworn() "tidesAllegianceSwornFlavor" else "tidesAllegianceClanFlavor")
+}
+
+effect TidesScoutsModifier is AuraModifier {
+  run(caster, target) => [
+    sight: ["+", TIDES_SCOUTS_SIGHT],
+    regeneration: ["+", if target.activeStance?.name == "March" Math.max(1, (target.type.h ?? 40) // 20) else 0]
+  ]
+
+  sprite => "warchief"
+
+  title => "tidesScoutsTitle"
+}
+
+effect TidesScouts is Aura {
+  stacks = false
+  modifierId = "TidesScoutsModifier"
+
+  range(caster) => Game.grid.size
+
+  # a player effect: the caster is the player, and all of its own units see further
+  isValidTarget(caster, target) => target.owner.id == caster.id
+
+  modifier(caster, target) => TidesScoutsModifier()
+
+  sprite => "warchief"
+
+  title => "tidesScoutsTitle"
+
+  description(caster) => "Pyracmon's scouts watch every ford and mudflat of the delta, and his clans march without tiring."
+}
+
+
+# On the Banks of Dair, mission 7 (A Turn of Tides): Pyracmon's horde.
+#
+# The stock full bot (MeleeAi: it weighs every blow by the combat preview, keeps out of reach when it can and pulls
+# the badly wounded back; on hard with HardAi's planned, focused attacks), with the mission's orders on top. The
+# scenario script keeps the orders in scenario extras (see ATurnOfTides.ns):
+# - a warband still in its camp ("bandState:i" == "waiting") holds there, and so do Pyracmon and his guard unless
+#   he has set out himself, and the warriors his war camp trains until the script sends them out ("raid");
+# - whoever swims (the Crocodile clan's kavouros) goes straight for Kagaalu, tide or no tide;
+# - a group on the march (a warband, the guard, a raid) gathers on its own bank by the ford it will cross, waits
+#   for most of the group and for low water with time to wade across, and then crosses together and goes for
+#   Kagaalu. Nobody stays in a ford when the tide is about to rise; whoever is already wading goes on;
+# - when Kagaalu's warriors bar the way (no way through, or only the long way round by another bank), the group goes
+#   for them instead;
+# - a warchief rides with his warriors, never ahead of the one closest to Kagaalu, and fights beside them;
+# - stances: March to walk, the fighting stance next to the enemy or once in his reach; on hard the badly wounded
+#   camp out of reach to heal, and a unit on the attack shrugs off half the retaliation it expects;
+# - retreat: on normal only the nearly dead pull back; on hard the wounded do, warchiefs and Pyracmon sooner;
+# - the war camp trains warriors whenever it has the gold (the script pays it for every clan still loyal).
+# The horde sees the whole delta (TidesScouts above), so it always knows where Kagaalu is.
+TIDES_WARRIORS_NORMAL = 9 # how many warriors the horde keeps in the field: its camp trains no more than that
+TIDES_WARRIORS_HARD = 14
+TIDES_SWIMMERS = ["amphibious", "naval", "fly"]
+TIDES_READY_SHARE = 0.6 # this share of a group must be at its ford before it crosses
+
+ai TidesHordeAi is MeleeAi {
+  init {
+    @maxMoves = 90
+  }
+
+  awake {
+    super.awake()
+    @maxMoves = 90
+    @tidesPlans = null
+    @tidesPlansAt = -1
+    @tidesPlanById = [:]
+    @tidesRallies = [:]
+    for rally in Game.grid.cells.where(=> $0.comment != null && $0.comment != "ford" && $0.comment != "flat") {
+      @tidesRallies.(rally.comment) = rally.coordinates
+    }
+    @tidesFords = Game.grid.cells.where(=> $0.comment == "ford").map(=> $0.coordinates)
+    @tidesMapLands()
+    # the landmasses each ford cell touches, as ford cell key -> ",land,land,"
+    @tidesFordLands = [:]
+    for ford in @tidesFords {
+      touches = ","
+      for next in Game.grid.ringAround(ford, 1) {
+        land = @tidesLandOf(next.coordinates)
+        if land != null && !(("," + land + ",") in touches) {
+          touches = touches + land + ","
+        }
+      }
+      @tidesFordLands.(coordinatesKey(ford)) = touches
+    }
+  }
+
+  # Hard plays HardAi's tactics (it plans its attacks: focus fire, tough units soak the retaliation); normal plays
+  # NormalAi's, one blow at a time.
+  tidesIsHard => Game.currentScenario?.difficulty == "hard"
+  plansAttacks => @tidesIsHard()
+  advanceRatio => 1.15
+  # hard: wounded leaders pull back sooner than their warriors
+  # (normal: only the nearly dead pull back, so a wounded warrior is still there to be finished off)
+  tidesWoundedRatio(unit) => if !@tidesIsHard() 0.2 else if unit.type.id in ["warchief", "pyracmon"] 0.45 else WOUNDED_RATIO
+
+  tidesExtra(key) => Game.currentScenario.getExtraValue(key)
+  tidesInSet(key, unitId) => ("," + unitId + ",") in (@tidesExtra(key) ?? "")
+  tidesUnit(unitId) => if unitId == null null else Game.grid.allUnits.first(=> $0.id == unitId && $0.coordinates != null)
+  tidesMembers(key) => Game.grid.allUnits.where(=> $0.coordinates != null && ("," + $0.id + ",") in (@tidesExtra(key) ?? ""))
+  tidesDistance(a, b) => Game.grid.elementAt(a).distance(b)
+  tidesIsFord(at) => Game.grid.elementAt(at).comment == "ford"
+  tidesFloodSoon => @tidesExtra("tide") == "low" && (@tidesExtra("tideTurn") ?? 99) - Game.turn <= 1
+  # low water with at least this turn and the next two to cross in
+  tidesWindowOpen => @tidesExtra("tide") == "low" && (@tidesExtra("tideTurn") ?? 99) - Game.turn >= 3
+
+  # Landmasses: what's joined over dry land (the fords and the sea split them), as cell key -> number.
+  tidesMapLands {
+    @tidesLand = [:]
+    landId = 0
+    for cell in Game.grid.cells {
+      startKey = coordinatesKey(cell.coordinates)
+      if @tidesLand.(startKey) != null || !@tidesIsLand(cell) {
+        continue
+      }
+      landId += 1
+      @tidesLand.(startKey) = landId
+      frontier = [cell.coordinates]
+      i = 0
+      while i < frontier.size {
+        for next in Game.grid.ringAround(frontier.(i), 1) {
+          nextKey = coordinatesKey(next.coordinates)
+          if @tidesLand.(nextKey) == null && @tidesIsLand(next) {
+            @tidesLand.(nextKey) = landId
+            frontier.add(next.coordinates)
+          }
+        }
+        i += 1
+      }
+    }
+  }
+  tidesIsLand(cell) => cell.comment == "flat" || (cell.comment != "ford" && !(cell.terrain in ["sea", "ocean"]))
+  tidesLandOf(at) => @tidesLand.(coordinatesKey(at))
+
+  # (the clans' hearths are buildings too, but the wounded go home to Pyracmon's camp)
+  homeOf(player, minerProducers) => @tidesUnit(@tidesExtra("campId"))?.coordinates ?? @tidesRallies.("pyracmon")
+
+  objectiveFor(player, home, enemies) => @tidesUnit(@tidesExtra("kagaaluId"))?.coordinates ?? super.objectiveFor(player, home, enemies)
+
+  # The ford a unit off Kagaalu's land crosses: of the fords off its own land, the one that leaves the shortest walk
+  # to him.
+  tidesFordFor(at, kagaaluAt) {
+    if @tidesFords.isEmpty {
+      return null
+    }
+    land = "," + @tidesLandOf(at) + ","
+    near = @tidesFords.where(=> land in (@tidesFordLands.(coordinatesKey($0)) ?? ""))
+    if near.isEmpty {
+      near = @tidesFords
+    }
+    return near.minBy(=> @tidesDistance(at, $0) + @tidesDistance($0, kagaaluAt))
+  }
+
+  # Whether a group on the march is ready to cross, for those of it who stand at `at`: most of it (warchiefs aside) is at
+  # its ford, already across, or well ahead of them (there are several fords on the way through the delta).
+  tidesGroupReady(key, kagaaluAt, at) {
+    # (warchiefs and the badly wounded, who rest, aside)
+    members = @tidesMembers(key).where(=> $0.type.id != "warchief" && $0.hp >= $0.health * 0.5)
+    if members.isEmpty {
+      return true
+    }
+    kagaaluLand = @tidesLandOf(kagaaluAt)
+    ahead = @tidesDistance(at, kagaaluAt) - 3
+    ready = members.count(fn (member) => @tidesLandOf(member.coordinates) == kagaaluLand \
+      || @tidesDistance(member.coordinates, kagaaluAt) <= ahead \
+      || @tidesDistance(member.coordinates, @tidesFordFor(member.coordinates, kagaaluAt)) <= 3)
+    return ready >= members.size * TIDES_READY_SHARE
+  }
+
+  # The group a unit belongs to and what it's told: [group: extra key, hold: whether it keeps to a post, post: where].
+  tidesGroupOf(unit) {
+    unitId = unit.id
+    if unitId == @tidesExtra("pyracmonId") || @tidesInSet("guard", unitId) {
+      if @tidesExtra("pyracmonState") != "marching" {
+        return [group: "guard", hold: true, post: @tidesRallies.("pyracmon"), chief: false]
+      }
+      return [group: "guard", hold: false, post: null, chief: false]
+    }
+    count = @tidesExtra("bandCount") ?? 0
+    for index in 0..count {
+      key = "band:" + index
+      if @tidesInSet(key, unitId) {
+        if @tidesExtra("bandState:" + index) == "waiting" {
+          return [group: key, hold: true, post: @tidesRallies.(["bandNorth", "bandSouth", "bandEast"].(index)), chief: false]
+        }
+        return [group: key, hold: false, post: null, chief: unitId == @tidesExtra("chief:" + index)]
+      }
+    }
+    if @tidesInSet("raid", unitId) {
+      return [group: "raid", hold: false, post: null, chief: false]
+    }
+    # the war camp's fresh warriors gather at the lair until the script sends them out
+    return [group: "reserve", hold: true, post: @tidesRallies.("pyracmon"), chief: false]
+  }
+
+  # Every soldier's plan for this step, worked out once per step: [unit, goal, within, stay (only move when more
+  # than a step off the goal), behind (never closer to Kagaalu than this), dry (keep out of the fords)].
+  tidesPlansFor(player, soldiers) {
+    if @tidesPlansAt == @movesSoFar && @tidesPlans != null {
+      return @tidesPlans
+    }
+    plans = []
+    kagaalu = @tidesUnit(@tidesExtra("kagaaluId"))
+    if kagaalu != null {
+      kagaaluAt = kagaalu.coordinates
+      kagaaluLand = @tidesLandOf(kagaaluAt)
+      floodSoon = @tidesFloodSoon()
+      windowOpen = @tidesWindowOpen()
+      readiness = [:]
+      for unit in soldiers {
+        here = unit.coordinates
+        if here == null {
+          continue
+        }
+        group = @tidesGroupOf(unit)
+        plan = null
+        if group.hold {
+          plan = [unit: unit, goal: group.post, within: 2, stay: true, behind: null, dry: true]
+        } else {
+          # across already, or wading (whoever is in a ford keeps going), or the group crosses now
+          swims = unit.movementType in TIDES_SWIMMERS
+          going = swims || @tidesLandOf(here) == kagaaluLand || @tidesIsFord(here)
+          if !going && windowOpen {
+            where = group.group + ":" + @tidesLandOf(here) # (a group can be strung out over two lands)
+            if readiness.(where) == null {
+              readiness.(where) = @tidesGroupReady(group.group, kagaaluAt, here)
+            }
+            going = readiness.(where)
+          }
+          if group.chief {
+            plan = @tidesChiefPlan(unit, group.group, kagaaluAt, going)
+          } else if going {
+            plan = [unit: unit, goal: kagaaluAt, within: 1, stay: false, behind: null, dry: floodSoon && !swims, assault: true]
+          } else {
+            ford = @tidesFordFor(here, kagaaluAt)
+            plan = [unit: unit, goal: ford, within: 1, stay: true, behind: null, dry: true]
+          }
+        }
+        if plan != null && plan.goal != null {
+          plans.add(plan)
+        }
+      }
+    }
+    @tidesPlans = plans
+    @tidesPlansAt = @movesSoFar
+    @tidesPlanById = [:]
+    for plan in plans {
+      @tidesPlanById.(plan.unit.id) = plan
+    }
+    return plans
+  }
+
+  # A warchief rides with his warriors, never ahead of the one closest to Kagaalu: he goes where they go, through the
+  # fords too, and fights beside them (his leadership aura only reaches the men next to him). With no warriors left,
+  # he falls back on Pyracmon.
+  tidesChiefPlan(chief, key, kagaaluAt, going) {
+    chiefId = chief.id
+    members = @tidesMembers(key).where(=> $0.id != chiefId)
+    floodSoon = @tidesFloodSoon()
+    if members.isEmpty {
+      pyracmon = @tidesUnit(@tidesExtra("pyracmonId"))
+      if pyracmon == null {
+        return [unit: chief, goal: kagaaluAt, within: 1, stay: false, behind: null, dry: floodSoon, assault: true]
+      }
+      return [unit: chief, goal: pyracmon.coordinates, within: 1, stay: true, behind: null, dry: true]
+    }
+    front = members.minBy(=> @tidesDistance($0.coordinates, kagaaluAt))
+    frontDistance = @tidesDistance(front.coordinates, kagaaluAt)
+    if going && frontDistance <= 3 {
+      # the fight is on: into it, beside his front warrior
+      return [unit: chief, goal: kagaaluAt, within: 1, stay: false, behind: frontDistance, dry: floodSoon, assault: true]
+    }
+    return [unit: chief, goal: front.coordinates, within: 1, stay: true, behind: frontDistance,
+      dry: floodSoon || (!going && !@tidesIsFord(front.coordinates) && @tidesLandOf(front.coordinates) == @tidesLandOf(chief.coordinates))]
+  }
+
+  advance(player, soldiers, objective, home, ready) {
+    kagaaluAt = @tidesExtraKagaaluAt()
+    if kagaaluAt == null {
+      return REJECTED_ACTION
+    }
+    best = null
+    bestGain = 0
+    for plan in @tidesPlansFor(player, soldiers) {
+      unit = plan.unit
+      here = unit.coordinates
+      if unit.ap <= 0 {
+        continue
+      }
+      inFord = plan.dry && @tidesIsFord(here)
+      if plan.stay && !inFord && @tidesDistance(here, plan.goal) <= plan.within + 1 {
+        continue
+      }
+      step = unit.approach(plan.goal, plan.within)
+      if step == null && plan::assault == true {
+        # Kagaalu is ringed by his own: as close as they let him
+        step = unit.approach(plan.goal, 3) ?? unit.approach(plan.goal, 5)
+      }
+      if step != null && plan.behind != null && @tidesDistance(step.coordinates, kagaaluAt) < plan.behind {
+        step = null # never in front of his warriors
+      }
+      # the way to Kagaalu blocked by his warriors (no way, or only the long way round by the other banks): go for
+      # the nearest of them instead
+      detour = false
+      if step != null && plan::assault == true {
+        walk = unit.travelCost(plan.goal, plan.within)
+        detour = walk != null && walk > @tidesDistance(here, plan.goal) * 3 + 12
+      }
+      if (step == null || detour) && plan::assault == true && !inFord {
+        blocker = @tidesNearestFoe(player, here)
+        if blocker != null && @tidesDistance(here, blocker) > 1 {
+          engage = unit.approach(blocker, 1)
+          if engage != null && plan.dry && @tidesIsFord(engage.coordinates) {
+            engage = null
+          }
+          if engage != null || !detour {
+            step = engage
+          }
+        }
+      }
+      if step == null && !plan.stay && !inFord {
+        # the tide cuts the way: wait on the bank by the ford
+        ford = @tidesFordFor(here, kagaaluAt)
+        if ford != null && @tidesDistance(here, ford) > 2 {
+          step = unit.approach(ford, 2)
+        }
+      }
+      if step == null && !inFord {
+        continue
+      }
+      to = step?.coordinates
+      gain = 0
+      if plan.dry && (to == null || @tidesIsFord(to)) {
+        # out of the ford, or not into it
+        dryCells = unit.movementRange.where(=> $0.content == null && !@tidesIsFord($0.coordinates))
+        towards = if to == null plan.goal else to
+        if dryCells.isEmpty {
+          continue
+        }
+        pick = dryCells.minBy(=> @tidesDistance($0.coordinates, towards))
+        if !inFord && @tidesDistance(pick.coordinates, towards) >= @tidesDistance(here, towards) {
+          continue
+        }
+        to = pick.coordinates
+        gain = if inFord 100 else 1
+      } else {
+        before = unit.travelCost(plan.goal, plan.within) ?? (step.remaining + 1)
+        gain = before - step.remaining
+      }
+      if gain > bestGain {
+        bestGain = gain
+        best = [unit: unit, to: to]
+      }
+    }
+    if best == null {
+      return REJECTED_ACTION
+    }
+    return [
+      key: "move:$(best.unit.id)",
+      considerations: [
+        [condition: true, score: approachScoreForEnemy()]
+      ],
+      run: fn {
+        Console.debug("Marching on Kagaalu")
+        Server.move(best.unit.coordinates, best.to, best.unit.movementCost(best.to))
+      }
+    ]
+  }
+
+  tidesExtraKagaaluAt => @tidesUnit(@tidesExtra("kagaaluId"))?.coordinates
+
+  tidesNearestFoeDistance(player, at) {
+    here = Game.grid.elementAt(at)
+    foes = Game.grid.allUnits.where(=> $0.coordinates != null && !player.isAllyOf($0.owner) && $0.owner.id != Game.nature.id && !$0.isBuilding)
+    if foes.isEmpty {
+      return 99
+    }
+    return foes.map(=> here.distance($0.coordinates)).reduce(99, => Math.min($0, $1))
+  }
+
+  # The nearest of Kagaalu's units on the same land, or just across a ford (within 5 cells).
+  tidesNearestFoe(player, at) {
+    here = Game.grid.elementAt(at)
+    land = @tidesLandOf(at)
+    foes = Game.grid.allUnits.where(=> $0.coordinates != null && !player.isAllyOf($0.owner) && $0.owner.id != Game.nature.id \
+      && !$0.isBuilding && (@tidesLandOf($0.coordinates) == land || here.distance($0.coordinates) <= 5))
+    if foes.isEmpty {
+      return null
+    }
+    return foes.minBy(=> here.distance($0.coordinates)).coordinates
+  }
+
+  # The plans must be fresh when the attacks are weighed (attack runs before advance in each step).
+  attack(hero, soldiers, potentialTargets, needsHero, minScore, message) {
+    @tidesPlansFor(Game.currentPlayer, soldiers)
+    return super.attack(hero, soldiers, potentialTargets, needsHero, minScore, message)
+  }
+
+  # MeleeAi's weighing (with HardAi's planning on hard), except that on hard a unit on the attack is a horde warrior:
+  # what it takes back in retaliation and where it ends up standing count half. Units at their posts, and everyone on
+  # normal, weigh their blows as usual.
+  attackValue(option, options) {
+    preview = option.preview
+    target = option.target
+    soldier = option.soldier
+    targetValue = unitValue(target)
+    ownValue = unitValue(soldier)
+    gain = targetValue * (preview.damage * 1.0 / Math.max(target.health, 1)) + targetValue * preview.killChance
+    loss = ownValue * (preview.retaliation * 1.0 / Math.max(soldier.health, 1))
+    if preview.dies {
+      loss += ownValue
+    }
+    if !preview.kills {
+      others = options.where(=> $0.target.id == target.id && $0.soldier.id != soldier.id)
+      followUp = sum(others.map(=> $0.preview.damage))
+      if followUp >= preview.targetHp {
+        gain += targetValue * 0.5 # the others can finish it off this turn
+      }
+      if followUp > 0 && target.retaliationPoints > 0 && preview.retaliation < soldier.hp * 0.3 {
+        gain += targetValue * 0.15 # a tough unit takes the retaliation, so the others attack freely
+      }
+    }
+    if !preview.dies {
+      danger = Game.threatAt(Game.currentPlayer, option.reach.viaCell.coordinates)
+      if danger > 0 {
+        loss += ownValue * 0.3 * Math.min(1, danger * 1.0 / Math.max(preview.hp, 1))
+      }
+    }
+    plan = @tidesPlanById.(soldier.id)
+    onTheAttack = @tidesIsHard() && !preview.dies && plan != null && plan::assault == true
+    return gain - (if onTheAttack loss * 0.5 else loss)
+  }
+
+  # March to get anywhere (a warrior can't even step into the jungle without it); the fighting stance in reach of
+  # Kagaalu's warriors and while waiting at a post (March bleeds).
+  changeStance(hero, soldiers, enemies) {
+    player = Game.currentPlayer
+    for plan in @tidesPlansFor(player, soldiers) {
+      unit = plan.unit
+      if unit.ap <= 0 {
+        continue
+      }
+      current = unit.activeStance.name
+      # March to walk; the fighting stance once next to the enemy, or once in his reach after this turn's move
+      threatened = Game.threatAt(player, unit.coordinates) > 0
+      near = @tidesNearestFoeDistance(player, unit.coordinates)
+      wanted = if near <= 2 || (threatened && (unit.ap < unit.speed || current != "March")) "Offense" else "March"
+      # hard: the badly wounded rest out of reach until they're mostly whole again (Camp heals)
+      resting = current == "Camp" && unit.hp < unit.health * 0.85
+      if @tidesIsHard() && !threatened && near > 4 && (unit.hp < unit.health * 0.5 || resting) {
+        wanted = "Camp"
+      }
+      if wanted != current && wanted in unit.availableStances {
+        return [
+          key: "stance:$(unit.id)",
+          considerations: [
+            [condition: true, score: 0.65]
+          ],
+          run: fn {
+            Console.debug("Changing stance to $wanted.")
+            Server.changeStance(unit, wanted)
+          }
+        ]
+      }
+    }
+    return REJECTED_ACTION
+  }
+
+  # Whether a plan has its unit walk on (off its post, or towards Kagaalu along a path open now).
+  tidesMustWalk(plan) {
+    here = plan.unit.coordinates
+    away = @tidesDistance(here, plan.goal)
+    if plan.stay {
+      return away > plan.within + 1
+    }
+    return away > plan.within && plan.unit.travelCost(plan.goal, plan.within) != null
+  }
+
+  # As MeleeAi's, but a warchief or Pyracmon pulls back sooner.
+  retreat(player, soldiers, home) {
+    best = null
+    bestRelief = 0
+    for unit in soldiers {
+      if unit.hp >= unit.health * @tidesWoundedRatio(unit) {
+        continue
+      }
+      here = Game.threatAt(player, unit.coordinates)
+      if here == 0 {
+        continue
+      }
+      safest = unit.movementRange.minBy(fn (cell) => Game.threatAt(player, cell.coordinates) * 100 \
+        + (if home == null 0 else cell.distance(home)))
+      if safest == null {
+        continue
+      }
+      relief = (here - Game.threatAt(player, safest.coordinates)) * unitValue(unit)
+      if relief > bestRelief {
+        bestRelief = relief
+        best = [unit: unit, cell: safest]
+      }
+    }
+    if best == null {
+      return REJECTED_ACTION
+    }
+    return [
+      key: "move:$(best.unit.id)",
+      considerations: [
+        [condition: true, score: 0.66]
+      ],
+      run: fn {
+        Console.debug("Retreating")
+        Server.move(best.unit.coordinates, best.cell.coordinates, best.unit.movementCost(best.cell.coordinates))
+      }
+    ]
+  }
+
+  # The war camp trains warriors whenever it can pay for them (the script pays it for every loyal clan).
+  trainUnit(unitProducers, trainUnitSkills, hero, heroProducer) {
+    player = Game.currentPlayer
+    campId = @tidesExtra("campId") # (the Boar clan has a camp as well; its hearth trains nobody)
+    camp = player.ownedUnits.first(=> $0.id == campId && skillCanBeCast(player, $0, "trainWarrior"))
+    if camp == null || totalCountForUnitType("warrior") >= (if @tidesIsHard() TIDES_WARRIORS_HARD else TIDES_WARRIORS_NORMAL) {
+      return REJECTED_ACTION
+    }
+    return [
+      key: "train:$(camp.id)",
+      considerations: [
+        [condition: true, score: 0.62]
+      ],
+      run: fn {
+        Console.debug("Training a warrior")
+        Server.cast(camp, null, "trainWarrior")
+      }
+    ]
+  }
+
+  # Nothing else to build, mine or explore: the horde fights.
+  collectGold(minersAtGoldSource, knownGoldSources, goldConsiderations) => REJECTED_ACTION
+  buildMinerProducer(builders, minerProducers, skillId) => REJECTED_ACTION
+  buildMiner(miners, minerProducers, minerId, skillId) => REJECTED_ACTION
+  moveToGold(allMiners, minersThatCanMove, knownGoldSources) => REJECTED_ACTION
+  researchUpgrade(majorProducerIds, minorProducerIds) => REJECTED_ACTION
+  buildHeroProducer(hero, heroProducer, heroProducerCard, buildersWithAp, skillId) => REJECTED_ACTION
+  playHeroProducerCard(heroProducerCard, emptyInfluencedCells) => REJECTED_ACTION
+  trainHero(hero, heroProducer, skillId) => REJECTED_ACTION
+  buildUnitProducer(builders, unitProducers, producerWeights, buildSkills) => REJECTED_ACTION
+  explore(player) => REJECTED_ACTION
+  approachCreeps(hero, soldiers, creeps) => REJECTED_ACTION
+  concede(player, playableCards, miners, hero, heroProducer, unitProducers, soldiers) => REJECTED_ACTION
+}

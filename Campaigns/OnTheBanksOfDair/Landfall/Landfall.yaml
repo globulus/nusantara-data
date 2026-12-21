@@ -4,7 +4,7 @@ description: landfallDescription
 ruleset:
   id: LandfallRuleset
   inherits: DefaultCampaign
-  timeoutLength: 60 # building takes longer than marching; cutscenes pause it (see the script)
+  timeoutLength: 75 # building takes longer than marching; cutscenes pause it (see the script)
   factionData:
     frenza:
       startingData:
@@ -18,7 +18,7 @@ ruleset:
     sanghoy:
       startingData:
         resources:
-          g: 0
+          g: 0 # the script pays them for every camp standing (see tribesEarn)
           u: 0
         cards: { }
         units: [ ]
@@ -37,6 +37,16 @@ ruleset:
       - buildRoad
       - riseToWarchief
       - pillage
+      # the tribes fight with their camps, thralls and warriors here: no shrines, war councils or heroes yet, and the
+      # camps' gold comes from the script, by difficulty
+      - sanghoyCampGenerateGold
+      - buildSanghoyCamp
+      - buildWarCouncil
+      - buildTotem
+      - buildRunestoneOfRogash
+      - buildSacrificialWell
+      # a burning camp stays damaged: thralls patching it 15 at a time turned every siege into a long grind
+      - thrallRepair
 players:
   - name: Player
     color: blue
@@ -51,4 +61,4 @@ players:
     color: purple
     team: 2
     faction: sanghoy
-    ai: TerritorialAi
+    ai: HardAi

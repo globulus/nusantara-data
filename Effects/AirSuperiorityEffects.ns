@@ -1,5 +1,6 @@
 # Effects for mission 8 of On the Banks of Dair: Air Superiority.
 import "CommonEffects"
+import "../Bots/CustomGameBots"
 
 AIR_PLATEAU = "plateau"
 AIR_TRADE_WINDS_SPEED = 1
@@ -33,6 +34,82 @@ effect AirTreetopTerror {
   ]
 
   description(caster) => "Hides in the canopy and strikes airships from it (+$AIR_HUNTER_BONUS attack against fliers). Flees to his nests to feed when hurt."
+}
+
+# Alooq's upgrades, like any hero's: his skills read what he has taken. (The mission script uses the same functions when it
+# flies him.)
+ALOOQ_SCREECH_RANGE = 2
+ALOOQ_MOON_BATS = 2
+
+fn alooqScreechLevel(alooq) => if alooq.hasUpgrade("alooqScreechL2") 2 else if alooq.hasUpgrade("alooqScreechL1") 1 else 0
+fn alooqFeastLevel(alooq) => if alooq.hasUpgrade("alooqFeastL2") 2 else if alooq.hasUpgrade("alooqFeastL1") 1 else 0
+
+# The enemies who hear him start their next turn that many actions short.
+fn alooqScream(alooq, actionsLost) {
+  Game.animateVisualFx([[type: "ripple", coordinates: alooq.coordinates, color: "#6A0DAD"]])
+  for unit in Game.unitsInRange(alooq.coordinates, ALOOQ_SCREECH_RANGE).where(=> !areAllies(alooq, $0) && !$0.isBuilding) {
+    unit.setActions(-actionsLost)
+  }
+  Game.logEvent(Game.localizedStr(alooq.type.title) + " screeches. Everyone near him loses $actionsLost of their next turn's actions.", \
+    LogLevels.warn, alooq.coordinates)
+}
+
+effect AlooqScreech {
+  trigger = Triggers.cast
+
+  targets => Targets.none
+
+  cost(caster) => [ap: 1]
+
+  isEnabled(caster) => [[alooqScreechLevel(caster) > 0, "You need to invest in Screech upgrades"]]
+
+  run(caster, target) => alooqScream(caster, alooqScreechLevel(caster))
+
+  description(caster) => "Every enemy within $ALOOQ_SCREECH_RANGE cells has $(Math.max(1, alooqScreechLevel(caster))) fewer actions next turn."
+}
+
+effect AlooqFeast {
+  trigger = Triggers.kill
+
+  isEnabled(caster) => [[alooqFeastLevel(caster) > 0, "You must have the Blood feast hero upgrade"]]
+
+  share(caster) => Math.max(1, alooqFeastLevel(caster)) * 25
+
+  run(caster, target) {
+    caster.restoreHealth(Math.floor(caster.health * @share(caster) / 100))
+    Game.animateVisualFx([[type: "blood", coordinates: caster.coordinates]])
+  }
+
+  description(caster) => "Every kill gives back $(@share(caster))% of his health."
+}
+
+effect AlooqMoon {
+  trigger = Triggers.cast
+
+  targets => Targets.none
+
+  cost(caster) => [ap: 2, u: 10]
+
+  isEnabled(caster) => [[caster.hasUpgrade("alooqMoon"), "You must have the Blood moon hero upgrade"]]
+
+  run(caster, target) {
+    spots = Game.grid.ringAround(caster.coordinates, 1).where(=> $0.content == null)
+    for i in 0..Math.min(ALOOQ_MOON_BATS, spots.size) {
+      spots.(i).summon("bloodBat", caster.owner)
+    }
+    Game.animateVisualFx([[type: "ripple", coordinates: caster.coordinates, color: "#8B0000"]])
+    Game.refreshState()
+  }
+
+  description(caster) => "Calls $ALOOQ_MOON_BATS blood bats out of the canopy."
+}
+
+# Alooq's commander: the mission script flies him and fights for him; this only spends the upgrades he earns.
+ai AirTerrorAi is MeleeAi {
+  computeActions {
+    player = Game.currentPlayer
+    return [@upgradeHero(player.hero, player.hand.where(=> $0.downtime == 0))]
+  }
 }
 
 # The dry-season winds carry Skyfleet upriver: the human's airships and Denburhin's flagship fly one cell further.

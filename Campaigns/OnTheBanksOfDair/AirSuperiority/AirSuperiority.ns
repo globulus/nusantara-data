@@ -1,44 +1,71 @@
-# On the Banks of Dair, mission 8: Air Superiority. Skyfleet's side of the story: Captain Denburhin and his airships
-# burn the bloodbat nests on the jungle plateaus upriver before the new moon, when the brood takes wing.
+# On the Banks of Dair, mission 8: Air Superiority. Skyfleet's side of the story: the flagship Denburhin, its captain and
+# the airships burn the bloodbat nests on the jungle plateaus upriver before the new moon, when the brood takes wing.
 #
 # The nests stand on plateaus that only fliers can reach (terrain `plateau`). Riflemen get up there by cargo
 # dirigible; from the jungle below their shots only chip the rock (the nests' airOutOfReach skill).
-# Every few turns each nest hatches a blood bat (up to a cap); the bats guard their nest, and those whose nest burned
-# hunt on their own. Alooq, the Treetop Terror, lurks in canopy cells the player can't see, swoops on the airships,
-# and flees to a nest to feed when he's hurt (his perch is revealed while he feeds). Optional: kill him before the
-# last nest burns. Lost when the new moon rises (the turn limit) or when Denburhin falls.
+# Every few turns each nest hatches a blood bat (up to a cap). The bats guard their nest as a pack, going for the
+# softest intruder (a loaded dirigible before a rifleman, before an airship, before the flagship), fly home to feed
+# when they're hurt, and those whose nest burned hunt on their own. Every few days the roosts also send raiders
+# west to the airfield, fewer as the roosts burn and none once only two stand. The ground crews patch up fliers
+# that set down beside the airfield. Alooq, the Treetop Terror, isn't announced: something brought the dirigibles down, and
+# that's all anyone knows. He sleeps in his lair until the first roost burns, someone flies right over him, or turn
+# ALOOQ_WAKES_BY, and then he comes out of the trees at an airship from as far as FIRST_STRIKE_RANGE. That's when the
+# player meets him, and when the optional objective to kill him starts. From then on he lurks in canopy cells the player can't see, swoops on
+# the softest flier in reach (a straggler, a loaded dirigible; on hard a badly hurt flagship too), keeps clear of the
+# airfield's guns, grows with every kill, and flees to a nest to feed when he's hurt (his perch is revealed while he
+# feeds). He is a hero: he gains a level with his kills and takes upgrades of his own (Screech, Blood feast, Blood moon;
+# Effects/AirSuperiorityEffects.ns). Lost when the new moon rises (the turn limit) or when the Denburhin falls.
 #
-# Players: 0 the human (Skyfleet), 1 the brood (nests and bats, TerritorialAi), 2 Alooq (PassiveAi; the script
-# flies him). Map markers (cell comments): skyfleet (reinforcements come in there), lair (Alooq's first hiding place).
+# Difficulty (Game.currentScenario.difficulty): hard has a sixth roost, a shorter moon (34 days, normal 40), raids of
+# two from day 7 every 6 days (normal one from day 9 every 7), bats that feed faster and go for a hurt flagship, a
+# stronger Alooq who strikes every other day and finishes a hurt flagship, slower repairs and two reinforcements
+# (normal three).
+#
+# Players: 0 the human (Skyfleet), 1 the brood (nests and bats; TerritorialAi does their fighting, at most four
+# attacks a turn, and the script moves them), 2 "The canopy", Alooq (AirTerrorAi; the script flies him). Map markers (cell
+# comments): skyfleet (reinforcements come in there), lair (Alooq's first hiding place), hardRoost (a sixth roost,
+# hard only).
 # Everything that must survive a save is kept in objectives or in scenario extras (strings and numbers only).
 # Dialogs only reach the human on their own turn, so anything that happens off-turn is queued (see onStateChange).
 scenario AirSuperiority {
-  TURN_LIMIT_NORMAL = 20
-  TURN_LIMIT_HARD = 20 # the same moon as normal; hard is harder through faster hatching and a stronger Alooq
-  ALOOQ_LEVEL_NORMAL = 2
-  ALOOQ_LEVEL_HARD = 3
-  WARN_DAYS_LEFT = 5
-  DENBURHIN_LEVEL = 2 # a veteran captain; his first mission in the campaign
+  TURN_LIMIT_NORMAL = 40
+  TURN_LIMIT_HARD = 34
+  ALOOQ_LEVEL_NORMAL = 3
+  ALOOQ_LEVEL_HARD = 3 # (he strikes more often there, feeds faster and goes for a hurt flagship)
+  WARN_DAYS_LEFT = [10, 5]
+  DENBURHIN_LEVEL = 2 # a veteran crew; its first mission in the campaign
   BRAGI_GOLD_PER_SETTLER = 3
   BRAGI_MAX_SETTLERS = 5
   BAT_GUARD_RANGE = 4 # bats go for the human's units this close to their nest
   BAT_LEASH = 2 # otherwise they circle their nest within this range
   BAT_STEPS = 2
-  STRAY_CHASE_RANGE = 6 # bats whose nest burned hunt this far, or join the nearest nest
+  BAT_FLEE_AT = 0.4 # of its health: below this a bat flies home to feed
+  BAT_FEED_NORMAL = 6 # health a bat regains each turn next to its nest
+  BAT_FEED_HARD = 14
+  RAID_RADIUS = 3 # raiders go for the human's units this close to the airfield
+  FIRST_RAID_NORMAL = 9
+  FIRST_RAID_HARD = 7
+  REPAIR_NORMAL = 12 # health the ground crews patch onto each flier next to the airfield, each turn
+  REPAIR_HARD = 8
+  STRAY_CHASE_RANGE = 3 # bats whose nest burned hunt this close (a flier that flies off gets away), or join the nearest nest
   ALOOQ_FLEE_AT = 0.45 # of his health: below this he flies off to feed
   ALOOQ_FED_AT = 0.9
   ALOOQ_FEED_NORMAL = 15 # health he restores each turn at a nest
   ALOOQ_FEED_HARD = 20
-  ALOOQ_FIRST_STRIKE = 3 # the turn he may strike first
+  ALOOQ_WAKES_BY = 10 # the turn he wakes by himself, if nothing has woken him before
+  ALOOQ_FOUND_RANGE = 2 # one of the human's units this close to where he sleeps wakes him
+  SCREECH_EVERY = 6 # turns between his screams
+  FIRST_REST = 4 # turns he leaves them after the first strike, to get over it
+  FIRST_STRIKE_RANGE = 99 # the first time, he comes from wherever he was
   ALOOQ_FLY_STEPS = 4
   ALOOQ_LURK_STEPS = 3
   ALOOQ_HIDE_DISTANCE = 2 # he lurks no closer than this to the human's units
+  AIRFIELD_GUNS = 3 # he keeps this far from the airfield, and won't strike anything this close to it
   CANOPY = ["jungle", "forest"]
   PLATEAU = "plateau"
   OPEN_WATER = ["sea", "ocean"]
   SKYFLEET_TYPES = ["colonialHall", "airfield", "barracks", "denburhin", "assaultAirship", "cargoDirigible", "rifleman"]
   FLIER_TYPES = ["assaultAirship", "cargoDirigible", "denburhin"]
-  AIRSHIP_TYPES = ["assaultAirship", "cargoDirigible"]
 
   OBJ_NESTS = "nests"
   OBJ_ALOOQ = "alooq"
@@ -47,10 +74,14 @@ scenario AirSuperiority {
   KEY_LIMIT = "turnLimit"
   KEY_NESTS = "nests" # ",id,id," of the nests (burned ones drop out of unitsIn)
   KEY_BATS = "bats" # every bat the nests hatched; "batNest:<bat id>" is its nest
+  KEY_RAIDERS = "raiders" # the bats sent to raid the airfield (they have no nest to guard)
+  KEY_NEXT_RAID = "nextRaid"
+  KEY_RAIDS = "raids"
   KEY_NEXT_HATCH = "nextHatch"
   KEY_ALOOQ = "alooqId"
   KEY_ALOOQ_MODE = "alooqMode" # lurk or feed
   KEY_ALOOQ_REST = "alooqRest" # the turn he may strike again
+  KEY_NEXT_SCREECH = "nextScreech"
   KEY_ROOST = "roost" # "roost:0".."roost:2": the cell revealed while he feeds
   KEY_REINFORCEMENTS = "reinforcements"
   KEY_NEXT_REINFORCEMENT = "nextReinforcement"
@@ -58,8 +89,8 @@ scenario AirSuperiority {
   KEY_OVER = "over"
   KEY_PENDING = "pending" # events waiting for the human's turn, as ",event,event,"
   # Queued events, in the order they're told to the human.
-  EVENTS = ["reinforcements", "hatched", "alooqStrike", "alooqFlees", "outOfReach", "nestFell", "alooqKilled", "warning",
-    "lastDay", "victory"]
+  EVENTS = ["reinforcements", "hatched", "raid", "alooqFound", "alooqStrike", "alooqFlees", "outOfReach", "nestFell", "alooqKilled",
+    "warning", "lastDay", "victory"]
 
   # ------------------------------------------------------------------ setup
 
@@ -91,9 +122,12 @@ scenario AirSuperiority {
     player.addEffect("AirTradeWinds")
     @remember(KEY_LIMIT, if @isHard() TURN_LIMIT_HARD else TURN_LIMIT_NORMAL)
 
+    if @isHard() { # the north-east mesa has a roost too
+      @marker("hardRoost").summon("bloodbatNest", brood)
+    }
     for nest in @broodUnits("bloodbatNest") {
       @addToSet(KEY_NESTS, nest.id)
-      @hatch(nest) # one bat each to start with
+      @hatch(nest, false) # one bat each to start with
     }
     @remember(KEY_NEXT_HATCH, 1 + @hatchEvery())
     # The plateaus tower over the canopy: everyone can see them, and whatever sits on top.
@@ -102,13 +136,17 @@ scenario AirSuperiority {
     }
 
     terror = @marker("lair").summon("alooq", @alooqPlayer())
+    @alooqPlayer().setHero(terror) # so he grows with every airship he brings down
     terror.levelUpTo(if @isHard() ALOOQ_LEVEL_HARD else ALOOQ_LEVEL_NORMAL)
     @remember(KEY_ALOOQ, terror.id)
     @remember(KEY_ALOOQ_MODE, "lurk")
-    @remember(KEY_ALOOQ_REST, ALOOQ_FIRST_STRIKE)
+    @alooqPlayer().addToHand("heroUpgrade", 0) # as if trained: the first level's upgrade
+    @remember(KEY_ALOOQ_REST, ALOOQ_WAKES_BY)
 
     @remember(KEY_REINFORCEMENTS, 0)
     @remember(KEY_NEXT_REINFORCEMENT, 1 + @reinforceEvery())
+    @remember(KEY_NEXT_RAID, if @isHard() FIRST_RAID_HARD else FIRST_RAID_NORMAL)
+    @remember(KEY_RAIDS, 0)
     bonus = @bragiSettlers() * BRAGI_GOLD_PER_SETTLER
     if bonus > 0 {
       player.addResources([g: bonus])
@@ -130,9 +168,10 @@ scenario AirSuperiority {
       @viceroySays("airIntroBragi")
     }
     Game.positionCamera(Game.grid.startingLocations.1)
-    @captainSays("airIntro6")
+    @lookoutSays("airIntro6")
+    @captainSays("airIntro7")
+    @captainSays("airIntro8")
     @startObjective(OBJ_NESTS, "airNests", "bloodbatNest", @nestsDescription())
-    @startObjective(OBJ_ALOOQ, "airAlooq", "alooq", null)
     Game.positionCamera(Game.grid.startingLocations.0)
     @say("cargoDirigible", @human(), "cargoDirigibleTitle", "airDropHint")
     @say("assaultAirship", @human(), "assaultAirshipTitle", "airAirshipHint")
@@ -172,6 +211,7 @@ scenario AirSuperiority {
         @bailOut(unit)
       }
     } else if @inSet(KEY_NESTS, unit.id) {
+      @wakeAlooq()
       @queue("nestFell")
       if @unitsIn(KEY_NESTS).isEmpty {
         @queue("victory")
@@ -184,6 +224,7 @@ scenario AirSuperiority {
 
   onStateChange {
     @trackDirigibles()
+    @findAlooq()
     if Game.currentPlayerIndex == 0 && (@recall(KEY_PENDING) ?? "") != "" {
       events = @recall(KEY_PENDING)
       @remember(KEY_PENDING, "")
@@ -204,12 +245,17 @@ scenario AirSuperiority {
       return
     }
     @reinforce()
+    @repairFliers()
     @hatchBats()
+    @raidersStrike()
+    @feedBats()
     @moveBats()
+    @sendRaid()
+    @updateNests() # (before he strikes, not in between the strike and the scene that follows it)
     @alooqActs()
-    @updateNests()
+    Game.refreshState()
     left = @daysLeft()
-    if left == WARN_DAYS_LEFT {
+    if left in WARN_DAYS_LEFT {
       @queue("warning")
     } else if left == 1 {
       @queue("lastDay")
@@ -225,6 +271,8 @@ scenario AirSuperiority {
       @nestFell()
     } else if event == "alooqKilled" {
       @alooqKilled()
+    } else if event == "alooqFound" {
+      @meetAlooq("airAlooqFound1")
     } else if event == "alooqStrike" {
       @alooqStruck()
     } else if event == "alooqFlees" {
@@ -236,8 +284,10 @@ scenario AirSuperiority {
       Game.showMessage(@t("airHatched"))
     } else if event == "reinforcements" {
       Game.showMessage(@t("airReinforcements"))
+    } else if event == "raid" {
+      @raidAnnounced()
     } else if event == "warning" {
-      Game.showDialog("denburhin", @human().id, @t("airSpeakerCaptain"), @t("airWarning").format([WARN_DAYS_LEFT]))
+      Game.showDialog("denburhin", @human().id, @t("airSpeakerCaptain"), @t("airWarning").format([@daysLeft()]))
     } else if event == "lastDay" {
       @captainSays("airLastDay")
     }
@@ -274,7 +324,7 @@ scenario AirSuperiority {
     @remember(KEY_NEXT_HATCH, Game.turn + @hatchEvery())
     hatched = false
     for nest in @unitsIn(KEY_NESTS) {
-      if @batsOf(nest.id).count(=> true) < @maxBats() && @hatch(nest) != null {
+      if @batsOf(nest.id).count(=> true) < @maxBats() && @hatch(nest, false) != null {
         hatched = true
       }
     }
@@ -285,7 +335,8 @@ scenario AirSuperiority {
   }
 
   # A new bat next to the nest: off the plateau if there's room, so the dirigibles keep somewhere to land.
-  hatch(nest) {
+  # A raider belongs to no nest: it flies off to the airfield instead.
+  hatch(nest, raider) {
     spots = Game.grid.ringAround(nest.coordinates, 1).where(=> $0.content == null && !($0.terrain in OPEN_WATER))
     if spots.isEmpty {
       return null
@@ -293,39 +344,96 @@ scenario AirSuperiority {
     spot = spots.first(=> $0.terrain != PLATEAU) ?? spots.first(=> true)
     bat = spot.summon("bloodBat", @broodPlayer())
     @addToSet(KEY_BATS, bat.id)
-    @remember("batNest:" + bat.id, nest.id)
+    if raider {
+      @addToSet(KEY_RAIDERS, bat.id)
+    } else {
+      @remember("batNest:" + bat.id, nest.id)
+    }
     return bat
   }
 
-  batsOf(nestId) => @unitsIn(KEY_BATS).where(=> @recall("batNest:" + $0.id) == nestId)
+  batsOf(nestId) => @unitsIn(KEY_BATS).where(=> @recall("batNest:" + $0.id) == nestId && !@inSet(KEY_RAIDERS, $0.id))
 
-  # Bats fly by the script, not by sight: towards the human's units that come near their nest, otherwise back to it.
-  # Next to a human's unit they stay put; the brood's own turn does the fighting. A bat whose nest burned hunts
-  # whatever is near, or joins the nearest nest still standing.
+  # How tempting one of the human's units is to the brood (lower is better): a loaded dirigible first, then an empty
+  # one, a rifleman, an airship, a building, and the flagship last (on hard, unless it's badly hurt); the weaker and
+  # the nearer, the better.
+  preyScore(unit, from) {
+    typeId = unit.type.id
+    rank = 4
+    if typeId == "cargoDirigible" {
+      rank = if unit.loadedUnits.isEmpty 1 else 0
+    } else if typeId == "rifleman" {
+      rank = 2
+    } else if typeId == "assaultAirship" {
+      rank = 3
+    } else if typeId == "denburhin" {
+      rank = if unit.hp < unit.health * 0.35 && @isHard() 1 else 6 # on hard they go for a hurt flagship
+    }
+    return rank * 30 + unit.hp + Game.grid.elementAt(from).distance(unit.coordinates) * 5
+  }
+
+  # The prey of a nest's pack: the most tempting of the human's units close to the nest.
+  guardPrey(nest) {
+    at = nest.coordinates
+    here = Game.grid.elementAt(at)
+    intruders = @human().ownedUnits.where(=> $0.coordinates != null && here.distance($0.coordinates) <= BAT_GUARD_RANGE)
+    if intruders.isEmpty {
+      return null
+    }
+    return intruders.minBy(=> @preyScore($0, at))
+  }
+
+  # Bats fly by the script, not by sight. Next to one of the human's units they stay put: the brood's own turn does
+  # the fighting. A hurt bat flies home to feed. Otherwise a nest's bats go for its pack's prey together, or circle
+  # their nest; a bat whose nest burned hunts whatever is near, or joins the nearest nest still standing; raiders
+  # head for the airfield.
   moveBats {
+    preyOf = [:]
     for bat in @unitsIn(KEY_BATS) {
       at = bat.coordinates
-      if @nearestPlayerUnit(at, 1, false) == null {
-        nest = @unitInSet(KEY_NESTS, @recall("batNest:" + bat.id))
-        if nest != null {
-          intruder = @nearestPlayerUnit(nest.coordinates, BAT_GUARD_RANGE, false)
-          if intruder != null {
-            @fly(bat, intruder.coordinates, BAT_STEPS, 1)
-          } else if @distance(at, nest.coordinates) > BAT_LEASH {
-            @fly(bat, nest.coordinates, BAT_STEPS, 1)
-          }
+      if @nearestPlayerUnit(at, 1, false) != null {
+        continue
+      }
+      if @inSet(KEY_RAIDERS, bat.id) && @raidTarget() != null {
+        @raid(bat)
+        continue
+      }
+      nest = @unitInSet(KEY_NESTS, @recall("batNest:" + bat.id))
+      if nest != null {
+        if bat.hp < bat.health * BAT_FLEE_AT {
+          @fly(bat, nest.coordinates, BAT_STEPS, 1)
+          continue
+        }
+        if preyOf.(nest.id) == null {
+          preyOf.(nest.id) = [prey: @guardPrey(nest)]
+        }
+        prey = preyOf.(nest.id).prey
+        if prey != null {
+          @fly(bat, prey.coordinates, BAT_STEPS, 1)
+        } else if @distance(at, nest.coordinates) > BAT_LEASH {
+          @fly(bat, nest.coordinates, BAT_STEPS, 1)
+        }
+      } else {
+        prey = @nearestPlayerUnit(at, STRAY_CHASE_RANGE, false)
+        if prey != null {
+          @fly(bat, prey.coordinates, BAT_STEPS, 1)
         } else {
-          prey = @nearestPlayerUnit(at, STRAY_CHASE_RANGE, false)
-          if prey != null {
-            @fly(bat, prey.coordinates, BAT_STEPS, 1)
-          } else {
-            refuge = @nearestNest(at)
-            if refuge != null {
-              @remember("batNest:" + bat.id, refuge.id)
-              @fly(bat, refuge.coordinates, BAT_STEPS, 1)
-            }
+          refuge = @nearestNest(at)
+          if refuge != null {
+            @remember("batNest:" + bat.id, refuge.id)
+            @fly(bat, refuge.coordinates, BAT_STEPS, 1)
           }
         }
+      }
+    }
+  }
+
+  # Next to their nest, bats feed and heal.
+  feedBats {
+    for bat in @unitsIn(KEY_BATS).where(=> $0.hp < $0.health) {
+      nest = @unitInSet(KEY_NESTS, @recall("batNest:" + bat.id))
+      if nest != null && @distance(bat.coordinates, nest.coordinates) <= 1 {
+        bat.restoreHealth(if @isHard() BAT_FEED_HARD else BAT_FEED_NORMAL)
       }
     }
   }
@@ -339,13 +447,153 @@ scenario AirSuperiority {
     return nests.minBy(=> here.distance($0.coordinates))
   }
 
+  # ------------------------------------------------------------------ raids
+
+  # Every few days the roosts send raiders to the airfield: one from each of a few roosts picked at random, fewer as
+  # the roosts burn, and none once only two stand.
+  sendRaid {
+    if Game.turn < (@recall(KEY_NEXT_RAID) ?? 99) || @raidTarget() == null {
+      return
+    }
+    @remember(KEY_NEXT_RAID, Game.turn + @raidEvery())
+    nests = @unitsIn(KEY_NESTS).shuffled
+    size = Math.min(@maxRaid(), nests.count(=> true) - 2)
+    sent = 0
+    for i in 0..Math.max(0, size) {
+      if @hatch(nests.(i % nests.count(=> true)), true) != null {
+        sent += 1
+      }
+    }
+    if sent > 0 {
+      @remember(KEY_RAIDS, (@recall(KEY_RAIDS) ?? 0) + 1)
+      Game.refreshState()
+      @queue("raid")
+    }
+  }
+
+  # What the raiders fly at: the airfield, or what's left of the base.
+  raidTarget {
+    player = @human()
+    for typeId in ["airfield", "colonialHall", "barracks"] {
+      building = @unitOf(player, typeId)
+      if building != null {
+        return building
+      }
+    }
+    return null
+  }
+
+  # The most tempting of the human's units within `range` of `at`, buildings included (they rank after the rest).
+  raidPrey(at, range) {
+    here = Game.grid.elementAt(at)
+    near = @human().ownedUnits.where(=> $0.coordinates != null && here.distance($0.coordinates) <= range)
+    if near.isEmpty {
+      return null
+    }
+    return near.minBy(=> @preyScore($0, at))
+  }
+
+  raid(bat) {
+    target = @raidTarget()
+    prey = @raidPrey(target.coordinates, RAID_RADIUS) ?? target
+    @fly(bat, prey.coordinates, BAT_STEPS, 1)
+  }
+
+  # Raiders that reached their prey strike before the human's turn, if the brood's own turn left them the time.
+  raidersStrike {
+    for bat in @unitsIn(KEY_RAIDERS).where(=> $0.ap > 0) {
+      prey = @raidPrey(bat.coordinates, 1)
+      if prey != null {
+        Server.attack(bat.coordinates, prey.coordinates, bat.coordinates, 0)
+      }
+    }
+    Game.refreshState()
+  }
+
+  raidAnnounced {
+    if !@flagged("raid") {
+      @flag("raid")
+      @lookoutSays("airRaid1")
+      @captainSays("airRaid2")
+    } else {
+      Game.showMessage(@t("airRaid"))
+    }
+  }
+
   # ------------------------------------------------------------------ Alooq
+
+  # Whether the player knows about him. (Saves from before he was a surprise have his objective from the start.)
+  alooqIsKnown => @flagged("alooqMet") || Game.currentScenario.objectiveState(OBJ_ALOOQ) != null
+  alooqIsAwake => @flagged("alooqAwake") || @alooqIsKnown()
+
+  wakeAlooq {
+    if !@alooqIsAwake() {
+      @flag("alooqAwake")
+      @remember(KEY_ALOOQ_REST, Game.turn + 1)
+    }
+  }
+
+  # Someone flew right over his lair before he struck: he opens his eyes.
+  findAlooq {
+    if @alooqIsKnown() || Game.currentPlayerIndex != 0 || @recall(KEY_OVER) == "yes" \
+        || ",alooqStrike," in (@recall(KEY_PENDING) ?? "") { # (he has just struck: that's how they meet)
+      return
+    }
+    terror = @alooqUnit()
+    if terror != null && @nearestPlayerUnit(terror.coordinates, ALOOQ_FOUND_RANGE, false) != null {
+      @wakeAlooq()
+      @flag("alooqMet")
+      @queue("alooqFound")
+    }
+  }
+
+  # The first time the player sees him.
+  meetAlooq(firstLine) {
+    @flag("alooqMet")
+    terror = @alooqUnit()
+    if terror == null {
+      return
+    }
+    at = terror.coordinates
+    Game.currentScenario.addRevealedCell(at) # he's on an airship's back: everyone sees him now
+    Game.refreshState()
+    Game.positionCamera(at)
+    Game.animateVisualFx([
+      [type: "explosion", coordinates: at],
+      [type: "ripple", coordinates: at, color: "#6A0DAD"]
+    ])
+    Game.playSound(at, "alooq", SoundTypes.summon, true)
+    @lookoutSays(firstLine)
+    @say("alooq", @alooqPlayer(), "airSpeakerUnknown", "airAlooqScream")
+    @captainSays("airAlooqFirst1")
+    @lookoutSays("airAlooqFirst2")
+    @captainSays("airAlooqFirst3")
+    @say("alooq", @alooqPlayer(), "alooqTitle", "airAlooqHint")
+    if Game.grid.elementAt(at).terrain != PLATEAU { # (the plateaus stay revealed)
+      Game.currentScenario.removeRevealedCell(at)
+    }
+    @startObjective(OBJ_ALOOQ, "airAlooq", "alooq", null)
+  }
 
   # Runs at the start of every round. He feeds at a nest while he's hurt (and can be seen there), otherwise he
   # swoops on the nearest airship in reach when he's rested, and in between he lurks in the canopy out of sight.
   alooqActs {
     terror = @alooqUnit()
     if terror == null {
+      return
+    }
+    if !@alooqIsAwake() {
+      if Game.turn < ALOOQ_WAKES_BY {
+        return # asleep in his lair
+      }
+      @wakeAlooq()
+    }
+    if !@alooqIsKnown() {
+      # awake, but not a leaf moves until he comes out of the trees
+      if Game.turn >= (@recall(KEY_ALOOQ_REST) ?? 0) && @swoop(terror) {
+        @remember(KEY_ALOOQ_REST, Game.turn + FIRST_REST)
+        @queue("alooqStrike")
+      }
       return
     }
     @hideRoost()
@@ -369,6 +617,7 @@ scenario AirSuperiority {
     } else if terror.hp < health * ALOOQ_FLEE_AT && !@unitsIn(KEY_NESTS).isEmpty {
       @remember(KEY_ALOOQ_MODE, "feed")
       @queue("alooqFlees")
+      @bloodMoon(terror)
       if @goFeed(terror) {
         return
       }
@@ -406,25 +655,55 @@ scenario AirSuperiority {
     return true
   }
 
+  # The airfield's guns keep him off: he won't lurk or strike within AIRFIELD_GUNS of it while it stands.
+  underTheGuns(coordinates) {
+    airfield = @unitOf(@human(), "airfield")
+    return airfield != null && @distance(coordinates, airfield.coordinates) <= AIRFIELD_GUNS
+  }
+
+  alooqPreyScore(unit) {
+    score = unit.hp
+    if unit.type.id == "cargoDirigible" && !unit.loadedUnits.isEmpty {
+      score -= 25
+    }
+    here = Game.grid.elementAt(unit.coordinates)
+    if !@human().ownedUnits.any(=> $0.id != unit.id && $0.coordinates != null && here.distance($0.coordinates) <= 2) {
+      score -= 15 # nobody near to help it
+    }
+    if unit.type.id == "denburhin" && unit.hp < unit.health * 0.4 && @isHard() {
+      score -= 20 # hurt and slow: finish it
+    } else if unit.type.id == "denburhin" {
+      score += 60
+    }
+    return score
+  }
+
   nestNear(origin) => @unitsIn(KEY_NESTS).first(=> Game.grid.elementAt(origin).distance($0.coordinates) <= 1)
 
-  # He strikes the weakest airship within reach (Denburhin's flagship only when there's no other), from the canopy
-  # next to it if he can.
+  # He strikes the softest flier within reach, from the canopy next to it if he can: a loaded dirigible, a straggler
+  # with no friend near it, the weakest airship; the Denburhin only when it's that or nothing, or on hard when
+  # it's badly hurt.
   swoop(terror) {
     at = terror.coordinates
     here = Game.grid.elementAt(at)
     inReach = @human().ownedUnits.where(=> $0.coordinates != null && $0.type.id in FLIER_TYPES \
-      && here.distance($0.coordinates) <= @strikeRange())
+      && here.distance($0.coordinates) <= @strikeRange() && !@underTheGuns($0.coordinates) \
+      && (@isHard() || $0.type.id != "denburhin" || $0.hp >= $0.health * 0.5)) # on normal he leaves a hurt flagship be
     if inReach.isEmpty {
       return false
     }
-    airships = inReach.where(=> $0.type.id in AIRSHIP_TYPES)
-    prey = (if airships.isEmpty inReach else airships).minBy(=> $0.hp)
-    spots = Game.grid.ringAround(prey.coordinates, 1).where(=> $0.content == null || $0.distance(at) == 0)
+    others = inReach.where(=> $0.type.id != "denburhin")
+    if !@alooqIsKnown() && !others.isEmpty {
+      inReach = others # his first strike is a shock, not the end of the mission
+    }
+    prey = inReach.minBy(=> @alooqPreyScore($0))
+    spots = Game.grid.ringAround(prey.coordinates, 1).where(=> ($0.content == null || $0.distance(at) == 0) \
+      && !@underTheGuns($0.coordinates))
     if spots.isEmpty {
       return false
     }
     spot = spots.minBy(=> $0.distance(at) * 2 + (if $0.terrain in CANOPY 0 else 1))
+    Game.positionCamera(prey.coordinates) # or he'd strike somewhere the player isn't looking
     if spot.distance(at) > 0 {
       Server.move(at, spot.coordinates, 0)
     }
@@ -433,7 +712,29 @@ scenario AirSuperiority {
     }
     Game.playSound(spot.coordinates, "alooq", SoundTypes.attack, true)
     Server.attack(spot.coordinates, prey.coordinates, spot.coordinates, 0)
+    if terror.coordinates != null { # (the prey can win)
+      lost = if @alooqIsKnown() alooqScreechLevel(terror) else Math.max(1, alooqScreechLevel(terror)) # the first time, he always screams
+      if lost > 0 && Game.turn >= (@recall(KEY_NEXT_SCREECH) ?? 0) {
+        alooqScream(terror, lost)
+        @remember(KEY_NEXT_SCREECH, Game.turn + SCREECH_EVERY)
+      }
+    }
     return true
+  }
+
+  # With Blood moon, a hurt Alooq calls bats to cover his retreat. They join the nearest roost's brood.
+  bloodMoon(terror) {
+    refuge = @nearestNest(terror.coordinates)
+    if !terror.hasUpgrade("alooqMoon") || refuge == null {
+      return
+    }
+    spots = Game.grid.ringAround(terror.coordinates, 1).where(=> $0.content == null)
+    for i in 0..Math.min(ALOOQ_MOON_BATS, spots.size) {
+      bat = spots.(i).summon("bloodBat", @broodPlayer())
+      @addToSet(KEY_BATS, bat.id)
+      @remember("batNest:" + bat.id, refuge.id)
+    }
+    Game.refreshState()
   }
 
   # Moves up to `steps` cells to a canopy cell the human can't see, no closer than ALOOQ_HIDE_DISTANCE to their
@@ -464,7 +765,7 @@ scenario AirSuperiority {
     best = null
     bestDistance = 9999
     for cell in Game.grid.cells.where(=> $0.terrain in CANOPY && ($0.content == null || $0.distance(at) == 0) \
-        && $0.distance(at) <= steps && !(("," + @cellKey($0.coordinates) + ",") in seen)) {
+        && $0.distance(at) <= steps && !(("," + @cellKey($0.coordinates) + ",") in seen) && !@underTheGuns($0.coordinates)) {
       exposed = false
       for unit in near {
         if cell.distance(unit.coordinates) < ALOOQ_HIDE_DISTANCE {
@@ -502,18 +803,15 @@ scenario AirSuperiority {
   }
 
   alooqStruck {
+    if !@alooqIsKnown() {
+      @meetAlooq("airAlooqStruck1")
+      return
+    }
     terror = @alooqUnit()
     if terror != null {
       Game.positionCamera(terror.coordinates)
     }
-    if !@flagged("alooqStruck") {
-      @flag("alooqStruck")
-      @lookoutSays("airAlooqFirst1")
-      @captainSays("airAlooqFirst2")
-      @say("alooq", @alooqPlayer(), "alooqTitle", "airAlooqHint")
-    } else {
-      Game.showMessage(@t("airAlooqStrikes"))
-    }
+    Game.showMessage(@t("airAlooqStrikes"))
   }
 
   alooqFled {
@@ -553,6 +851,28 @@ scenario AirSuperiority {
       Game.refreshState()
       @queue("reinforcements")
     }
+  }
+
+  # The ground crews patch up the human's fliers next to the airfield (not while bats are at it: they stay inside).
+  repairFliers {
+    airfield = @unitOf(@human(), "airfield")
+    if airfield == null {
+      return
+    }
+    field = Game.grid.elementAt(airfield.coordinates)
+    for flier in @human().ownedUnits.where(=> $0.coordinates != null && $0.type.id in FLIER_TYPES && $0.hp < $0.health \
+        && field.distance($0.coordinates) <= 1) {
+      if @nearestBroodUnit(flier.coordinates, 1) == null {
+        flier.restoreHealth(if @isHard() REPAIR_HARD else REPAIR_NORMAL)
+      }
+    }
+  }
+
+  nearestBroodUnit(origin, maxRange) {
+    here = Game.grid.elementAt(origin)
+    foes = [@broodPlayer().id, @alooqPlayer().id]
+    return Game.grid.allUnits.first(=> $0.coordinates != null && $0.owner.id in foes && !$0.isBuilding \
+      && here.distance($0.coordinates) <= maxRange)
   }
 
   # Remembers where every cargo dirigible is: by the time a downed one's onDie runs it's off the grid, and its
@@ -606,7 +926,9 @@ scenario AirSuperiority {
     }
     @captainSays("airVictory1")
     @viceroySays("airVictory2")
-    @captainSays(if @isDone(OBJ_ALOOQ) "airVictory3Alooq" else "airVictory3")
+    if @alooqIsKnown() {
+      @captainSays(if @isDone(OBJ_ALOOQ) "airVictory3Alooq" else "airVictory3")
+    }
     @lookoutSays("airVictory4")
     @captainSays("airVictory5")
     @saveProgress()
@@ -655,12 +977,14 @@ scenario AirSuperiority {
 
   turnLimit => @recall(KEY_LIMIT) ?? TURN_LIMIT_NORMAL
   daysLeft => Math.max(0, @turnLimit() - Game.turn + 1) # counting today
-  hatchEvery => if @isHard() 2 else 3
+  hatchEvery => 3
   maxBats => 2 # living bats per nest
-  reinforceEvery => if @isHard() 6 else 5
+  raidEvery => if @isHard() 6 else 7
+  maxRaid => if @isHard() 2 else 1 # raiders per raid (and never more than the roosts standing, less two)
+  reinforceEvery => if @isHard() 9 else 7
   maxReinforcements => if @isHard() 2 else 3
-  alooqRest => 2 # turns between his strikes
-  strikeRange => if @isHard() 5 else 4
+  alooqRest => if @isHard() 2 else 3 # turns between his strikes
+  strikeRange => if @alooqIsKnown() 4 else FIRST_STRIKE_RANGE
 
   # How many settlers the human evacuated in Battle of Bragi (0 if that wasn't won in this campaign). Winning it
   # unlocked A Turn of Tides; checking that first keeps progressFor from adding an empty entry for Bragi to the save.

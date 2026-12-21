@@ -22,11 +22,11 @@ rockLobTitle: Rock Lob
 loadTransportTitle: Load
 unloadTransportTitle: Unload
 
-yonTitle: Yon
+yonTitle: Yon, the Cyclops Amalgam
 yonDescription: The cyclops amalgam raised from the Well of the Mire. Hurls rocks; regenerates.
 yonFlavor: Every offering poured into the Well went into him. He remembers each one.
 bloodbatNestTitle: Bloodbat Nest
-bloodbatNestDescription: A roost atop the jungle plateaus. Hatches blood bats; only fliers can reach it.
+bloodbatNestDescription: A roost atop the jungle plateaus; only fliers can reach it. Every third turn it hatches a blood bat, unless two of its brood are still alive.
 bloodbatNestFlavor: The canopy drips red at dusk.
 alooqTitle: Alooq, the Treetop Terror
 alooqDescription: The great blood bat of the plateaus. Hunts airships and heals at his nests.
@@ -35,12 +35,13 @@ alooqFlavor: The crews of Skyfleet tell of a shadow that drinks the light from t
 # Speakers
 cothSpeakerThrall: Thrall
 cothSpeakerUim: Uim
+cothSpeakerWarrior: Warrior
 
 # Objectives
 cothMusterTitle: Muster for battle
 cothMusterDescription: "Train {0} warriors at the camp. Thralls can mine gold at the gold mine east of the camp."
 cothShoreTitle: Ominous rumbling
-cothShoreDescription: Lead Tonkaa to the western shore and find the source of the thunder.
+cothShoreDescription: Lead Tonkaa himself to the western shore, where the red cross is, and find the source of the thunder.
 cothKagaaluTitle: Rogash's favourite
 cothKagaaluDescription: Bring Ormu to the sarcomancer Kagaalu, north of the camp. Ormu must survive.
 cothSwampTitle: Safety in the bog
@@ -67,6 +68,8 @@ cothShore2: Down! Get down!
 cothShoreUim: Tonkaa! Waanru! ...They're gone. I have to warn the camp!
 cothShoreOrmu1: Thunder again, from the shore where Tonkaa went.
 cothShoreOrmu2: If the warchief has fallen, only Kagaalu can tell us what to do. His totem stands north of the camp, at the edge of the jungle.
+cothShoreWaitForTonkaa: This is the warchief's errand. Whatever thunders out there, Tonkaa has to see it with his own eyes.
+cothShoreNeedsTonkaa: "Only Tonkaa can find the source of the thunder: bring him to the shore."
 cothShoreTonkaaFell: Tonkaa has fallen before he even reached the shore. The tribe needs counsel, and fast.
 cothOutsidersMarch: The outsiders are coming ashore. In a few days they will reach the camp.
 
@@ -114,14 +117,15 @@ lfWarchiefsDescription: "(Optional) Kill the warchiefs guarding the camps with a
 # Hints
 lfColonyHint: "Select a settler and use <b>Found Colony</b> (25 gold). The settler becomes the Colonial Hall, which earns gold every turn."
 lfBarracksHint: "Select the Colonial Hall and use <b>Build Barracks</b>. When the card in your hand is ready, play it on a cell next to the Hall."
-lfMineHint: "Settlers can mine the gold mine south of the beach. More gold, more soldiers."
+lfMineHint: "Settlers can mine the gold near the beach. Two more mines lie inland, closer to the camps. More gold, more soldiers."
 lfAssassinHint: "Barracks train riflemen and assassins. An assassin's poisoned blades keep hurting after the strike: the right tool for a warchief."
 
 # Opening
 lfIntro1: The mouth of the Dair. The charts call it a river delta. The Resolute's guns made it ours this morning.
 lfIntro2: The natives who held this bank are gone. Their neighbours are not, by the look of that smoke inland.
 lfIntro2Fled: The natives who held this bank fled across the river in the night, canoes and all. Let them run. Their neighbours did not.
-lfIntro3: Captain, the scouts have marked the natives' war camps inland, by the river and to the south. Every camp answers to a warchief.
+lfIntro3: Captain, the scouts have marked the natives' war camps. One past the jungle, one on the river bank, one in the southern hills. Every camp answers to a warchief.
+lfIntro3Normal: Captain, the scouts have marked the natives' war camps. One past the jungle, one on the river bank. Every camp answers to a warchief.
 lfIntro4: Then we dig in before they come. Settlers, choose your ground.
 
 # The colony

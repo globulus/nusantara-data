@@ -1,12 +1,537 @@
 id: ATurnOfTides
 title: A Turn of Tides
 description: Campaign07
-size: 9
+size: 17
 kind: Hexagonal
 maxPlayers: 2
 defaultTerrain: grass
 hexes:
 - c:
+  - -16
+  - 1
+  - 15
+  t: jungle
+- c:
+  - -16
+  - 2
+  - 14
+  t: jungle
+- c:
+  - -16
+  - 3
+  - 13
+  t: jungle
+- c:
+  - -16
+  - 4
+  - 12
+  t: jungle
+- c:
+  - -16
+  - 5
+  - 11
+  t: jungle
+- c:
+  - -16
+  - 6
+  - 10
+  t: jungle
+- c:
+  - -16
+  - 7
+  - 9
+  t: jungle
+- c:
+  - -16
+  - 8
+  - 8
+  t: jungle
+- c:
+  - -16
+  - 9
+  - 7
+  t: sea
+- c:
+  - -16
+  - 10
+  - 6
+  t: sea
+- c:
+  - -16
+  - 11
+  - 5
+  t: sea
+- c:
+  - -15
+  - 0
+  - 15
+  t: jungle
+- c:
+  - -15
+  - 1
+  - 14
+  t: jungle
+- c:
+  - -15
+  - 2
+  - 13
+  t: jungle
+- c:
+  - -15
+  - 3
+  - 12
+  t: jungle
+- c:
+  - -15
+  - 4
+  - 11
+  t: jungle
+- c:
+  - -15
+  - 5
+  - 10
+  t: jungle
+- c:
+  - -15
+  - 6
+  - 9
+  t: forest
+- c:
+  - -15
+  - 7
+  - 8
+  t: jungle
+- c:
+  - -15
+  - 8
+  - 7
+  t: sea
+- c:
+  - -15
+  - 9
+  - 6
+  t: sea
+- c:
+  - -15
+  - 10
+  - 5
+  t: beach
+- c:
+  - -15
+  - 12
+  - 3
+  content: smallGoldMine
+- c:
+  - -15
+  - 15
+  - 0
+  t: forest
+- c:
+  - -14
+  - -2
+  - 16
+  t: jungle
+- c:
+  - -14
+  - -1
+  - 15
+  t: jungle
+- c:
+  - -14
+  - 0
+  - 14
+  t: jungle
+- c:
+  - -14
+  - 1
+  - 13
+  t: jungle
+- c:
+  - -14
+  - 2
+  - 12
+  t: jungle
+- c:
+  - -14
+  - 3
+  - 11
+  t: jungle
+- c:
+  - -14
+  - 6
+  - 8
+  comment: flat
+- c:
+  - -14
+  - 7
+  - 7
+  t: sea
+- c:
+  - -14
+  - 8
+  - 6
+  t: sea
+- c:
+  - -14
+  - 9
+  - 5
+  t: forest
+- c:
+  - -13
+  - -3
+  - 16
+  t: jungle
+- c:
+  - -13
+  - -2
+  - 15
+  t: jungle
+- c:
+  - -13
+  - -1
+  - 14
+  t: jungle
+- c:
+  - -13
+  - 0
+  - 13
+  t: forest
+- c:
+  - -13
+  - 2
+  - 11
+  t: jungle
+- c:
+  - -13
+  - 3
+  - 10
+  t: jungle
+- c:
+  - -13
+  - 6
+  - 7
+  t: beach
+  comment: ford
+- c:
+  - -13
+  - 7
+  - 6
+  t: beach
+  comment: ford
+- c:
+  - -13
+  - 8
+  - 5
+  t: beach
+  comment: flat
+- c:
+  - -13
+  - 9
+  - 4
+  t: forest
+- c:
+  - -13
+  - 13
+  - 0
+  comment: playerCamp
+- c:
+  - -13
+  - 16
+  - -3
+  t: beach
+- c:
+  - -12
+  - -4
+  - 16
+  t: jungle
+- c:
+  - -12
+  - -3
+  - 15
+  t: jungle
+- c:
+  - -12
+  - -2
+  - 14
+  t: jungle
+- c:
+  - -12
+  - 0
+  - 12
+  t: forest
+- c:
+  - -12
+  - 1
+  - 11
+  t: jungle
+- c:
+  - -12
+  - 2
+  - 10
+  t: jungle
+- c:
+  - -12
+  - 3
+  - 9
+  t: forest
+- c:
+  - -12
+  - 4
+  - 8
+  t: beach
+  comment: flat
+- c:
+  - -12
+  - 5
+  - 7
+  t: beach
+  comment: ford
+- c:
+  - -12
+  - 6
+  - 6
+  t: beach
+  comment: ford
+- c:
+  - -12
+  - 7
+  - 5
+  comment: flat
+- c:
+  - -12
+  - 8
+  - 4
+  t: forest
+- c:
+  - -12
+  - 15
+  - -3
+  t: beach
+- c:
+  - -12
+  - 16
+  - -4
+  t: sea
+- c:
+  - -11
+  - -4
+  - 15
+  t: jungle
+- c:
+  - -11
+  - -2
+  - 13
+  t: jungle
+- c:
+  - -11
+  - 0
+  - 11
+  t: jungle
+- c:
+  - -11
+  - 1
+  - 10
+  t: jungle
+- c:
+  - -11
+  - 4
+  - 7
+  t: beach
+  comment: ford
+- c:
+  - -11
+  - 5
+  - 6
+  t: beach
+  comment: ford
+- c:
+  - -11
+  - 6
+  - 5
+  t: beach
+  comment: ford
+- c:
+  - -11
+  - 7
+  - 4
+  comment: flat
+- c:
+  - -11
+  - 11
+  - 0
+  startingLocation: 1
+  comment: kagaalu
+- c:
+  - -11
+  - 14
+  - -3
+  t: forest
+- c:
+  - -11
+  - 15
+  - -4
+  t: forest
+- c:
+  - -11
+  - 16
+  - -5
+  t: sea
+- c:
+  - -10
+  - -6
+  - 16
+  t: jungle
+- c:
+  - -10
+  - -5
+  - 15
+  t: jungle
+- c:
+  - -10
+  - -4
+  - 14
+  t: jungle
+- c:
+  - -10
+  - -3
+  - 13
+  t: jungle
+- c:
+  - -10
+  - -2
+  - 12
+  t: jungle
+- c:
+  - -10
+  - -1
+  - 11
+  t: forest
+- c:
+  - -10
+  - 0
+  - 10
+  t: forest
+- c:
+  - -10
+  - 2
+  - 8
+  t: jungle
+- c:
+  - -10
+  - 3
+  - 7
+  t: sea
+- c:
+  - -10
+  - 4
+  - 6
+  t: sea
+- c:
+  - -10
+  - 5
+  - 5
+  t: beach
+  comment: ford
+- c:
+  - -10
+  - 6
+  - 4
+  t: beach
+  comment: flat
+- c:
+  - -10
+  - 15
+  - -5
+  t: beach
+  comment: flat
+- c:
+  - -10
+  - 16
+  - -6
+  t: sea
+- c:
+  - -9
+  - -6
+  - 15
+  t: jungle
+- c:
+  - -9
+  - -3
+  - 12
+  t: jungle
+- c:
+  - -9
+  - -1
+  - 10
+  t: jungle
+- c:
+  - -9
+  - 0
+  - 9
+  t: forest
+- c:
+  - -9
+  - 2
+  - 7
+  t: sea
+- c:
+  - -9
+  - 3
+  - 6
+  t: sea
+- c:
+  - -9
+  - 4
+  - 5
+  t: sea
+- c:
+  - -9
+  - 5
+  - 4
+  t: sea
+- c:
+  - -9
+  - 6
+  - 3
+  t: beach
+- c:
+  - -9
+  - 14
+  - -5
+  t: beach
+  comment: flat
+- c:
+  - -9
+  - 15
+  - -6
+  t: beach
+  comment: ford
+- c:
+  - -9
+  - 16
+  - -7
+  t: sea
+- c:
+  - -8
+  - -8
+  - 16
+  t: jungle
+- c:
+  - -8
+  - -5
+  - 13
+  content: goldMine
+- c:
+  - -8
+  - -2
+  - 10
+  t: jungle
+- c:
+  - -8
+  - -1
+  - 9
+  t: jungle
+- c:
   - -8
   - 0
   - 8
@@ -33,34 +558,61 @@ hexes:
   t: sea
 - c:
   - -8
-  - 5
-  - 3
-  t: sea
+  - 9
+  - -1
+  t: forest
 - c:
   - -8
-  - 6
-  - 2
-  t: sea
+  - 14
+  - -6
+  t: beach
+  comment: ford
 - c:
   - -8
-  - 7
-  - 1
-  t: sea
+  - 15
+  - -7
+  t: beach
+  comment: ford
 - c:
   - -8
-  - 8
-  - 0
+  - 16
+  - -8
   t: sea
+- c:
+  - -7
+  - -9
+  - 16
+  t: jungle
+- c:
+  - -7
+  - -8
+  - 15
+  t: jungle
+- c:
+  - -7
+  - -4
+  - 11
+  t: forest
+- c:
+  - -7
+  - -3
+  - 10
+  t: jungle
+- c:
+  - -7
+  - -2
+  - 9
+  t: jungle
 - c:
   - -7
   - -1
   - 8
-  t: jungle
+  t: sea
 - c:
   - -7
   - 0
   - 7
-  t: jungle
+  t: sea
 - c:
   - -7
   - 1
@@ -85,135 +637,258 @@ hexes:
   - -7
   - 5
   - 2
-  t: sea
-- c:
-  - -7
-  - 6
-  - 1
-  t: sea
+  t: beach
 - c:
   - -7
   - 7
   - 0
-  t: sea
+  t: forest
 - c:
   - -7
   - 8
   - -1
-  t: sea
+  t: forest
+- c:
+  - -7
+  - 12
+  - -5
+  t: beach
+- c:
+  - -7
+  - 13
+  - -6
+  t: beach
+  comment: ford
+- c:
+  - -7
+  - 14
+  - -7
+  t: beach
+  comment: ford
+- c:
+  - -7
+  - 15
+  - -8
+  t: beach
+  comment: ford
+- c:
+  - -7
+  - 16
+  - -9
+  t: beach
+- c:
+  - -6
+  - -10
+  - 16
+  t: jungle
+- c:
+  - -6
+  - -9
+  - 15
+  t: jungle
+- c:
+  - -6
+  - -4
+  - 10
+  t: jungle
 - c:
   - -6
   - -2
   - 8
-  t: jungle
+  t: sea
 - c:
   - -6
   - -1
   - 7
+  t: sea
+- c:
+  - -6
+  - 0
+  - 6
+  t: sea
+- c:
+  - -6
+  - 1
+  - 5
+  t: sea
+- c:
+  - -6
+  - 2
+  - 4
+  t: sea
+- c:
+  - -6
+  - 3
+  - 3
+  t: sea
+- c:
+  - -6
+  - 4
+  - 2
+  t: sea
+- c:
+  - -6
+  - 5
+  - 1
+  t: beach
+- c:
+  - -6
+  - 6
+  - 0
   t: forest
 - c:
   - -6
-  - 0
-  - 6
-  t: jungle
-- c:
-  - -6
-  - 1
-  - 5
-  t: jungle
-- c:
-  - -6
-  - 2
-  - 4
-  t: sea
-- c:
-  - -6
-  - 3
-  - 3
-  t: sea
-- c:
-  - -6
-  - 4
-  - 2
-  t: sea
-- c:
-  - -6
-  - 5
-  - 1
-  t: sea
-- c:
-  - -6
-  - 6
-  - 0
-  t: sea
-- c:
-  - -6
-  - 7
-  - -1
-  t: sea
-- c:
-  - -6
-  - 8
-  - -2
-  t: sea
-- c:
-  - -5
+  - 9
   - -3
-  - 8
+  content: goldMine
+- c:
+  - -6
+  - 11
+  - -5
+  t: forest
+- c:
+  - -6
+  - 12
+  - -6
+  t: sea
+- c:
+  - -6
+  - 13
+  - -7
+  t: sea
+- c:
+  - -6
+  - 14
+  - -8
+  t: beach
+  comment: ford
+- c:
+  - -5
+  - -11
+  - 16
   t: jungle
+- c:
+  - -5
+  - -10
+  - 15
+  t: jungle
+- c:
+  - -5
+  - -7
+  - 12
+  comment: bandNorth
 - c:
   - -5
   - -2
   - 7
-  t: jungle
-- c:
-  - -5
-  - 1
-  - 4
   t: sea
 - c:
   - -5
-  - 2
-  - 3
+  - -1
+  - 6
   t: sea
 - c:
   - -5
-  - 3
-  - 2
-  t: swamp
-  comment: flat
-- c:
-  - -5
-  - 4
-  - 1
-  t: swamp
-  comment: flat
-- c:
-  - -5
-  - 5
   - 0
+  - 5
   t: sea
+- c:
+  - -5
+  - 1
+  - 4
+  t: sea
+- c:
+  - -5
+  - 2
+  - 3
+  t: sea
+- c:
+  - -5
+  - 3
+  - 2
+  t: sea
+- c:
+  - -5
+  - 4
+  - 1
+  t: beach
+  comment: ford
 - c:
   - -5
   - 6
   - -1
+  t: beach
+  comment: flat
+- c:
+  - -5
+  - 10
+  - -5
   t: sea
 - c:
   - -5
-  - 7
-  - -2
+  - 11
+  - -6
   t: sea
 - c:
   - -5
+  - 12
+  - -7
+  t: sea
+- c:
+  - -5
+  - 13
+  - -8
+  t: sea
+- c:
+  - -5
+  - 14
+  - -9
+  comment: flat
+- c:
+  - -5
+  - 16
+  - -11
+  t: swamp
+- c:
+  - -4
+  - -12
+  - 16
+  t: jungle
+- c:
+  - -4
+  - -11
+  - 15
+  t: jungle
+- c:
+  - -4
+  - -9
+  - 13
+  comment: hearthNorth
+- c:
+  - -4
+  - -5
+  - 9
+  t: jungle
+- c:
+  - -4
+  - -4
   - 8
+  t: sea
+- c:
+  - -4
   - -3
+  - 7
+  t: sea
+- c:
+  - -4
+  - -2
+  - 6
   t: sea
 - c:
   - -4
   - -1
   - 5
-  t: swamp
-  comment: flat
+  t: sea
 - c:
   - -4
   - 0
@@ -224,17 +899,29 @@ hexes:
   - 1
   - 3
   t: sea
+- c:
+  - -4
+  - 2
+  - 2
+  t: sea
+- c:
+  - -4
+  - 3
+  - 1
+  t: beach
+  comment: ford
 - c:
   - -4
   - 4
   - 0
   t: beach
+  comment: ford
 - c:
   - -4
   - 5
   - -1
-  t: swamp
-  comment: flat
+  t: beach
+  comment: ford
 - c:
   - -4
   - 6
@@ -251,55 +938,108 @@ hexes:
   - -4
   t: sea
 - c:
+  - -4
+  - 9
+  - -5
+  t: sea
+- c:
+  - -4
+  - 10
+  - -6
+  t: sea
+- c:
+  - -4
+  - 11
+  - -7
+  t: sea
+- c:
+  - -4
+  - 12
+  - -8
+  t: sea
+- c:
+  - -4
+  - 15
+  - -11
+  t: swamp
+- c:
+  - -4
+  - 16
+  - -12
+  t: swamp
+- c:
+  - -3
+  - -13
+  - 16
+  t: jungle
+- c:
+  - -3
+  - -12
+  - 15
+  t: forest
+- c:
+  - -3
+  - -11
+  - 14
+  t: jungle
+- c:
+  - -3
+  - -6
+  - 9
+  t: jungle
+- c:
   - -3
   - -5
   - 8
-  t: forest
+  t: sea
 - c:
   - -3
   - -4
   - 7
-  comment: bandNorth
+  t: sea
+- c:
+  - -3
+  - -3
+  - 6
+  t: sea
 - c:
   - -3
   - -2
   - 5
-  t: swamp
-  comment: flat
+  t: sea
 - c:
   - -3
   - -1
   - 4
-  t: river
-  comment: ford
-- c:
-  - -3
-  - 0
-  - 3
-  t: river
-  comment: ford
+  t: sea
 - c:
   - -3
   - 1
   - 2
-  t: forest
+  t: beach
+- c:
+  - -3
+  - 2
+  - 1
+  t: beach
+  comment: flat
 - c:
   - -3
   - 3
   - 0
-  startingLocation: 1
-  comment: kagaalu
+  t: beach
+  comment: ford
 - c:
   - -3
   - 4
   - -1
-  t: forest
+  t: beach
+  comment: ford
 - c:
   - -3
   - 5
   - -2
-  t: swamp
-  comment: flat
+  t: sea
 - c:
   - -3
   - 6
@@ -316,524 +1056,1760 @@ hexes:
   - -5
   t: sea
 - c:
+  - -3
+  - 9
+  - -6
+  t: sea
+- c:
+  - -3
+  - 10
+  - -7
+  t: sea
+- c:
+  - -3
+  - 11
+  - -8
+  t: swamp
+- c:
+  - -3
+  - 14
+  - -11
+  t: swamp
+- c:
+  - -3
+  - 15
+  - -12
+  t: jungle
+- c:
+  - -3
+  - 16
+  - -13
+  t: forest
+- c:
+  - -2
+  - -14
+  - 16
+  t: forest
+- c:
+  - -2
+  - -12
+  - 14
+  t: jungle
+- c:
+  - -2
+  - -11
+  - 13
+  t: jungle
+- c:
+  - -2
+  - -10
+  - 12
+  t: jungle
+- c:
+  - -2
+  - -9
+  - 11
+  t: jungle
+- c:
+  - -2
+  - -8
+  - 10
+  t: forest
+- c:
   - -2
   - -6
   - 8
-  t: jungle
+  t: sea
+- c:
+  - -2
+  - -5
+  - 7
+  t: sea
+- c:
+  - -2
+  - -4
+  - 6
+  t: sea
 - c:
   - -2
   - -3
   - 5
-  t: swamp
+  t: sea
+- c:
+  - -2
+  - 2
+  - 0
   comment: flat
 - c:
   - -2
+  - 3
+  - -1
+  t: beach
+  comment: flat
+- c:
   - -2
   - 4
-  t: river
-  comment: ford
+  - -2
+  t: sea
 - c:
   - -2
+  - 5
+  - -3
+  t: sea
+- c:
+  - -2
+  - 6
+  - -4
+  t: sea
+- c:
+  - -2
+  - 7
+  - -5
+  t: sea
+- c:
+  - -2
+  - 8
+  - -6
+  t: sea
+- c:
+  - -2
+  - 9
+  - -7
+  t: sea
+- c:
+  - -2
+  - 10
+  - -8
+  t: swamp
+- c:
+  - -2
+  - 11
+  - -9
+  t: jungle
+- c:
+  - -2
+  - 13
+  - -11
+  t: swamp
+- c:
+  - -2
+  - 14
+  - -12
+  t: jungle
+- c:
+  - -2
+  - 15
+  - -13
+  t: swamp
+- c:
+  - -2
+  - 16
+  - -14
+  t: jungle
+- c:
   - -1
-  - 3
-  t: river
+  - -15
+  - 16
+  t: forest
+- c:
+  - -1
+  - -13
+  - 14
+  t: jungle
+- c:
+  - -1
+  - -12
+  - 13
+  t: jungle
+- c:
+  - -1
+  - -11
+  - 12
+  t: forest
+- c:
+  - -1
+  - -10
+  - 11
+  t: forest
+- c:
+  - -1
+  - -9
+  - 10
+  t: forest
+- c:
+  - -1
+  - -6
+  - 7
+  t: beach
   comment: ford
 - c:
+  - -1
+  - -5
+  - 6
+  t: sea
+- c:
+  - -1
+  - -4
+  - 5
+  t: sea
+- c:
+  - -1
   - -2
+  - 3
+  content: goldMine
+- c:
+  - -1
+  - 2
+  - -1
+  t: forest
+- c:
+  - -1
+  - 4
+  - -3
+  t: sea
+- c:
+  - -1
+  - 5
+  - -4
+  t: sea
+- c:
+  - -1
+  - 6
+  - -5
+  t: sea
+- c:
+  - -1
+  - 7
+  - -6
+  t: sea
+- c:
+  - -1
+  - 8
+  - -7
+  t: sea
+- c:
+  - -1
+  - 9
+  - -8
+  t: jungle
+- c:
+  - -1
+  - 10
+  - -9
+  t: forest
+- c:
+  - -1
+  - 12
+  - -11
+  t: jungle
+- c:
+  - -1
+  - 13
+  - -12
+  t: swamp
+- c:
+  - -1
+  - 15
+  - -14
+  t: swamp
+- c:
+  - -1
+  - 16
+  - -15
+  t: swamp
+- c:
+  - 0
+  - -16
+  - 16
+  t: jungle
+- c:
+  - 0
+  - -15
+  - 15
+  t: jungle
+- c:
+  - 0
+  - -11
+  - 11
+  t: jungle
+- c:
+  - 0
+  - -10
+  - 10
+  t: jungle
+- c:
+  - 0
+  - -9
+  - 9
+  t: jungle
+- c:
+  - 0
+  - -8
+  - 8
+  comment: flat
+- c:
+  - 0
+  - -7
+  - 7
+  t: beach
+  comment: ford
+- c:
+  - 0
+  - -6
+  - 6
+  t: beach
+  comment: ford
+- c:
+  - 0
+  - -5
+  - 5
+  t: beach
+  comment: ford
+- c:
+  - 0
+  - 2
+  - -2
+  t: forest
+- c:
+  - 0
+  - 4
+  - -4
+  t: sea
+- c:
+  - 0
+  - 5
+  - -5
+  t: sea
+- c:
+  - 0
+  - 6
+  - -6
+  t: sea
+- c:
+  - 0
+  - 7
+  - -7
+  t: sea
+- c:
+  - 0
+  - 8
+  - -8
+  t: sea
+- c:
+  - 0
+  - 9
+  - -9
+  t: swamp
+- c:
+  - 0
+  - 10
+  - -10
+  t: swamp
+- c:
+  - 0
+  - 12
+  - -12
+  t: jungle
+- c:
+  - 0
+  - 13
+  - -13
+  t: jungle
+- c:
+  - 0
+  - 14
+  - -14
+  t: forest
+- c:
+  - 0
+  - 15
+  - -15
+  t: swamp
+- c:
+  - 0
+  - 16
+  - -16
+  t: jungle
+- c:
   - 1
+  - -16
+  - 15
+  t: jungle
+- c:
   - 1
+  - -15
+  - 14
+  t: jungle
+- c:
+  - 1
+  - -14
+  - 13
+  t: forest
+- c:
+  - 1
+  - -12
+  - 11
+  t: jungle
+- c:
+  - 1
+  - -11
+  - 10
+  t: jungle
+- c:
+  - 1
+  - -10
+  - 9
+  t: jungle
+- c:
+  - 1
+  - -9
+  - 8
+  t: sea
+- c:
+  - 1
+  - -8
+  - 7
+  t: beach
+  comment: ford
+- c:
+  - 1
+  - -7
+  - 6
+  t: beach
+  comment: ford
+- c:
+  - 1
+  - -6
+  - 5
+  t: beach
+  comment: ford
+- c:
+  - 1
+  - 2
+  - -3
+  comment: flat
+- c:
+  - 1
+  - 3
+  - -4
+  t: beach
+  comment: ford
+- c:
+  - 1
+  - 4
+  - -5
+  t: beach
+  comment: ford
+- c:
+  - 1
+  - 5
+  - -6
+  t: sea
+- c:
+  - 1
+  - 6
+  - -7
+  t: sea
+- c:
+  - 1
+  - 7
+  - -8
+  t: sea
+- c:
+  - 1
+  - 8
+  - -9
+  t: jungle
+- c:
+  - 1
+  - 9
+  - -10
+  t: jungle
+- c:
+  - 1
+  - 10
+  - -11
+  t: forest
+- c:
+  - 1
+  - 11
+  - -12
+  t: forest
+- c:
+  - 1
+  - 12
+  - -13
+  t: swamp
+- c:
+  - 1
+  - 13
+  - -14
+  t: jungle
+- c:
+  - 1
+  - 14
+  - -15
+  t: swamp
+- c:
+  - 1
+  - 15
+  - -16
+  t: jungle
+- c:
+  - 2
+  - -15
+  - 13
+  t: forest
+- c:
+  - 2
+  - -14
+  - 12
+  t: forest
+- c:
+  - 2
+  - -13
+  - 11
+  t: jungle
+- c:
+  - 2
+  - -12
+  - 10
+  t: jungle
+- c:
+  - 2
+  - -10
+  - 8
+  t: sea
+- c:
+  - 2
+  - -9
+  - 7
+  t: sea
+- c:
+  - 2
+  - -8
+  - 6
+  t: sea
+- c:
+  - 2
+  - -7
+  - 5
+  t: beach
+  comment: ford
+- c:
+  - 2
+  - -6
+  - 4
+  t: beach
+  comment: ford
+- c:
+  - 2
+  - -4
+  - 2
+  comment: hearthEast
+- c:
+  - 2
+  - -2
+  - 0
+  comment: bandEast
+- c:
+  - 2
+  - 2
+  - -4
+  t: beach
+  comment: flat
+- c:
+  - 2
+  - 3
+  - -5
+  t: beach
+  comment: ford
+- c:
+  - 2
+  - 4
+  - -6
+  t: beach
+  comment: ford
+- c:
+  - 2
+  - 5
+  - -7
+  t: beach
+  comment: ford
+- c:
+  - 2
+  - 6
+  - -8
+  t: sea
+- c:
+  - 2
+  - 7
+  - -9
+  t: swamp
+- c:
+  - 2
+  - 8
+  - -10
+  t: jungle
+- c:
+  - 2
+  - 9
+  - -11
+  t: forest
+- c:
+  - 2
+  - 11
+  - -13
+  t: jungle
+- c:
+  - 2
+  - 12
+  - -14
+  t: swamp
+- c:
+  - 2
+  - 13
+  - -15
+  t: swamp
+- c:
+  - 2
+  - 14
+  - -16
+  t: jungle
+- c:
+  - 3
+  - -14
+  - 11
+  t: jungle
+- c:
+  - 3
+  - -13
+  - 10
+  t: jungle
+- c:
+  - 3
+  - -12
+  - 9
+  t: forest
+- c:
+  - 3
+  - -11
+  - 8
+  t: sea
+- c:
+  - 3
+  - -10
+  - 7
+  t: sea
+- c:
+  - 3
+  - -9
+  - 6
+  t: sea
+- c:
+  - 3
+  - -8
+  - 5
+  t: sea
+- c:
+  - 3
+  - -7
+  - 4
+  t: sea
+- c:
+  - 3
+  - -6
+  - 3
+  t: sea
+- c:
+  - 3
+  - 2
+  - -5
+  t: beach
+  comment: ford
+- c:
+  - 3
+  - 3
+  - -6
+  t: beach
+  comment: ford
+- c:
+  - 3
+  - 4
+  - -7
+  t: beach
+  comment: ford
+- c:
+  - 3
+  - 5
+  - -8
+  t: beach
+  comment: flat
+- c:
+  - 3
+  - 6
+  - -9
+  t: swamp
+- c:
+  - 3
+  - 7
+  - -10
+  t: swamp
+- c:
+  - 3
+  - 10
+  - -13
+  t: swamp
+- c:
+  - 3
+  - 11
+  - -14
+  t: jungle
+- c:
+  - 4
+  - -11
+  - 7
+  t: sea
+- c:
+  - 4
+  - -10
+  - 6
+  t: sea
+- c:
+  - 4
+  - -9
+  - 5
+  t: sea
+- c:
+  - 4
+  - -8
+  - 4
+  t: sea
+- c:
+  - 4
+  - -7
+  - 3
+  t: sea
+- c:
+  - 4
+  - -6
+  - 2
+  t: sea
+- c:
+  - 4
+  - -5
+  - 1
+  t: beach
+  comment: flat
+- c:
+  - 4
+  - -4
+  - 0
+  t: beach
+  comment: flat
+- c:
+  - 4
+  - 0
+  - -4
+  t: beach
+- c:
+  - 4
+  - 1
+  - -5
+  t: sea
+- c:
+  - 4
+  - 2
+  - -6
+  t: beach
+  comment: ford
+- c:
+  - 4
+  - 3
+  - -7
+  t: beach
+  comment: ford
+- c:
+  - 4
+  - 4
+  - -8
+  t: beach
+  comment: flat
+- c:
+  - 4
+  - 5
+  - -9
+  t: swamp
+- c:
+  - 4
+  - 7
+  - -11
+  t: jungle
+- c:
+  - 4
+  - 10
+  - -14
+  t: jungle
+- c:
+  - 4
+  - 11
+  - -15
+  t: jungle
+- c:
+  - 4
+  - 12
+  - -16
+  t: forest
+- c:
+  - 5
+  - -16
+  - 11
+  t: jungle
+- c:
+  - 5
+  - -15
+  - 10
+  t: forest
+- c:
+  - 5
+  - -14
+  - 9
+  t: jungle
+- c:
+  - 5
+  - -13
+  - 8
+  t: jungle
+- c:
+  - 5
+  - -12
+  - 7
+  t: sea
+- c:
+  - 5
+  - -11
+  - 6
+  t: sea
+- c:
+  - 5
+  - -10
+  - 5
+  t: sea
+- c:
+  - 5
+  - -9
+  - 4
+  t: sea
+- c:
+  - 5
+  - -8
+  - 3
+  t: sea
+- c:
+  - 5
+  - -7
+  - 2
+  t: sea
+- c:
+  - 5
+  - -6
+  - 1
+  t: beach
+  comment: ford
+- c:
+  - 5
+  - -5
+  - 0
+  t: beach
+  comment: ford
+- c:
+  - 5
+  - -4
+  - -1
+  t: beach
+  comment: flat
+- c:
+  - 5
+  - -2
+  - -3
   t: hills
 - c:
-  - -2
   - 5
-  - -3
-  t: sea
-- c:
-  - -2
-  - 6
+  - -1
   - -4
   t: sea
 - c:
-  - -2
-  - 7
+  - 5
+  - 0
   - -5
   t: sea
 - c:
-  - -2
-  - 8
+  - 5
+  - 1
   - -6
   t: sea
 - c:
-  - -1
-  - -5
-  - 6
-  t: jungle
-- c:
-  - -1
-  - -4
   - 5
-  t: forest
-- c:
-  - -1
-  - -3
-  - 4
-  t: sea
-- c:
-  - -1
-  - -2
-  - 3
-  t: sea
-- c:
-  - -1
-  - 4
-  - -3
-  t: sea
-- c:
-  - -1
-  - 5
-  - -4
-  t: sea
-- c:
-  - -1
-  - 6
-  - -5
-  t: swamp
-- c:
-  - -1
-  - 7
-  - -6
-  t: sea
-- c:
-  - -1
-  - 8
+  - 2
   - -7
   t: sea
 - c:
-  - 0
-  - -8
+  - 5
+  - 4
+  - -9
+  t: swamp
+- c:
+  - 5
+  - 8
+  - -13
+  content: goldMine
+- c:
+  - 6
+  - -16
+  - 10
+  t: forest
+- c:
+  - 6
+  - -15
+  - 9
+  t: jungle
+- c:
+  - 6
+  - -14
   - 8
   t: jungle
 - c:
-  - 0
-  - -7
-  - 7
-  t: jungle
-- c:
-  - 0
-  - -6
   - 6
-  t: jungle
+  - -13
+  - 7
+  t: sea
 - c:
-  - 0
-  - -5
+  - 6
+  - -12
+  - 6
+  t: sea
+- c:
+  - 6
+  - -11
   - 5
-  t: forest
+  t: sea
 - c:
-  - 0
-  - -4
+  - 6
+  - -10
   - 4
   t: sea
 - c:
-  - 0
-  - -3
+  - 6
+  - -9
   - 3
   t: sea
 - c:
-  - 0
-  - -1
-  - 1
-  t: forest
+  - 6
+  - -8
+  - 2
+  t: sea
 - c:
-  - 0
+  - 6
+  - -7
   - 1
-  - -1
-  t: forest
-- c:
-  - 0
-  - 3
-  - -3
-  t: river
+  t: beach
   comment: ford
 - c:
+  - 6
+  - -6
   - 0
-  - 4
+  t: beach
+  comment: ford
+- c:
+  - 6
+  - -5
+  - -1
+  t: beach
+  comment: ford
+- c:
+  - 6
+  - -4
+  - -2
+  t: sea
+- c:
+  - 6
+  - -3
+  - -3
+  t: sea
+- c:
+  - 6
+  - -2
   - -4
   t: sea
 - c:
-  - 0
   - 6
+  - -1
+  - -5
+  t: sea
+- c:
+  - 6
+  - 0
   - -6
-  t: jungle
+  t: sea
 - c:
-  - 0
-  - 7
+  - 6
+  - 1
   - -7
+  t: sea
+- c:
+  - 6
+  - 2
+  - -8
+  t: swamp
+- c:
+  - 6
+  - 3
+  - -9
+  t: swamp
+- c:
+  - 6
+  - 9
+  - -15
   t: jungle
 - c:
-  - 0
+  - 7
+  - -16
+  - 9
+  t: jungle
+- c:
+  - 7
+  - -15
   - 8
-  - -8
   t: sea
 - c:
-  - 1
-  - -8
   - 7
-  t: jungle
+  - -14
+  - 7
+  t: sea
 - c:
-  - 1
-  - -7
+  - 7
+  - -13
   - 6
-  t: jungle
+  t: sea
 - c:
-  - 1
-  - -6
+  - 7
+  - -12
   - 5
-  t: forest
+  t: sea
 - c:
-  - 1
-  - -5
+  - 7
+  - -11
   - 4
   t: sea
 - c:
-  - 1
-  - -4
-  - 3
-  t: sea
-- c:
-  - 1
-  - -3
-  - 2
-  t: sea
-- c:
-  - 1
-  - 2
-  - -3
-  t: river
-  comment: ford
-- c:
-  - 1
-  - 3
-  - -4
-  t: river
-  comment: ford
-- c:
-  - 1
-  - 4
-  - -5
-  t: swamp
-  comment: flat
-- c:
-  - 1
-  - 5
-  - -6
-  t: forest
-- c:
-  - 1
-  - 6
-  - -7
-  t: jungle
-- c:
-  - 1
   - 7
   - -8
-  t: jungle
-- c:
-  - 2
-  - -8
-  - 6
-  t: jungle
-- c:
-  - 2
-  - -6
-  - 4
-  t: sea
-- c:
-  - 2
-  - -5
-  - 3
-  t: sea
-- c:
-  - 2
-  - -4
-  - 2
-  t: sea
-- c:
-  - 2
-  - -3
   - 1
-  t: river
+  t: beach
   comment: ford
 - c:
-  - 2
-  - -2
+  - 7
+  - -7
   - 0
-  t: river
+  t: beach
   comment: ford
 - c:
-  - 2
-  - 1
+  - 7
+  - -6
+  - -1
+  t: beach
+  comment: ford
+- c:
+  - 7
+  - -5
+  - -2
+  t: sea
+- c:
+  - 7
+  - -4
   - -3
   t: sea
 - c:
-  - 2
-  - 2
+  - 7
+  - -3
   - -4
-  t: river
-  comment: ford
+  t: sea
 - c:
-  - 2
-  - 3
+  - 7
+  - -2
   - -5
+  t: sea
+- c:
+  - 7
+  - -1
+  - -6
+  t: sea
+- c:
+  - 7
+  - 0
+  - -7
+  t: sea
+- c:
+  - 7
+  - 1
+  - -8
   t: swamp
-  comment: flat
 - c:
+  - 7
   - 2
-  - 6
-  - -8
-  t: forest
+  - -9
+  t: swamp
 - c:
-  - 3
-  - -8
+  - 7
   - 5
-  t: forest
-- c:
-  - 3
-  - -7
-  - 4
-  t: sea
-- c:
-  - 3
-  - -6
-  - 3
-  t: sea
-- c:
-  - 3
-  - -5
-  - 2
-  t: swamp
-  comment: flat
-- c:
-  - 3
-  - -4
-  - 1
-  t: river
-  comment: ford
-- c:
-  - 3
-  - -3
-  - 0
-  t: river
-  comment: ford
-- c:
-  - 3
-  - -2
-  - -1
-  t: sea
-- c:
-  - 3
-  - -1
-  - -2
-  t: sea
-- c:
-  - 3
-  - 0
-  - -3
-  t: sea
-- c:
-  - 3
-  - 1
-  - -4
-  t: sea
-- c:
-  - 3
-  - 2
-  - -5
-  t: swamp
-  comment: flat
-- c:
-  - 3
-  - 4
-  - -7
+  - -12
   comment: bandSouth
 - c:
-  - 3
-  - 5
-  - -8
-  t: forest
+  - 7
+  - 8
+  - -15
+  t: jungle
 - c:
-  - 4
-  - -8
-  - 4
-  t: sea
-- c:
-  - 4
-  - -7
-  - 3
-  t: sea
-- c:
-  - 4
-  - -6
-  - 2
-  t: forest
-- c:
-  - 4
-  - -5
-  - 1
+  - 7
+  - 9
+  - -16
   t: swamp
+- c:
+  - 8
+  - -16
+  - 8
+  t: sea
+- c:
+  - 8
+  - -15
+  - 7
+  t: sea
+- c:
+  - 8
+  - -13
+  - 5
+  t: beach
+- c:
+  - 8
+  - -12
+  - 4
+  t: hills
+- c:
+  - 8
+  - -11
+  - 3
+  t: hills
+- c:
+  - 8
+  - -10
+  - 2
+  t: hills
+- c:
+  - 8
+  - -9
+  - 1
+  t: beach
   comment: flat
 - c:
-  - 4
-  - -3
-  - -1
-  t: sea
-- c:
-  - 4
-  - -2
-  - -2
-  t: sea
-- c:
-  - 4
-  - -1
-  - -3
-  t: sea
-- c:
-  - 4
-  - 0
-  - -4
-  t: sea
-- c:
-  - 5
-  - -8
-  - 3
-  t: sea
-- c:
-  - 5
-  - -2
-  - -3
-  t: sea
-- c:
-  - 5
-  - -1
-  - -4
-  t: sea
-- c:
-  - 5
-  - 1
-  - -6
-  t: jungle
-- c:
-  - 5
-  - 2
+  - 8
   - -7
+  - -1
+  t: beach
+  comment: ford
+- c:
+  - 8
+  - -6
+  - -2
+  t: sea
+- c:
+  - 8
+  - -5
+  - -3
+  t: sea
+- c:
+  - 8
+  - -4
+  - -4
+  t: sea
+- c:
+  - 8
+  - -3
+  - -5
+  t: sea
+- c:
+  - 8
+  - -2
+  - -6
+  t: sea
+- c:
+  - 8
+  - -1
+  - -7
+  t: sea
+- c:
+  - 8
+  - 0
+  - -8
+  t: swamp
+- c:
+  - 8
+  - 1
+  - -9
+  t: swamp
+- c:
+  - 8
+  - 2
+  - -10
   t: jungle
 - c:
-  - 5
-  - 3
-  - -8
+  - 8
+  - 7
+  - -15
   t: forest
 - c:
+  - 9
+  - -16
+  - 7
+  t: sea
+- c:
+  - 9
+  - -15
   - 6
+  t: beach
+- c:
+  - 9
+  - -14
+  - 5
+  t: hills
+- c:
+  - 9
+  - -13
+  - 4
+  t: hills
+- c:
+  - 9
+  - -11
+  - 2
+  t: forest
+- c:
+  - 9
+  - -8
+  - -1
+  t: beach
+  comment: flat
+- c:
+  - 9
+  - -7
+  - -2
+  t: sea
+- c:
+  - 9
   - -6
+  - -3
+  t: sea
+- c:
+  - 9
+  - -5
+  - -4
+  t: sea
+- c:
+  - 9
+  - -4
+  - -5
+  t: sea
+- c:
+  - 9
+  - -3
+  - -6
+  t: sea
+- c:
+  - 9
+  - -2
+  - -7
+  t: sea
+- c:
+  - 9
+  - -1
+  - -8
+  t: sea
+- c:
+  - 9
+  - 0
+  - -9
+  t: swamp
+- c:
+  - 9
+  - 1
+  - -10
+  t: jungle
+- c:
+  - 9
+  - 2
+  - -11
+  t: swamp
+- c:
+  - 9
+  - 4
+  - -13
+  comment: hearthSouth
+- c:
+  - 9
+  - 6
+  - -15
+  t: swamp
+- c:
+  - 9
+  - 7
+  - -16
+  t: jungle
+- c:
+  - 10
+  - -16
+  - 6
+  t: sea
+- c:
+  - 10
+  - -15
+  - 5
+  t: hills
+- c:
+  - 10
+  - -14
+  - 4
+  t: hills
+- c:
+  - 10
+  - -8
+  - -2
+  t: hills
+- c:
+  - 10
+  - -6
+  - -4
+  t: sea
+- c:
+  - 10
+  - -5
+  - -5
+  t: sea
+- c:
+  - 10
+  - -4
+  - -6
+  t: sea
+- c:
+  - 10
+  - -3
+  - -7
+  t: sea
+- c:
+  - 10
+  - -1
+  - -9
+  t: swamp
+- c:
+  - 10
+  - 0
+  - -10
+  t: swamp
+- c:
+  - 10
+  - 1
+  - -11
+  t: swamp
+- c:
+  - 10
+  - 2
+  - -12
+  t: forest
+- c:
+  - 10
+  - 5
+  - -15
+  t: swamp
+- c:
+  - 10
+  - 6
+  - -16
+  t: jungle
+- c:
+  - 11
+  - -15
+  - 4
+  t: hills
+- c:
+  - 11
+  - -8
+  - -3
+  t: hills
+- c:
+  - 11
+  - -7
+  - -4
+  t: sea
+- c:
+  - 11
+  - -6
+  - -5
+  t: sea
+- c:
+  - 11
+  - -5
+  - -6
+  t: sea
+- c:
+  - 11
+  - -4
+  - -7
+  t: sea
+- c:
+  - 11
+  - -2
+  - -9
+  t: swamp
+- c:
+  - 11
+  - -1
+  - -10
+  t: jungle
+- c:
+  - 11
+  - 0
+  - -11
+  t: jungle
+- c:
+  - 11
+  - 1
+  - -12
+  t: forest
+- c:
+  - 11
+  - 2
+  - -13
+  t: swamp
+- c:
+  - 11
+  - 3
+  - -14
+  t: swamp
+- c:
+  - 11
+  - 4
+  - -15
+  t: swamp
+- c:
+  - 11
+  - 5
+  - -16
+  t: jungle
+- c:
+  - 12
+  - -12
   - 0
   comment: pyracmon
 - c:
-  - 6
+  - 12
+  - -7
   - -5
-  - -1
-  comment: bandEast
-- c:
-  - 6
-  - -3
-  - -3
   t: sea
 - c:
-  - 6
-  - -2
+  - 12
+  - -6
+  - -6
+  t: sea
+- c:
+  - 12
+  - -5
+  - -7
+  t: sea
+- c:
+  - 12
   - -4
-  t: sea
-- c:
-  - 6
-  - -1
-  - -5
+  - -8
   t: swamp
 - c:
-  - 6
-  - 0
-  - -6
+  - 12
+  - -3
+  - -9
   t: jungle
 - c:
-  - 6
+  - 12
+  - -2
+  - -10
+  t: swamp
+- c:
+  - 12
+  - -1
+  - -11
+  t: swamp
+- c:
+  - 12
+  - 0
+  - -12
+  t: forest
+- c:
+  - 12
   - 1
-  - -7
-  t: jungle
-- c:
-  - 6
-  - 2
-  - -8
-  t: jungle
-- c:
-  - 7
-  - -7
-  - 0
-  content: sanghoyCamp
-  startingLocation: 2
-- c:
-  - 7
-  - -6
-  - -1
-  t: forest
-- c:
-  - 7
-  - -4
-  - -3
-  t: sea
-- c:
-  - 7
-  - -3
-  - -4
-  t: sea
-- c:
-  - 7
-  - -2
-  - -5
+  - -13
   t: swamp
 - c:
-  - 7
-  - -1
-  - -6
+  - 12
+  - 2
+  - -14
   t: jungle
 - c:
-  - 7
-  - 0
-  - -7
-  t: forest
+  - 12
+  - 3
+  - -15
+  t: swamp
 - c:
-  - 8
-  - -5
-  - -3
-  t: sea
+  - 12
+  - 4
+  - -16
+  t: swamp
 - c:
-  - 8
-  - -4
-  - -4
-  t: sea
+  - 13
+  - -14
+  - 1
+  startingLocation: 2
+  comment: hordeCamp
 - c:
-  - 8
-  - -3
-  - -5
-  t: forest
-- c:
-  - 8
-  - -2
-  - -6
-  t: forest
-- c:
-  - 8
-  - -1
-  - -7
-  t: forest
-- c:
-  - 8
-  - 0
+  - 13
   - -8
+  - -5
+  t: beach
+- c:
+  - 13
+  - -7
+  - -6
+  t: beach
+  comment: ford
+- c:
+  - 13
+  - -6
+  - -7
+  t: sea
+- c:
+  - 13
+  - -5
+  - -8
+  t: swamp
+- c:
+  - 13
+  - -4
+  - -9
+  t: jungle
+- c:
+  - 13
+  - -3
+  - -10
+  t: swamp
+- c:
+  - 13
+  - -2
+  - -11
+  t: swamp
+- c:
+  - 13
+  - -1
+  - -12
+  t: forest
+- c:
+  - 13
+  - 0
+  - -13
+  t: jungle
+- c:
+  - 13
+  - 1
+  - -14
+  t: swamp
+- c:
+  - 13
+  - 2
+  - -15
+  t: swamp
+- c:
+  - 13
+  - 3
+  - -16
+  t: swamp
+- c:
+  - 14
+  - -13
+  - -1
+  comment: runestone
+- c:
+  - 14
+  - -11
+  - -3
+  t: forest
+- c:
+  - 14
+  - -10
+  - -4
+  t: hills
+- c:
+  - 14
+  - -8
+  - -6
+  t: beach
+  comment: ford
+- c:
+  - 14
+  - -7
+  - -7
+  t: beach
+  comment: ford
+- c:
+  - 14
+  - -5
+  - -9
+  t: swamp
+- c:
+  - 14
+  - -4
+  - -10
+  t: jungle
+- c:
+  - 14
+  - -3
+  - -11
+  t: swamp
+- c:
+  - 14
+  - -1
+  - -13
+  t: jungle
+- c:
+  - 14
+  - 0
+  - -14
+  t: jungle
+- c:
+  - 14
+  - 1
+  - -15
+  t: swamp
+- c:
+  - 14
+  - 2
+  - -16
+  t: jungle
+- c:
+  - 15
+  - -15
+  - 0
+  t: forest
+- c:
+  - 15
+  - -11
+  - -4
+  t: hills
+- c:
+  - 15
+  - -10
+  - -5
+  t: beach
+- c:
+  - 15
+  - -9
+  - -6
+  t: beach
+  comment: ford
+- c:
+  - 15
+  - -8
+  - -7
+  t: beach
+  comment: ford
+- c:
+  - 15
+  - -7
+  - -8
+  t: beach
+  comment: flat
+- c:
+  - 15
+  - -6
+  - -9
+  t: forest
+- c:
+  - 15
+  - -3
+  - -12
+  t: forest
+- c:
+  - 15
+  - -2
+  - -13
+  t: jungle
+- c:
+  - 15
+  - 1
+  - -16
+  t: swamp
+- c:
+  - 16
+  - -13
+  - -3
+  t: forest
+- c:
+  - 16
+  - -12
+  - -4
+  t: forest
+- c:
+  - 16
+  - -11
+  - -5
+  t: beach
+- c:
+  - 16
+  - -10
+  - -6
+  t: sea
+- c:
+  - 16
+  - -9
+  - -7
+  t: sea
+- c:
+  - 16
+  - -8
+  - -8
+- c:
+  - 16
+  - -7
+  - -9
+  t: swamp
+- c:
+  - 16
+  - -6
+  - -10
+  t: forest
+- c:
+  - 16
+  - -5
+  - -11
+  t: jungle
+- c:
+  - 16
+  - -4
+  - -12
+  t: swamp
+- c:
+  - 16
+  - -3
+  - -13
+  t: swamp
+- c:
+  - 16
+  - -2
+  - -14
+  t: swamp
+- c:
+  - 16
+  - 0
+  - -16
   t: jungle

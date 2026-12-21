@@ -1,173 +1,400 @@
 id: TheUsurper
 title: The Usurper
 description: Campaign10
-size: 9
+size: 12
 kind: Hexagonal
 maxPlayers: 4
 defaultTerrain: grass
 hexes:
 - c:
-  - -8
+  - -11
   - 0
-  - 8
+  - 11
   t: forest
 - c:
-  - -8
+  - -11
   - 1
-  - 7
-  t: forest
+  - 10
+  t: sea
 - c:
-  - -8
+  - -11
   - 2
+  - 9
+  t: sea
+- c:
+  - -11
+  - 3
+  - 8
+  t: sea
+- c:
+  - -11
+  - 4
+  - 7
+  t: sea
+- c:
+  - -11
+  - 5
   - 6
   t: sea
 - c:
-  - -8
-  - 3
-  - 5
-  t: sea
-- c:
-  - -8
-  - 4
-  - 4
-  t: sea
-- c:
-  - -8
-  - 5
-  - 3
-  t: sea
-- c:
-  - -8
+  - -11
   - 6
+  - 5
+  t: sea
+- c:
+  - -11
+  - 7
+  - 4
+  t: sea
+- c:
+  - -11
+  - 8
+  - 3
+  t: sea
+- c:
+  - -11
+  - 9
   - 2
   t: sea
 - c:
-  - -8
-  - 7
+  - -11
+  - 10
   - 1
   t: sea
-  comment: skyfleet
 - c:
-  - -8
-  - 8
+  - -11
+  - 11
   - 0
   t: sea
 - c:
-  - -7
+  - -10
   - -1
-  - 8
+  - 11
+  t: jungle
+- c:
+  - -10
+  - 0
+  - 10
   t: forest
 - c:
-  - -7
-  - 0
-  - 7
-  t: jungle
-- c:
-  - -7
+  - -10
   - 1
-  - 6
-  t: jungle
+  - 9
+  t: forest
 - c:
-  - -7
+  - -10
   - 2
-  - 5
-  t: river
+  - 8
+  t: sea
 - c:
-  - -7
+  - -10
   - 3
+  - 7
+  t: sea
+- c:
+  - -10
+  - 4
+  - 6
+  t: sea
+- c:
+  - -10
+  - 5
+  - 5
+  t: sea
+- c:
+  - -10
+  - 6
   - 4
   t: sea
 - c:
-  - -7
-  - 4
+  - -10
+  - 7
   - 3
+  t: sea
+- c:
+  - -10
+  - 8
+  - 2
   t: beach
 - c:
-  - -7
-  - 5
-  - 2
-  t: sea
-- c:
-  - -7
-  - 6
+  - -10
+  - 9
   - 1
-  t: sea
-- c:
-  - -7
-  - 7
-  - 0
   t: sea
   content: ironclad
   startingLocation: 3
   comment: anchorage
 - c:
-  - -7
-  - 8
-  - -1
-  t: sea
-- c:
-  - -6
-  - -2
-  - 8
-  t: jungle
-- c:
-  - -6
-  - -1
-  - 7
-  content: warrior
-- c:
-  - -6
-  - 1
-  - 5
-  t: river
-  comment: riverMouth
-- c:
-  - -6
-  - 2
-  - 4
-  t: river
-  comment: riverMouth
-- c:
-  - -6
-  - 4
-  - 2
-  t: beach
-- c:
-  - -6
-  - 5
-  - 1
-  t: beach
-- c:
-  - -6
-  - 6
+  - -10
+  - 10
   - 0
   t: sea
 - c:
-  - -6
+  - -10
+  - 11
+  - -1
+  t: sea
+  comment: skyfleet
+- c:
+  - -9
+  - -2
+  - 11
+  t: jungle
+- c:
+  - -9
+  - -1
+  - 10
+  t: jungle
+- c:
+  - -9
+  - 0
+  - 9
+  t: jungle
+- c:
+  - -9
+  - 1
+  - 8
+  t: forest
+- c:
+  - -9
+  - 2
   - 7
+  t: jungle
+- c:
+  - -9
+  - 3
+  - 6
+  t: sea
+- c:
+  - -9
+  - 4
+  - 5
+  t: sea
+- c:
+  - -9
+  - 5
+  - 4
+  t: sea
+- c:
+  - -9
+  - 6
+  - 3
+  t: sea
+- c:
+  - -9
+  - 7
+  - 2
+  t: beach
+- c:
+  - -9
+  - 8
+  - 1
+  t: beach
+- c:
+  - -9
+  - 9
+  - 0
+  t: beach
+- c:
+  - -9
+  - 10
   - -1
   t: sea
 - c:
-  - -6
-  - 8
+  - -9
+  - 11
   - -2
   t: sea
+- c:
+  - -8
+  - -3
+  - 11
+  t: jungle
+- c:
+  - -8
+  - -2
+  - 10
+  t: forest
+- c:
+  - -8
+  - 0
+  - 8
+  t: jungle
+- c:
+  - -8
+  - 1
+  - 7
+  t: jungle
+- c:
+  - -8
+  - 2
+  - 6
+  t: forest
+- c:
+  - -8
+  - 3
+  - 5
+  t: forest
+- c:
+  - -8
+  - 4
+  - 4
+  t: sea
+- c:
+  - -8
+  - 5
+  - 3
+  t: sea
+- c:
+  - -8
+  - 8
+  - 0
+  t: beach
+  comment: landing
+- c:
+  - -8
+  - 9
+  - -1
+  t: beach
+- c:
+  - -8
+  - 10
+  - -2
+  t: beach
+- c:
+  - -8
+  - 11
+  - -3
+  t: sea
+- c:
+  - -7
+  - -4
+  - 11
+  t: forest
+- c:
+  - -7
+  - -3
+  - 10
+  t: jungle
+- c:
+  - -7
+  - 0
+  - 7
+  t: forest
+- c:
+  - -7
+  - 1
+  - 6
+  t: jungle
+- c:
+  - -7
+  - 2
+  - 5
+  t: jungle
+- c:
+  - -7
+  - 3
+  - 4
+  t: river
+  comment: riverMouth
+- c:
+  - -7
+  - 4
+  - 3
+  t: river
+  comment: riverMouth
+- c:
+  - -7
+  - 9
+  - -2
+  t: beach
+- c:
+  - -7
+  - 10
+  - -3
+  t: beach
+- c:
+  - -7
+  - 11
+  - -4
+  t: beach
+- c:
+  - -6
+  - -5
+  - 11
+  t: jungle
+- c:
+  - -6
+  - -4
+  - 10
+  t: forest
+- c:
+  - -6
+  - 0
+  - 6
+  t: jungle
+- c:
+  - -6
+  - 1
+  - 5
+  t: jungle
+- c:
+  - -6
+  - 2
+  - 4
+  t: river
+- c:
+  - -6
+  - 3
+  - 3
+  t: river
+- c:
+  - -6
+  - 7
+  - -1
+  startingLocation: 2
+  comment: beachhead
+- c:
+  - -6
+  - 10
+  - -4
+  t: beach
+- c:
+  - -6
+  - 11
+  - -5
+  t: beach
+- c:
+  - -5
+  - -6
+  - 11
+  t: forest
+- c:
+  - -5
+  - -5
+  - 10
+  t: jungle
 - c:
   - -5
   - -3
   - 8
-  t: jungle
-- c:
-  - -5
-  - -1
-  - 6
   content: sanghoyCamp
   comment: camp
 - c:
   - -5
+  - -2
+  - 7
+  content: warrior
+- c:
+  - -5
+  - -1
+  - 6
+  t: forest
+- c:
+  - -5
   - 0
   - 5
-  t: river
+  t: forest
 - c:
   - -5
   - 1
@@ -175,44 +402,44 @@ hexes:
   t: river
 - c:
   - -5
-  - 5
-  - 0
+  - 2
+  - 3
+  t: river
+- c:
+  - -5
+  - 3
+  - 2
+  t: forest
+- c:
+  - -5
+  - 10
+  - -5
+  t: forest
+- c:
+  - -5
+  - 11
+  - -6
   t: beach
 - c:
-  - -5
-  - 6
-  - -1
-  t: beach
-- c:
-  - -5
-  - 7
-  - -2
-  t: sea
-- c:
-  - -5
-  - 8
-  - -3
-  t: sea
-- c:
   - -4
-  - -4
-  - 8
+  - -6
+  - 10
   t: jungle
 - c:
   - -4
-  - -3
-  - 7
-  t: forest
-- c:
   - -4
-  - -2
-  - 6
+  - 8
   content: warrior
 - c:
   - -4
+  - -2
+  - 6
+  t: jungle
+- c:
+  - -4
   - -1
   - 5
-  t: river
+  t: jungle
 - c:
   - -4
   - 0
@@ -222,29 +449,47 @@ hexes:
   - -4
   - 1
   - 3
+  t: river
+- c:
+  - -4
+  - 2
+  - 2
+  t: jungle
+- c:
+  - -4
+  - 3
+  - 1
+  t: forest
+- c:
+  - -4
+  - 6
+  - -2
   t: hills
 - c:
   - -4
-  - 4
-  - 0
-  startingLocation: 2
-  comment: beachhead
+  - 9
+  - -5
+  t: jungle
 - c:
   - -4
-  - 6
-  - -2
-  t: beach
-  comment: landing
+  - 10
+  - -6
+  t: forest
 - c:
   - -4
-  - 7
+  - 11
+  - -7
+  t: forest
+- c:
   - -3
-  t: beach
+  - -8
+  - 11
+  t: forest
 - c:
-  - -4
-  - 8
-  - -4
-  t: sea
+  - -3
+  - -7
+  - 10
+  t: jungle
 - c:
   - -3
   - -5
@@ -254,7 +499,7 @@ hexes:
   - -3
   - -4
   - 7
-  t: jungle
+  content: smallGoldMine
 - c:
   - -3
   - -3
@@ -264,7 +509,7 @@ hexes:
   - -3
   - -2
   - 5
-  t: river
+  t: jungle
 - c:
   - -3
   - -1
@@ -272,24 +517,44 @@ hexes:
   t: river
 - c:
   - -3
-  - 2
-  - 1
-  t: forest
+  - 0
+  - 3
+  t: river
 - c:
   - -3
-  - 7
-  - -4
-  t: beach
+  - 2
+  - 1
+  t: hills
+- c:
+  - -3
+  - 5
+  - -2
+  t: jungle
 - c:
   - -3
   - 8
   - -5
-  t: beach
+  t: jungle
+- c:
+  - -3
+  - 9
+  - -6
+  t: jungle
+- c:
+  - -3
+  - 10
+  - -7
+  t: jungle
 - c:
   - -2
-  - -6
-  - 8
-  t: forest
+  - -9
+  - 11
+  t: jungle
+- c:
+  - -2
+  - -8
+  - 10
+  t: jungle
 - c:
   - -2
   - -5
@@ -299,12 +564,12 @@ hexes:
   - -2
   - -4
   - 6
-  t: jungle
+  t: forest
 - c:
   - -2
   - -3
   - 5
-  t: river
+  t: jungle
 - c:
   - -2
   - -2
@@ -314,27 +579,62 @@ hexes:
   - -2
   - -1
   - 3
-  t: forest
+  t: river
 - c:
   - -2
-  - 1
-  - 1
-  content: rifleman
+  - 4
+  - -2
+  t: jungle
+- c:
+  - -2
+  - 5
+  - -3
+  t: jungle
 - c:
   - -2
   - 7
   - -5
-  t: jungle
+  content: smallGoldMine
 - c:
   - -2
   - 8
   - -6
-  t: beach
+  t: jungle
+- c:
+  - -2
+  - 9
+  - -7
+  t: jungle
+- c:
+  - -2
+  - 10
+  - -8
+  t: jungle
+- c:
+  - -2
+  - 11
+  - -9
+  t: forest
+- c:
+  - -1
+  - -10
+  - 11
+  t: jungle
+- c:
+  - -1
+  - -9
+  - 10
+  t: jungle
+- c:
+  - -1
+  - -8
+  - 9
+  t: jungle
 - c:
   - -1
   - -7
   - 8
-  t: jungle
+  t: forest
 - c:
   - -1
   - -6
@@ -344,12 +644,7 @@ hexes:
   - -1
   - -5
   - 6
-  t: forest
-- c:
-  - -1
-  - -4
-  - 5
-  t: river
+  t: jungle
 - c:
   - -1
   - -3
@@ -357,25 +652,39 @@ hexes:
   t: river
 - c:
   - -1
+  - -2
+  - 3
+  t: river
+- c:
   - -1
-  - 2
+  - 1
+  - 0
   content: rifleman
 - c:
   - -1
-  - 0
-  - 1
-  content: colonialHall
-  comment: riverColony
+  - 2
+  - -1
+  t: hills
 - c:
   - -1
-  - 1
-  - 0
-  content: settler
+  - 3
+  - -2
+  content: smallGoldMine
+- c:
+  - -1
+  - 4
+  - -3
+  t: jungle
+- c:
+  - -1
+  - 5
+  - -4
+  t: hills
 - c:
   - -1
   - 6
   - -5
-  t: forest
+  t: jungle
 - c:
   - -1
   - 7
@@ -385,27 +694,52 @@ hexes:
   - -1
   - 8
   - -7
+  t: jungle
+- c:
+  - -1
+  - 9
+  - -8
+  t: jungle
+- c:
+  - -1
+  - 10
+  - -9
+  t: jungle
+- c:
+  - -1
+  - 11
+  - -10
+  t: jungle
+- c:
+  - 0
+  - -11
+  - 11
+  t: jungle
+- c:
+  - 0
+  - -10
+  - 10
+  t: jungle
+- c:
+  - 0
+  - -9
+  - 9
   t: jungle
 - c:
   - 0
   - -8
   - 8
-  t: forest
+  t: jungle
 - c:
   - 0
   - -7
   - 7
-  t: forest
-- c:
-  - 0
-  - -6
-  - 6
   t: jungle
 - c:
   - 0
   - -5
   - 5
-  t: river
+  t: jungle
 - c:
   - 0
   - -4
@@ -415,320 +749,602 @@ hexes:
   - 0
   - -3
   - 3
-  t: hills
+  t: river
 - c:
   - 0
   - -1
   - 1
-  content: barracks
+  content: rifleman
 - c:
   - 0
-  - 2
-  - -2
+  - 0
+  - 0
+  content: colonialHall
+  comment: riverColony
+- c:
+  - 0
+  - 1
+  - -1
+  content: settler
+- c:
+  - 0
+  - 5
+  - -5
+  t: jungle
+- c:
+  - 0
+  - 6
+  - -6
+  content: warrior
+- c:
+  - 0
+  - 8
+  - -8
   t: forest
 - c:
   - 0
+  - 9
+  - -9
+  t: forest
+- c:
+  - 0
+  - 10
+  - -10
+  t: jungle
+- c:
+  - 0
+  - 11
+  - -11
+  t: jungle
+- c:
+  - 1
+  - -11
+  - 10
+  t: jungle
+- c:
+  - 1
+  - -10
+  - 9
+  t: jungle
+- c:
+  - 1
+  - -9
+  - 8
+  t: jungle
+- c:
+  - 1
+  - -8
+  - 7
+  t: forest
+- c:
+  - 1
+  - -7
+  - 6
+  t: jungle
+- c:
+  - 1
+  - -6
+  - 5
+  t: jungle
+- c:
+  - 1
+  - -5
   - 4
+  t: river
+- c:
+  - 1
   - -4
+  - 3
+  t: river
+- c:
+  - 1
+  - -2
+  - 1
+  t: forest
+- c:
+  - 1
+  - -1
+  - 0
+  content: barracks
+- c:
+  - 1
+  - 3
+  - -4
+  t: hills
+- c:
+  - 1
+  - 6
+  - -7
   content: sanghoyCamp
   startingLocation: 4
   comment: camp
 - c:
-  - 0
-  - 5
-  - -5
-  content: warrior
-- c:
-  - 0
+  - 1
   - 8
-  - -8
-  t: jungle
-- c:
-  - 1
-  - -8
-  - 7
-  t: jungle
-- c:
-  - 1
-  - -7
-  - 6
+  - -9
   t: forest
 - c:
   - 1
-  - -6
-  - 5
-  t: river
+  - 9
+  - -10
+  t: jungle
 - c:
   - 1
-  - -5
+  - 10
+  - -11
+  t: jungle
+- c:
+  - 2
+  - -11
+  - 9
+  t: forest
+- c:
+  - 2
+  - -10
+  - 8
+  t: jungle
+- c:
+  - 2
+  - -9
+  - 7
+  t: jungle
+- c:
+  - 2
+  - -8
+  - 6
+  t: jungle
+- c:
+  - 2
+  - -7
+  - 5
+  t: jungle
+- c:
+  - 2
+  - -6
   - 4
   t: river
 - c:
-  - 1
-  - -2
-  - 1
-  content: rifleman
+  - 2
+  - -5
+  - 3
+  t: river
 - c:
+  - 2
   - 1
+  - -3
+  t: forest
+- c:
+  - 2
+  - 5
+  - -7
+  content: warchief
+- c:
+  - 2
+  - 6
+  - -8
+  content: warrior
+- c:
+  - 2
+  - 7
+  - -9
+  t: forest
+- c:
+  - 2
+  - 8
+  - -10
+  t: forest
+- c:
+  - 2
+  - 9
+  - -11
+  t: jungle
+- c:
+  - 3
+  - -11
+  - 8
+  t: jungle
+- c:
+  - 3
+  - -10
+  - 7
+  t: forest
+- c:
+  - 3
+  - -9
+  - 6
+  t: jungle
+- c:
+  - 3
+  - -8
+  - 5
+  t: jungle
+- c:
+  - 3
+  - -7
+  - 4
+  t: river
+- c:
+  - 3
+  - -6
+  - 3
+  t: river
+- c:
+  - 3
+  - -5
+  - 2
+  t: hills
+- c:
+  - 3
   - -1
+  - -2
+  t: hills
+- c:
+  - 3
   - 0
+  - -3
+  t: forest
+- c:
+  - 3
+  - 2
+  - -5
+  content: smallGoldMine
+- c:
+  - 3
+  - 4
+  - -7
+  t: jungle
+- c:
+  - 3
+  - 5
+  - -8
+  t: jungle
+- c:
+  - 3
+  - 6
+  - -9
+  t: jungle
+- c:
+  - 3
+  - 7
+  - -10
+  t: jungle
+- c:
+  - 3
+  - 8
+  - -11
+  t: jungle
+- c:
+  - 4
+  - -11
+  - 7
+  t: jungle
+- c:
+  - 4
+  - -10
+  - 6
+  t: forest
+- c:
+  - 4
+  - -9
+  - 5
+  t: jungle
+- c:
+  - 4
+  - -8
+  - 4
+  t: river
+- c:
+  - 4
+  - -7
+  - 3
+  t: river
+- c:
+  - 4
+  - -2
+  - -2
   startingLocation: 1
   comment: parade
 - c:
-  - 1
+  - 4
   - 3
-  - -4
-  content: warchief
-- c:
-  - 1
-  - 4
-  - -5
-  content: warrior
-- c:
-  - 1
-  - 5
-  - -6
-  t: forest
-- c:
-  - 1
-  - 6
   - -7
   t: jungle
 - c:
-  - 1
+  - 4
+  - 4
+  - -8
+  t: forest
+- c:
+  - 4
+  - 5
+  - -9
+  t: jungle
+- c:
+  - 4
+  - 6
+  - -10
+  t: jungle
+- c:
+  - 4
   - 7
-  - -8
-  t: jungle
-- c:
-  - 2
-  - -8
-  - 6
+  - -11
   t: forest
 - c:
-  - 2
-  - -7
   - 5
-  t: river
+  - -11
+  - 6
+  t: jungle
 - c:
-  - 2
-  - -6
+  - 5
+  - -10
+  - 5
+  t: forest
+- c:
+  - 5
+  - -9
   - 4
   t: river
 - c:
-  - 2
-  - -2
-  - 0
+  - 5
+  - -8
+  - 3
+  t: river
+- c:
+  - 5
+  - -6
+  - 1
+  t: forest
+- c:
+  - 5
+  - -4
+  - -1
   content: vitarron
 - c:
-  - 2
-  - 2
-  - -4
-  content: smallGoldMine
-- c:
-  - 2
-  - 3
-  - -5
-  t: jungle
-- c:
-  - 2
-  - 4
-  - -6
-  t: jungle
-- c:
-  - 2
   - 5
-  - -7
+  - -3
+  - -2
+  content: rifleman
+- c:
+  - 5
+  - -1
+  - -4
   t: forest
 - c:
+  - 5
+  - 0
+  - -5
+  t: hills
+- c:
+  - 5
+  - 2
+  - -7
+  t: jungle
+- c:
+  - 5
   - 3
   - -8
+  t: forest
+- c:
   - 5
+  - 4
+  - -9
+  t: jungle
+- c:
+  - 5
+  - 5
+  - -10
+  t: jungle
+- c:
+  - 5
+  - 6
+  - -11
+  t: forest
+- c:
+  - 6
+  - -11
+  - 5
+  t: jungle
+- c:
+  - 6
+  - -10
+  - 4
   t: river
   comment: riverEast
 - c:
+  - 6
+  - -9
   - 3
+  t: river
+- c:
+  - 6
+  - -5
+  - -1
+  t: forest
+- c:
+  - 6
+  - 1
   - -7
+  t: jungle
+- c:
+  - 6
+  - 3
+  - -9
+  t: forest
+- c:
+  - 6
+  - 4
+  - -10
+  t: forest
+- c:
+  - 6
+  - 5
+  - -11
+  t: forest
+- c:
+  - 7
+  - -11
   - 4
   t: river
 - c:
+  - 7
+  - -10
   - 3
-  - -3
-  - 0
+  t: river
+  comment: riverEast
+- c:
+  - 7
+  - -5
+  - -2
   content: barracks
 - c:
-  - 3
-  - -2
-  - -1
+  - 7
+  - -4
+  - -3
   content: colonialHall
   comment: bragi
 - c:
-  - 3
-  - -1
-  - -2
+  - 7
+  - -3
+  - -4
   content: settler
 - c:
-  - 3
-  - 2
+  - 7
+  - -2
   - -5
-  t: jungle
-- c:
-  - 3
-  - 3
-  - -6
-  t: jungle
-- c:
-  - 3
-  - 4
-  - -7
   t: forest
 - c:
-  - 3
-  - 5
-  - -8
-  t: jungle
-- c:
-  - 4
-  - -8
-  - 4
-  t: river
-  comment: riverEast
-- c:
-  - 4
-  - -5
-  - 1
+  - 7
+  - -1
+  - -6
   t: hills
 - c:
+  - 7
+  - 0
+  - -7
+  content: warrior
+- c:
+  - 7
+  - 2
+  - -9
+  t: jungle
+- c:
+  - 7
   - 4
-  - -3
+  - -11
+  t: jungle
+- c:
+  - 8
+  - -11
+  - 3
+  t: river
+- c:
+  - 8
+  - -10
+  - 2
+  t: forest
+- c:
+  - 8
+  - -7
   - -1
+  t: forest
+- c:
+  - 8
+  - -5
+  - -3
   content: settler
 - c:
-  - 4
-  - -2
-  - -2
+  - 8
+  - -4
+  - -4
   content: factory
 - c:
-  - 4
-  - -1
+  - 8
   - -3
+  - -5
   content: rifleman
 - c:
-  - 4
-  - 1
-  - -5
-  t: forest
-- c:
-  - 4
-  - 3
-  - -7
-  t: forest
-- c:
-  - 4
-  - 4
+  - 8
+  - 0
   - -8
+  content: sanghoyCamp
+  comment: camp
+- c:
+  - 8
+  - 2
+  - -10
   t: jungle
 - c:
-  - 5
-  - -6
-  - 1
-  t: forest
+  - 8
+  - 3
+  - -11
+  t: jungle
 - c:
-  - 5
+  - 9
+  - -6
   - -3
-  - -2
   content: smallGoldMine
 - c:
-  - 5
-  - 0
-  - -5
-  t: jungle
-- c:
-  - 5
-  - 1
-  - -6
-  t: forest
-- c:
-  - 5
-  - 2
+  - 9
+  - -2
   - -7
   t: forest
 - c:
-  - 6
+  - 9
+  - -1
   - -8
+  content: warrior
+- c:
+  - 9
+  - 1
+  - -10
+  t: jungle
+- c:
+  - 9
   - 2
+  - -11
   t: forest
 - c:
-  - 6
-  - -5
-  - -1
-  t: forest
-- c:
-  - 6
+  - 10
   - -4
-  - -2
-  t: forest
-- c:
-  - 6
-  - -1
-  - -5
-  t: jungle
-- c:
-  - 6
-  - 0
   - -6
-  t: jungle
-- c:
-  - 6
-  - 2
-  - -8
-  t: jungle
-- c:
-  - 7
-  - -6
-  - -1
-  t: forest
-- c:
-  - 7
-  - -5
-  - -2
-  t: forest
-- c:
-  - 7
-  - -3
-  - -4
   t: hills
 - c:
-  - 7
+  - 10
   - -2
-  - -5
-  t: forest
-- c:
-  - 7
-  - -1
-  - -6
-  t: jungle
-- c:
-  - 8
-  - -4
-  - -4
-  t: forest
-- c:
-  - 8
-  - -3
-  - -5
-  t: jungle
-- c:
-  - 8
-  - -2
-  - -6
-  t: jungle
-- c:
-  - 8
-  - -1
-  - -7
-  t: jungle
-- c:
-  - 8
-  - 0
   - -8
+  t: forest
+- c:
+  - 10
+  - -1
+  - -9
+  t: jungle
+- c:
+  - 10
+  - 0
+  - -10
+  t: jungle
+- c:
+  - 10
+  - 1
+  - -11
+  t: jungle
+- c:
+  - 11
+  - -8
+  - -3
+  t: forest
+- c:
+  - 11
+  - -3
+  - -8
+  t: forest
+- c:
+  - 11
+  - -1
+  - -10
+  t: jungle
+- c:
+  - 11
+  - 0
+  - -11
   t: jungle

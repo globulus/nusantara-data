@@ -6,17 +6,18 @@ theUsurperLoadingText: The colony at the mouth of the Dair has burned, and the E
 # Unit panel
 usurpStyleLabel: Hailed as
 usurpUndermannedTitle: Undermanned
+usurpSpeakerCaptain: Captain of the Denburhin
 
 # Objectives
 usurpFleetTitle: The punitive fleet
-usurpFleetDescription: "Turns until Denburhin's fleet arrives: {0}. Until then the Colonial Halls earn gold: spend it. If the fleet finds Vitarron still the Emperor's Viceroy, he goes home in irons."
-usurpFleetRaisedDescription: "Turns until Denburhin's fleet arrives: {0}. The banner is raised: make ready."
+usurpFleetDescription: "Turns until the punitive fleet arrives: {0}. Until then the Colonial Halls earn gold: spend it. If the fleet finds Vitarron still the Emperor's Viceroy, he goes home in irons."
+usurpFleetRaisedDescription: "Turns until the punitive fleet arrives: {0}. The banner is raised: make ready."
 usurpBannerTitle: Raise the banner
 usurpBannerDescription: Have Vitarron use Insurrection before the fleet arrives. Every settler becomes militia, and every Barracks, Factory and Airfield arms a soldier. The Colonial Halls burn, and their gold with them. Insurrection needs at least one settler.
 usurpBeachheadTitle: Break the beachhead
-usurpBeachheadDescription: Destroy the Imperial Colonial Hall on the ruins of the river-mouth colony. While it stands, the fleet keeps landing soldiers.
+usurpBeachheadDescription: Destroy the Imperial Colonial Hall on the ruins of the river-mouth colony. While it stands, the fleet keeps landing soldiers. Every other building of the beachhead that burns makes the landings smaller, and the army trains fewer of its own.
 usurpDenburhinTitle: Bring down the flagship
-usurpDenburhinDescription: Bring down Denburhin. While the beachhead stands, he breaks off when hurt and flies back to the fleet offshore for repairs. Vitarron must survive.
+usurpDenburhinDescription: Bring down the Denburhin. While the beachhead stands, the airship breaks off when it's hurt and flies back to the fleet offshore for repairs. Vitarron must survive.
 
 # Hints
 usurpEconomyHint: "Until the banner is raised, the Halls earn gold every turn. Train settlers and build Barracks, Factories and Airfields: each one is a soldier when the Insurrection comes. Settlers can mine the gold mines too."
@@ -28,8 +29,8 @@ usurpIntro1: The Resolute, of the Emperor's fleet. A letter under His Majesty's 
 usurpIntro2: The river-mouth colony is ashes, my lord. The Emperor has heard.
 usurpIntro2Kagaalu: The river-mouth colony is ashes, my lord. Kagaalu's tribes saw to that. And the Emperor has heard.
 usurpIntro3: "'The Viceroy is recalled to answer for the loss of the colony.' In irons! My own cousin writes that I am to come home in irons!"
-usurpIntro4: Skyfleet's Denburhin brings the fleet to fetch you. A week, the Resolute's captain says.
-usurpIntro5: Denburhin. I gave that man his medals. Captain, who built these colonies?
+usurpIntro4: Skyfleet's own flagship, the Denburhin, leads the fleet that's coming to fetch you. A week, the Resolute's captain says.
+usurpIntro5: The Denburhin. I pinned the medals on that crew myself. Captain, who built these colonies?
 usurpIntro6: The settlers, my lord. And the soldiers. And the...
 usurpIntro7: I did. Spend every coin they earn this week, Captain. Then we raise our own banner.
 
@@ -43,29 +44,31 @@ usurpBanner3: They know. Let the fleet come.
 
 # The fleet
 usurpFleet1: Vitarron! You raised your own flag over the Emperor's colonies. I am ordered to take it down, and you with it.
-usurpFleet2: Captain Denburhin. Did my cousin send you alone?
+usurpFleet2: The Denburhin. I'd know that ship anywhere. Did my cousin send you alone, Captain?
 usurpFleet3: Not alone. Boats in the water, guns on the river.
 usurpFleet3Air: I flew over the plateaus for you, Viceroy. Today I fly for the Emperor. Boats in the water, guns on the river.
 usurpFleet4: They're landing on the old colony beach, my lord. Where it all started.
-usurpFleetUndermanned: Half of Skyfleet's crews were your men, my lord, and they stayed. His flagship flies short-handed. Fewer hands on the guns and the pumps.
-usurpFleet5: The ironclads will shell anything near the river. And keep the men together. Denburhin picks off stragglers.
+usurpFleetUndermanned: Half of Skyfleet's crews were your men, my lord, and they stayed. The flagship flies short-handed. Fewer hands on the guns and the pumps.
+usurpFleet5: The ironclads will shell anything near the river. Keep the men together, and leave a guard on the workshops. The Denburhin picks off stragglers.
 
 # During the war
 usurpWave: The fleet's boats have landed more soldiers on the beach.
 usurpLastWave: That was their last landing, my lord. The fleet has no more men to spare.
+usurpImperialMarch: The Emperor's army is on the march, my lord. They're coming for the workshops.
+usurpBaseBurned: A building of the beachhead is burning. The fleet's landings will be smaller, and its army will train fewer soldiers.
 usurpRaidUsurper: A war band has left a tribal camp, heading for the colonies.
 usurpRaidEmpire: A war band has left a tribal camp, heading for the Imperial army.
 usurpTribesWatch: Outsiders killing outsiders. Let them bleed each other. Then we take what's left.
-usurpSortie: Denburhin's flagship is over the front! It will bomb at the end of your turn.
-usurpBreaksOff: Denburhin's flagship breaks off, trailing smoke, and flies back to the fleet for repairs.
+usurpSortie: The Denburhin is over the front! It will bomb at the end of your turn.
+usurpBreaksOff: The Denburhin breaks off, trailing smoke, and flies back to the fleet for repairs.
 usurpCampFell: A tribal camp is burning. One less war band to worry about.
 
 # The end of the fleet
 usurpBeachheadFell1: The beachhead's Hall is burning! They have nowhere left to land.
 usurpBeachheadFell2: Then there's nothing to go back to. Marines, ashore! Every last man. For the Emperor!
-usurpBeachheadFell3: He's coming for us himself. Good. Bring him down.
-usurpDenburhinFell1: The flagship is down! Denburhin is finished.
-usurpDenburhinFell2: One captain less. Now burn their beachhead.
+usurpBeachheadFell3: The flagship itself is coming for us. Good. Bring it down.
+usurpDenburhinFell1: The flagship is down! The Denburhin has flown its last.
+usurpDenburhinFell2: A pity. It was a fine ship. Now burn their beachhead.
 
 # Ending
 usurpVictory1: The Resolute to the colonies. The fleet is withdrawing. We carry no message for the Viceroy.

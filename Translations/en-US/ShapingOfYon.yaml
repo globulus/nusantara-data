@@ -4,54 +4,115 @@ shapingOfYonDescription: The Well Kagaalu woke in the mire is thirsty, and the o
 shapingOfYonLoadingText: Something sleeps at the bottom of the Sacrificial Well. Rogash has shown Kagaalu its shape, and its name.
 
 # Skills and effects
-yonOfferBloodTitle: Offer Blood
-yonScopesTitle: Spotting scopes
+yonOfferArmsTitle: "Shape Yon: arms"
+yonOfferHideTitle: "Shape Yon: hide"
+yonOfferLegsTitle: "Shape Yon: legs"
+yonWakeTitle: Wake Yon
+yonArmsTitle: Yon's arms
+yonHideTitle: Yon's hide
+yonLegsTitle: Yon's legs
+yonPartArms: Arms
+yonPartHide: Hide
+yonPartLegs: Legs
+yonOfferBloodTitle: Feed Yon
+yonStrideTitle: Giant's stride
+yonScopesTitle: Scopes and boilers
 
 # Speakers
 yonSpeakerLookout: Lookout
 
+# Units
+yonDepotTitle: Fuel depot
+yonDepotDescription: "The outsiders' fuel and powder. While it stands, they can come this way. When it goes up, it burns everyone next to it."
+yonDepotFlavor: Every barrel of it was carried here on somebody's back.
+yonSiegeGunTitle: Siege gun
+yonSiegeGunDescription: "Shells the Sacrificial Well every turn from six cells away. It can't defend itself."
+yonSiegeGunFlavor: It took twenty men to haul it through the swamp. Eleven of them are still with it.
+yonColossusDescription: The largest tank the outsiders build, straight off the line. It comes for Yon, and it doesn't turn back.
+
 # Objectives
-yonWellTitle: Feed the Well
-yonWellDescription: "Offer Blood at the Sacrificial Well until it holds {1}. Offered so far: {0} / {1}. The Well and Kagaalu must survive."
+yonWellTitle: Shape Yon
+yonWellDescription: "Offer Blood at the Sacrificial Well, for Yon's arms, his hide or his legs. He can be woken once it holds {1}. Offered: {0} (arms {2}, hide {3}, legs {4}). The Well and Kagaalu must survive."
+yonWellReady: "Yon can be woken: use <b>Wake Yon</b> at the Well. Or keep shaping him, while the outsiders come faster. Offered: {0} (arms {2}, hide {3}, legs {4}). The Well and Kagaalu must survive."
+yonDepotsTitle: Cut the old ways
+yonDepotsDescription: "(Optional) Burn the outsiders' fuel depots, one on the ridge trail and one on the causeway. Nothing more comes by a way whose depot has burned: whoever would have takes the road, and their siege guns stay behind. Burned: {0} of {1}."
+yonDepotsOver: "(Optional) Yon has risen, and the outsiders have left the old ways. Depots burned: {0} of 2."
 yonBaseTitle: Break the iron nest
-yonBaseDescription: "Destroy the outsiders' forward base east along the road. Buildings left: {0}. Yon and Kagaalu must survive. Blood offered beyond the goal feeds Yon: {1}."
+yonBaseDescription: "Destroy the outsiders' forward base east along the road. Buildings left: {0}. Yon and Kagaalu must survive."
+yonBaseColossusDescription: "Destroy the Colossus Tank and the outsiders' forward base east along the road. Buildings left: {0}. Yon and Kagaalu must survive."
 
 # Opening
-yonIntro1: The Well drinks, and still it thirsts. Rogash has shown me what sleeps at the bottom.
-yonIntro2: A giant, shaped from offerings of blood. His name is Yon. Fill the Well, and he will rise for the tribe.
+yonIntro1: The outsiders press us from one side, and Pyracmon's clans from the other. Spears alone will not save the tribe.
+yonIntro2: But we still know the old rites, and Rogash answers those who feed him. We will ask him for a gift. A giant. His name is Yon.
+yonIntro2b: Pile up the carcasses! Bring the entrails! Make the Well brim! What we give it is what he will be.
 yonIntro3: Great one! Smoke on the eastern road. The outsiders have built a nest of iron there, and their machines are stirring.
-yonIntro4: Then we hold the camp. Every drop they spill here is an offering.
+yonIntro3b: And not only the road. They have found the old ridge trail, in the north, and they keep fuel there for the march.
+yonIntro3c: The causeway through the swamp, too. Another depot, and nobody on the causeway yet. Burn it, and nothing of theirs comes that way again.
+yonIntro4: Let them come. Their carcasses go on the pile with the rest. Keep me behind the Well, warriors. If I fall, it falls silent.
 yonCaptives: The captives we freed from Pyracmon's slave post have not left us. They will fight for the Well too.
 
 # Hints
-yonOfferHint: "Select the Sacrificial Well and use <b>Offer Blood</b>. It pours up to 10 of your Blood into the Well and costs no action. Blood kept back can pay for sarcomancy and shaping instead."
-yonSacrificeHint: "Your warriors earn Blood with every blow, and every machine destroyed spills its crew's. The Well's <b>Sacrifice of Blood</b> turns a unit next to it into Blood: the healthier the unit, the more Blood."
+yonOfferHint: "Select the Sacrificial Well to <b>shape Yon</b>. Each offering pours up to 10 Blood into his <b>arms</b> (harder blows, heavier boulders), his <b>hide</b> (tougher, heals faster) or his <b>legs</b> (faster, over any ground). Every 20 Blood makes that part a step stronger."
+yonWakeHint: "Once the Well holds enough, <b>Wake Yon</b> whenever you choose. He keeps the shape he wakes with. Waiting makes him stronger, but the outsiders will come faster, and more of them. Blood kept back can pay for sarcomancy and shaping."
+yonSacrificeHint: "Your warriors earn Blood with every blow, and every machine destroyed spills its crew's. The Well's <b>Sacrifice of Blood</b> turns a unit next to it into Blood: the healthier the unit, the more Blood. Every warrior given to the Well is one fewer holding the camp."
+yonGrownArms: "Yon's arms: step {0} of {1}."
+yonGrownHide: "Yon's hide: step {0} of {1}."
+yonGrownLegs: "Yon's legs: step {0} of {1}."
+yonGoldHint: "Thralls mine the camp's own seam, at its back. The rich gold lies out in the open, between the road and the ridge, where the machines pass."
 yonCrewBlood: "The machine's crew bleeds into the mud: {0} Blood."
+yonSoldierBlood: "The soldier bleeds into the mud: {0} Blood."
 
 # During the fight
 yonFirstWave: Iron walkers on the road! They are coming for the Well.
-yonWave: Another wave of machines leaves the outsiders' base.
+yonWaveRoad: More machines leave the outsiders' base and come down the road.
+yonWaveDetour: The way they meant to come is closed. They come down the road instead.
+yonFirstNorth: Riflemen on the ridge trail! No machines, only men, and they are not looking at the Well. They are looking for you, great one, and for the thralls.
+yonWaveNorth: More riflemen on the ridge trail, in the north. They are hunting Kagaalu and the thralls.
+yonFirstSouth: They are hauling a great gun along the causeway! If it gets close enough, it will break the Well from across the swamp.
+yonWaveSouth: Another siege gun on the causeway, in the south.
+yonGunFires: That gun will not come any closer. It does not need to. Somebody must go out there and silence it.
+yonGunDown: The siege gun is silent.
+yonGunLog: "The siege gun shells the Sacrificial Well for {0} damage."
+yonGunsLeft: The gun crews leave their guns and run.
+
+# The depots
+yonDepotNorthBurned: The depot on the ridge burns! Nothing of theirs will come over the hills now. Their riflemen will have to take the road.
+yonDepotSouthBurned: The depot on the causeway burns! Let them try to haul a gun through the swamp without it. Their machines will have to take the road.
+yonDepotLoot: "The tribe carries {0} gold out of the burning depot."
 yonWellHit: They are shooting at the Well! Keep them away from it.
 yonRepairHint: "Thralls can mend the Well: <b>Repair</b> restores 15 health for 1 gold, from a cell next to it."
 yonMev: That wagon mends their iron as fast as we break it. Kill it first.
 yonFirstDrop: A flying ship! It dropped iron turrets at the edge of the camp!
 yonDrop: The airship drops more turrets at the edge of the camp.
-yonHalf: The Well is half full. Something turns over in the deep.
+yonHalf: Something turns over in the deep. He is taking shape.
+yonHurry: Great one, the iron nest is roaring. They have seen the red glow over the Well. They will come faster now.
 yonAlmost: Can you hear it? He is breathing. A little more.
+yonReady: He is listening. I can wake him now. Or we give him more, and he comes out of there greater than anything that has walked the Dair.
 
 # Yon
 yonRise1: Enough. Rogash, take what we have given, and give us what you promised.
 yonRise2: YON.
 yonRiseShock: The earth itself throws their machines aside!
 yonRise3: Yon. Rogash shaped you from our dead and from the blood of our enemies. You belong to the tribe.
-yonRise4: The outsiders' iron nest, on the eastern road. Go, and break it.
-yonRockHint: "Yon hurls boulders with <b>Rock Lob</b>, and his blows crush buildings. Any Blood offered from now on feeds him."
+yonRiseArms: Look at his arms. He could throw the Well itself.
+yonRiseHide: Their bullets will not find a way through that hide.
+yonRiseLegs: Look at him stand. There is no mire on the Dair that will hold those legs.
+yonRiseEven: He wants for nothing. Rogash has made him whole.
+yonRise4: The outsiders' iron nest, on the eastern road. Go, and break it. Warriors, run at his heels!
+yonRockHint: "Yon hurls a boulder with <b>Rock Lob</b> once a turn, and his blows crush buildings. Any Blood offered from now on heals him, wherever he is. Your warriors and Kagaalu now move faster."
+yonColossus1: Great one! The doors of the iron nest are open. What is coming out is bigger than their tanks. Much bigger.
+yonColossus2: "Lookout to driver: giant, dead ahead. Load everything."
+yonColossus3: So they have a giant of their own. Good. Yon, break that one first.
+yonNoColossus: Their factory is ash, great one, and so is whatever they were building in it. Only the small machines are left.
+yonReinforced: "Their factory is still at work: more machines join the base. They will keep coming until it burns."
+yonColossusDown: Their giant burns. Ours does not.
 yonWellLost: The Well is broken. It has given us Yon; that was all Rogash asked of it.
 yonFallBack: Look! Their machines are turning back. They run for their iron nest!
-yonLastStand: The outsiders gather every machine they have left around their base.
-yonFeed: "Yon drinks from the Well. Blood offered beyond the goal: {0}."
+yonFeed: "Yon drinks from the Well. His health: {0} of {1}."
 yonBaseHit: One of their iron houses is down. Finish it.
-yonBaseFellEarly: Their nest is burning, but the Well is not full. More will come up that road.
+yonBaseFellEarly: Their nest is burning, but Yon still sleeps. Wake him, before their airship comes back.
+yonFactoryFell: Their iron house is burning. No more machines will come out of it, and no more guns.
+yonBarracksFell: The house where their riflemen sleep is burning. No more of them will come over the ridge.
 
 # Ending
 yonVictory1: Their nest burns. Let the outsiders on the coast see the smoke.
